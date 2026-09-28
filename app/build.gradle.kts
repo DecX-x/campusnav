@@ -37,6 +37,11 @@ android {
     buildFeatures {
         compose = true
     }
+    // TfliteLocationRecognizer maps the model through AssetManager.openFd().
+    // Keep the trained classifier uncompressed in the APK for mmap loading.
+    androidResources {
+        noCompress += "tflite"
+    }
 }
 
 dependencies {
@@ -51,6 +56,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.tensorflow.lite)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

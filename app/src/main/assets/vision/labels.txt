@@ -1,0 +1,8 @@
+depan_lab_b506
+depan_lab_ilkom
+depan_lab_sif
+depan_lab_b508
+koridor_a
+koridor_b
+koridor_c
+koridor_d
