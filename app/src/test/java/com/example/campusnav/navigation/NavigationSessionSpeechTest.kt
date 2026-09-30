@@ -65,7 +65,7 @@ class NavigationSessionSpeechTest {
         assertTrue(started.instruction.contains("hadap ke kiri"))
         assertTrue(started.instruction.contains("hadap ke kanan"))
         assertTrue(started.instruction.contains("berjalan lurus sekitar 16 langkah menuju Toilet"))
-        assertTrue(started.instruction.endsWith("Anda sudah sampai di Toilet."))
+        assertTrue(started.instruction.endsWith("Ikuti petunjuk ini sampai Anda berada di depan Toilet."))
         assertEquals(listOf(started.instruction), tts.phrases)
     }
 

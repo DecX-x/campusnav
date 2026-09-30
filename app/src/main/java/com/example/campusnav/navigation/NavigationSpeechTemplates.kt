@@ -101,7 +101,7 @@ object NavigationSpeechTemplates {
             instructions += instruction
             index = next
         }
-        instructions += "Anda sudah sampai di $destination."
+        instructions += "Ikuti petunjuk ini sampai Anda berada di depan $destination."
         return instructions.joinToString(" ")
     }
 

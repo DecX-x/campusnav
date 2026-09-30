@@ -110,9 +110,9 @@ Relevant files:
   includes turns. If the real hallway is straight, correct the node positions
   and route edges before relying on its turn instructions.
 - The route overview currently speaks the whole itinerary when the destination
-  is requested. Its final “Anda sudah sampai” line is part of that overview,
-  not a physical arrival confirmation. The installed vision classifier does
-  not currently recognize Toilet as a destination node.
+  is requested; it now asks the user to follow the guidance rather than claiming
+  arrival. Physical arrival is still not confirmed automatically. The installed
+  vision classifier does not currently recognize Toilet as a destination node.
 
 Relevant files:
 
@@ -180,8 +180,10 @@ Interpreter; no NPU/GPU latency claim has been verified for this app.
 ## Git and verification status
 
 - Pushed clean branch: `origin/vision-mobilenetv4-conv-small_asr-android-speechrecognizer-clean`
-- Pushed commit: `34e77baf6169a7446bfbbd37732adf03614e554a`
-- The original local branch is still at `a6ac326`. Its ancestry contains a
+- Original clean app snapshot: `34e77baf6169a7446bfbbd37732adf03614e554a`
+- A subsequent documentation commit, `2755577`, added this handover to the clean branch.
+- The original local branch's app baseline was `a6ac326` (followed by a local
+  handover commit). Its ancestry contains a
   120.89 MB legacy Sherpa ONNX encoder, so GitHub rejected a direct push. The
   clean branch is a snapshot based on `origin/development`, omits the unused
   Sherpa assets/runtime, and does not require force-pushing.

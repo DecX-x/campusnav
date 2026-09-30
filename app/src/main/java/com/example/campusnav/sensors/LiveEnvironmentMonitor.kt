@@ -57,11 +57,13 @@ class LiveEnvironmentMonitor(
     context: Context,
     private val onUpdate: (LiveEnvironmentSnapshot) -> Unit,
 ) : SensorEventListener, Closeable {
+    private data class SensorSample(val name: String, val timestampNs: Long, val values: FloatArray)
+
     private val appContext = context.applicationContext
     private val sensorManager = appContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val locationManager = appContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val lock = Any()
-    private val latest = linkedMapOf<Int, LiveSensorReading>()
+    private val latest = linkedMapOf<Int, SensorSample>()
     private val registered = mutableSetOf<Sensor>()
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
@@ -88,6 +90,11 @@ class LiveEnvironmentMonitor(
         stepCounterBaseline = null
         fallbackStepDetector.reset()
         lastLinearAccelerationNs = Long.MIN_VALUE
+        synchronized(lock) {
+            latest.clear()
+            locationFix = null
+            lastPublishNs = 0L
+        }
         this.activityRecognitionGranted = activityRecognitionGranted
         val worker = HandlerThread("CampusNav-SensorFusion").apply { start() }
         thread = worker
@@ -190,13 +197,13 @@ class LiveEnvironmentMonitor(
 
     override fun onSensorChanged(event: SensorEvent) {
         synchronized(lock) {
-            latest[event.sensor.type] = LiveSensorReading(
-                name = event.sensor.name,
-                type = event.sensor.type,
-                timestampNs = event.timestamp,
-                values = event.values.map { it },
-            )
-            when (event.sensor.type) {
+            val type = event.sensor.type
+            val previous = latest[type]
+            val values = previous?.values?.takeIf { it.size == event.values.size }
+                ?: FloatArray(event.values.size)
+            event.values.copyInto(values)
+            latest[type] = SensorSample(event.sensor.name, event.timestamp, values)
+            when (type) {
                 Sensor.TYPE_STEP_COUNTER -> {
                     if (hardwareStepCounterRegistered) {
                         val total = event.values.firstOrNull() ?: 0f
@@ -216,7 +223,7 @@ class LiveEnvironmentMonitor(
                                 event.timestamp,
                                 event.values,
                                 gravity?.timestampNs,
-                                gravity?.values?.toFloatArray(),
+                                gravity?.values,
                             )
                         ) stepCount++
                     }
@@ -230,7 +237,7 @@ class LiveEnvironmentMonitor(
                                 event.timestamp,
                                 event.values,
                                 gravity?.timestampNs,
-                                gravity?.values?.toFloatArray(),
+                                gravity?.values,
                             )
                         ) stepCount++
                     }
@@ -240,7 +247,7 @@ class LiveEnvironmentMonitor(
         publish()
     }
 
-    private fun gravityReading(timestampNs: Long): LiveSensorReading? =
+    private fun gravityReading(timestampNs: Long): SensorSample? =
         latest[Sensor.TYPE_GRAVITY]?.takeIf {
             kotlin.math.abs(timestampNs - it.timestampNs) <= GRAVITY_READING_MAX_AGE_NS
         }
@@ -254,20 +261,21 @@ class LiveEnvironmentMonitor(
 
     private fun publish(force: Boolean = false, message: String? = null) {
         val now = SystemClock.elapsedRealtimeNanos()
-        synchronized(lock) {
+        val snapshot = synchronized(lock) {
             if (!force && now - lastPublishNs < 250_000_000L) return
             lastPublishNs = now
-            onUpdate(
-                LiveEnvironmentSnapshot(
-                    sensors = inventory,
-                    latestReadings = latest.values.sortedBy { it.name },
-                    location = locationFix,
-                    steps = stepCount,
-                    stepSource = stepSource,
-                    message = message.orEmpty(),
-                )
+            LiveEnvironmentSnapshot(
+                sensors = inventory,
+                latestReadings = latest.map { (type, sample) ->
+                    LiveSensorReading(sample.name, type, sample.timestampNs, sample.values.toList())
+                }.sortedBy { it.name },
+                location = locationFix,
+                steps = stepCount,
+                stepSource = stepSource,
+                message = message.orEmpty(),
             )
         }
+        onUpdate(snapshot)
     }
 
     @Synchronized

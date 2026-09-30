@@ -76,7 +76,8 @@ internal class AdaptiveStepDetector(
         if (values.size < 3 || gravity == null || gravity.size < 3) return null
         val gravityTime = gravityTimestampNs ?: return null
         if (abs(timestampNs - gravityTime) > MAX_GRAVITY_AGE_NS) return null
-        if (values.take(3).any { !it.isFinite() } || gravity.take(3).any { !it.isFinite() }) return null
+        if (!(values[0].isFinite() && values[1].isFinite() && values[2].isFinite() &&
+                gravity[0].isFinite() && gravity[1].isFinite() && gravity[2].isFinite())) return null
 
         val gx = gravity[0].toDouble()
         val gy = gravity[1].toDouble()
@@ -130,7 +131,7 @@ internal class AdaptiveStepDetector(
     }
 
     private fun magnitude(values: FloatArray): Float {
-        if (values.size < 3 || values.take(3).any { !it.isFinite() }) return Float.NaN
+        if (values.size < 3 || !(values[0].isFinite() && values[1].isFinite() && values[2].isFinite())) return Float.NaN
         return sqrt(
             values[0] * values[0] +
                 values[1] * values[1] +
