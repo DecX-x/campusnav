@@ -5,6 +5,7 @@ import com.example.campusnav.vision.VisionLocationLabels
 
 /** Deterministic Indonesian phrases for location-aware navigation. */
 object NavigationSpeechTemplates {
+    data class DatasetSegment(val steps: Int, val instruction: String)
     /** Dataset capture convention: one spatially sampled image represents two steps. */
     const val STEPS_PER_SPATIAL_IMAGE = 2
 
@@ -66,18 +67,9 @@ object NavigationSpeechTemplates {
         return "${spokenLocation(currentLocation)} Silakan $move$target."
     }
 
-    /** Full route overview from the detected current node, with sketch-based turn and step estimates. */
-    fun datasetRoute(startLabel: String, destinationLabel: String, route: CampusMapRoute): String {
-        val start = readable(startLabel)
-        val destination = readable(destinationLabel)
-        if (route.traversals.isEmpty()) {
-            return "Anda sedang berada di $start. Anda sudah berada di tujuan, $destination."
-        }
-
-        val instructions = mutableListOf(
-            "Anda sedang berada di $start.",
-            "Untuk menuju $destination, ikuti perkiraan jalur pada denah.",
-        )
+    /** Each segment ends at the next turn or at the destination. */
+    fun datasetSegments(route: CampusMapRoute): List<DatasetSegment> {
+        val segments = mutableListOf<DatasetSegment>()
         var index = 0
         while (index < route.traversals.size) {
             val traversal = route.traversals[index]
@@ -98,11 +90,10 @@ object NavigationSpeechTemplates {
                 CampusMapTurn.STRAIGHT -> "Terus berjalan lurus sekitar $steps langkah menuju $to."
                 null -> "Mulai dengan berjalan lurus sekitar $steps langkah menuju $to."
             }
-            instructions += instruction
+            segments += DatasetSegment(steps, instruction)
             index = next
         }
-        instructions += "Ikuti petunjuk ini sampai Anda berada di depan $destination."
-        return instructions.joinToString(" ")
+        return segments
     }
 
     private fun turnBefore(route: CampusMapRoute, index: Int): CampusMapTurn? {

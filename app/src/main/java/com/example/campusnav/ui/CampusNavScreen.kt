@@ -128,10 +128,29 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     }
     var liveEnvironment by remember { mutableStateOf(LiveEnvironmentSnapshot()) }
     val latestMotion = remember { AtomicReference(LiveEnvironmentSnapshot()) }
+    val ttsEngine = remember(context) { AndroidTtsEngine(context) }
+    val navigationSession = remember { NavigationSession() }
     val liveEnvironmentMonitor = remember(context) {
         LiveEnvironmentMonitor(context) { snapshot ->
             latestMotion.set(snapshot)
-            mainExecutor.execute { liveEnvironment = snapshot }
+            mainExecutor.execute {
+                liveEnvironment = snapshot
+                when (val event = navigationSession.updateSteps(snapshot.steps, ttsEngine)) {
+                    is com.example.campusnav.navigation.NavigationEvent.StepSpoken ->
+                        asrState = asrState.copy(
+                            transcript = "Navigasi berlangsung",
+                            instruction = event.instruction,
+                            errorMessage = null,
+                        )
+                    is com.example.campusnav.navigation.NavigationEvent.RouteProgressComplete ->
+                        asrState = asrState.copy(
+                            transcript = "Perkiraan rute selesai",
+                            instruction = event.instruction,
+                            errorMessage = null,
+                        )
+                    else -> Unit
+                }
+            }
         }
     }
     val livePermissionLauncher = rememberLauncherForActivityResult(
@@ -196,11 +215,6 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         onResult = { }
     )
 
-    val ttsEngine = remember(context) {
-        AndroidTtsEngine(context)
-    }
-
-    val navigationSession = remember { NavigationSession() }
     val datasetRouteEdges = remember { AtomicReference<List<CampusMapEdge>>(emptyList()) }
     val latestVisualNode = remember { AtomicReference<String?>(null) }
 
@@ -230,6 +244,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 } else {
                     resultHoldUntilMs = SystemClock.elapsedRealtime() + RESULT_HOLD_MS
                     navigationSession.updateDatasetTopology(datasetRouteEdges.get())
+                    navigationSession.syncStepCount(latestMotion.get().steps)
                     latestVisualNode.get()?.let(navigationSession::updateCurrentLocation)
                     when (val event = navigationSession.handle(raw, ttsEngine)) {
                     is com.example.campusnav.navigation.NavigationEvent.Started -> asrState = asrState.copy(
@@ -247,8 +262,8 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                     )
 
                     is com.example.campusnav.navigation.NavigationEvent.StepSpoken -> asrState = asrState.copy(
-                        transcript = event.instruction,
-                        instruction = "Langkah ${event.index + 1} dari ${event.total}.",
+                        transcript = "Instruksi navigasi",
+                        instruction = event.instruction,
                         isListening = true,
                         errorMessage = null
                     )
@@ -259,6 +274,8 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                         isListening = true,
                         errorMessage = null
                     )
+
+                    is com.example.campusnav.navigation.NavigationEvent.RouteProgressComplete -> Unit
 
                     is com.example.campusnav.navigation.NavigationEvent.Cancelled -> asrState = asrState.copy(
                         transcript = "Batalkan rute",
@@ -403,9 +420,6 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                     Math.toDegrees(SensorManager.getOrientation(matrix, FloatArray(3))[0].toDouble()).toFloat()
                 }
                 val prediction = scores?.let { liveTracker.get()?.add(it, now, heading) }
-                if (prediction != null && !visionScreenDisposed.get()) {
-                    locationAnnouncer.onPrediction(prediction, now)
-                }
                 if (!visionScreenDisposed.get()) {
                     mainExecutor.execute {
                         if (!visionScreenDisposed.get()) {
@@ -413,6 +427,9 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                             if (prediction != null) {
                                 latestVisualNode.set(prediction.label)
                                 navigationSession.updateCurrentLocation(prediction.label)
+                                if (!navigationSession.hasActiveRoute()) {
+                                    locationAnnouncer.onPrediction(prediction, now)
+                                }
                             }
                         }
                     }

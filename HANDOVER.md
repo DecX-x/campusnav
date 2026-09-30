@@ -109,10 +109,12 @@ Relevant files:
 - The current B508-to-Toilet sketch path totals about 51 estimated steps and
   includes turns. If the real hallway is straight, correct the node positions
   and route edges before relying on its turn instructions.
-- The route overview currently speaks the whole itinerary when the destination
-  is requested; it now asks the user to follow the guidance rather than claiming
-  arrival. Physical arrival is still not confirmed automatically. The installed
-  vision classifier does not currently recognize Toilet as a destination node.
+- Dataset navigation now speaks one straight/turn segment at a time. The next
+  segment is spoken when the session's estimated step count reaches the current
+  segment length; the final cue asks the user to verify the destination instead
+  of claiming arrival. Physical arrival is still not confirmed automatically,
+  and the installed vision classifier does not recognize Toilet as a destination
+  node. Segment lengths/turns remain schematic estimates requiring field checks.
 
 Relevant files:
 
@@ -209,6 +211,5 @@ the clean app branch without checking whether they are intended.
 3. Train/export and deploy the selected 17-class model with its exact label
    order; test on a newly recorded session held out from training.
 4. Test Android `id-ID` recognition and TTS pronunciation on the target phone.
-5. Add route-progress/arrival verification if the final arrival phrase should
-   only be spoken after walking the estimated segments or visually confirming
-   the destination.
+5. Validate segment transitions and arrival at real landmarks on-site; the
+   current step-triggered progress is an estimate, not visual arrival proof.

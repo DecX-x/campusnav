@@ -15,6 +15,7 @@ sealed interface NavigationEvent {
     ) : NavigationEvent
     data class StepSpoken(val index: Int, val total: Int, val instruction: String) : NavigationEvent
     data class Arrived(val destinationName: String) : NavigationEvent
+    data class RouteProgressComplete(val instruction: String) : NavigationEvent
     data class Cancelled(val reason: String) : NavigationEvent
     data class Rejected(val message: String) : NavigationEvent
 }
@@ -31,6 +32,38 @@ class NavigationSession(
     private var datasetEdges: List<CampusMapEdge> = emptyList()
     private var datasetTopologyProvided = false
     private var currentVisualLocation: String? = null
+    private var datasetSegments: List<NavigationSpeechTemplates.DatasetSegment> = emptyList()
+    private var datasetSegmentIndex = 0
+    private var segmentStartSteps = 0L
+    private var lastObservedSteps = 0L
+
+    fun syncStepCount(totalSteps: Long) {
+        lastObservedSteps = totalSteps
+    }
+
+    /** Cumulative session steps; advancing a route emits at most one instruction per update. */
+    fun updateSteps(totalSteps: Long, tts: TtsEngine): NavigationEvent? {
+        syncStepCount(totalSteps)
+        if (activeDatasetRoute == null || datasetSegments.isEmpty()) return null
+        val segment = datasetSegments[datasetSegmentIndex]
+        if (totalSteps - segmentStartSteps < segment.steps) return null
+        segmentStartSteps = totalSteps
+        datasetSegmentIndex++
+        if (datasetSegmentIndex == datasetSegments.size) {
+            val destination = activeDestinationName ?: "tujuan"
+            val message = "Perkiraan langkah selesai. Pastikan Anda berada di depan $destination."
+            activeDatasetRoute = null
+            datasetSegments = emptyList()
+            activeDestinationName = null
+            lastInstruction = message
+            tts.speak(message, interrupt = false)
+            return NavigationEvent.RouteProgressComplete(message)
+        }
+        val instruction = datasetSegments[datasetSegmentIndex].instruction
+        lastInstruction = instruction
+        tts.speak(instruction, interrupt = false)
+        return NavigationEvent.StepSpoken(datasetSegmentIndex, datasetSegments.size, instruction)
+    }
 
     fun updateDatasetTopology(edges: List<CampusMapEdge>) {
         datasetEdges = edges.toList()
@@ -96,6 +129,7 @@ class NavigationSession(
 
         activeRoute = null
         activeDatasetRoute = null
+        datasetSegments = emptyList()
         activeDestinationName = null
         currentStepIndex = -1
         return NavigationEvent.Arrived(destinationName)
@@ -119,9 +153,17 @@ class NavigationSession(
                 tts.speak(message)
                 return NavigationEvent.Rejected(message)
             }
-            val instruction = NavigationSpeechTemplates.datasetRoute(start, datasetDestination, route)
+            val segments = NavigationSpeechTemplates.datasetSegments(route)
+            val instruction = if (segments.isEmpty()) {
+                "Anda sudah berada di tujuan, ${spokenLocation(datasetDestination)}."
+            } else {
+                "Anda sekarang berada di ${spokenLocation(start)}. ${segments.first().instruction}"
+            }
             activeRoute = null
-            activeDatasetRoute = route
+            activeDatasetRoute = route.takeIf { segments.isNotEmpty() }
+            datasetSegments = segments
+            datasetSegmentIndex = 0
+            segmentStartSteps = lastObservedSteps
             activeDestinationName = poi.displayName
             currentStepIndex = 0
             lastInstruction = instruction
@@ -155,6 +197,7 @@ class NavigationSession(
 
         activeRoute = route
         activeDatasetRoute = null
+        datasetSegments = emptyList()
         activeDestinationName = poi.displayName
         currentStepIndex = -1
 
@@ -203,8 +246,8 @@ class NavigationSession(
         val instruction = lastInstruction ?: "Belum ada instruksi untuk diulang."
         tts.speak(instruction)
         return NavigationEvent.StepSpoken(
-            currentStepIndex,
-            activeRoute?.steps?.size ?: activeDatasetRoute?.traversals?.size ?: 0,
+            if (activeDatasetRoute != null) datasetSegmentIndex else currentStepIndex,
+            activeRoute?.steps?.size ?: datasetSegments.size,
             instruction,
         )
     }
@@ -213,6 +256,7 @@ class NavigationSession(
         val message = InstructionGenerator.navigationCancelled()
         activeRoute = null
         activeDatasetRoute = null
+        datasetSegments = emptyList()
         activeDestinationName = null
         currentStepIndex = -1
         return NavigationEvent.Cancelled(message)

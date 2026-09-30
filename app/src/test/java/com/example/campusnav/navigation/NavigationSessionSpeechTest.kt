@@ -47,7 +47,7 @@ class NavigationSessionSpeechTest {
     }
 
     @Test
-    fun `voice route starts at confirmed B508 and speaks map turns and estimated steps`() {
+    fun `voice route starts at confirmed B508 and only speaks first segment`() {
         val tts = RecordingTts()
         val session = NavigationSession()
         session.updateDatasetTopology(datasetEdges)
@@ -60,13 +60,55 @@ class NavigationSessionSpeechTest {
         assertEquals("depan_lab_b508", started.route.nodes.first())
         assertEquals("toilet", started.route.nodes.last())
         assertEquals(51, started.route.totalEstimatedSteps)
-        assertTrue(started.instruction.startsWith("Anda sedang berada di Lab Komputer Informatika"))
+        assertTrue(started.instruction.startsWith("Anda sekarang berada di Lab Komputer Informatika"))
         assertTrue(started.instruction.contains("berjalan lurus sekitar 12 langkah menuju Koridor B"))
-        assertTrue(started.instruction.contains("hadap ke kiri"))
-        assertTrue(started.instruction.contains("hadap ke kanan"))
-        assertTrue(started.instruction.contains("berjalan lurus sekitar 16 langkah menuju Toilet"))
-        assertTrue(started.instruction.endsWith("Ikuti petunjuk ini sampai Anda berada di depan Toilet."))
+        assertFalse(started.instruction.contains("hadap ke kiri"))
+        assertFalse(started.instruction.contains("Anda sudah sampai"))
         assertEquals(listOf(started.instruction), tts.phrases)
+    }
+
+    @Test
+    fun `SIF route speaks next turn after counted steps and never announces early arrival`() {
+        val tts = RecordingTts()
+        val session = NavigationSession()
+        session.updateDatasetTopology(listOf(
+            CampusMapEdge("test", "koridor_a", "koridor_b", 38, false),
+            CampusMapEdge("test", "koridor_b", "depan_lab_sif", 14, false),
+        ))
+        session.updateCurrentLocation("koridor_a")
+        session.syncStepCount(100)
+
+        val started = session.handle("bawa saya ke lab sistem informasi", tts) as NavigationEvent.DatasetRouteStarted
+        assertTrue(started.instruction.contains("38 langkah"))
+        assertFalse(started.instruction.contains("14 langkah"))
+        assertEquals(null, session.updateSteps(137, tts))
+        assertEquals(1, tts.phrases.size)
+
+        val next = session.updateSteps(138, tts) as NavigationEvent.StepSpoken
+        assertTrue(next.instruction.contains("hadap ke kanan"))
+        assertTrue(next.instruction.contains("14 langkah"))
+        assertEquals(2, tts.phrases.size)
+        assertEquals(null, session.updateSteps(151, tts))
+        assertTrue(session.hasActiveRoute())
+
+        val complete = session.updateSteps(152, tts) as NavigationEvent.RouteProgressComplete
+        assertTrue(complete.instruction.contains("Pastikan Anda berada di depan"))
+        assertFalse(complete.instruction.contains("sudah sampai"))
+        assertFalse(session.hasActiveRoute())
+        assertEquals(3, tts.phrases.size)
+    }
+
+    @Test
+    fun `cancelled dataset route does not speak later turns`() {
+        val tts = RecordingTts()
+        val session = NavigationSession()
+        session.updateDatasetTopology(datasetEdges)
+        session.updateCurrentLocation("depan_lab_b508")
+        session.handle("bawa saya ke toilet", tts)
+        session.handle("batalkan navigasi", tts)
+        val before = tts.phrases.size
+        assertEquals(null, session.updateSteps(100, tts))
+        assertEquals(before, tts.phrases.size)
     }
 
     @Test
