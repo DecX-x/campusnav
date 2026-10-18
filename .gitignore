@@ -15,3 +15,5 @@
 local.properties
 *.pdf
 /dataset
+/.kotlin/
+__pycache__/

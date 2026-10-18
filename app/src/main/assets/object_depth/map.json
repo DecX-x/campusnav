@@ -1,0 +1,938 @@
+{
+  "schema": "campusnav.metric-map",
+  "schema_version": 1,
+  "name": "Denah kampus",
+  "reference_layout_version": 2,
+  "coordinateSystem": {
+    "units": "meter",
+    "origin": "x=left vertical corridor, y=height of point 1",
+    "xAxis": "right on drawing",
+    "yAxis": "up on drawing",
+    "northCalibrated": false
+  },
+  "navigationReady": false,
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "Posisi titik 3 dan cabang 06/07 masih sementara; konfirmasi hasil pengukuran.",
+      "Sambungan/arah denah mengikuti sketsa dan belum dikonfirmasi.",
+      "Lab Komputer Informatika: arah/jarak belum dikonfirmasi.",
+      "Lab Ilmu Komunikasi: arah/jarak belum dikonfirmasi.",
+      "Lab Robotika Informatika: arah/jarak belum dikonfirmasi.",
+      "Lab Sistem Informasi: arah/jarak belum dikonfirmasi.",
+      "Lab Psikologi: arah/jarak belum dikonfirmasi.",
+      "Lab DKV: arah/jarak belum dikonfirmasi.",
+      "Kantor DP: arah/jarak belum dikonfirmasi.",
+      "Kantor Informatika: arah/jarak belum dikonfirmasi.",
+      "Ruangan G: Titik acuan harus berada pada ruas yang dipilih.",
+      "Ruangan H: Titik acuan harus berada pada ruas yang dipilih.",
+      "Ruangan I: Titik acuan harus berada pada ruas yang dipilih.",
+      "Ruangan J: Titik acuan harus berada pada ruas yang dipilih.",
+      "Ruangan K: Titik acuan harus berada pada ruas yang dipilih.",
+      "meja dekat ruang a: arah/jarak belum dikonfirmasi.",
+      "krusi dekar ruang c: arah/jarak belum dikonfirmasi.",
+      "trashbin toilet: arah/jarak belum dikonfirmasi.",
+      "printer kantor: arah/jarak belum dikonfirmasi.",
+      "printer kantor: kelas YOLO belum diisi."
+    ]
+  },
+  "stepLengthM": 0.7,
+  "referencePoints": {
+    "1": {
+      "x": 31,
+      "y": 0
+    },
+    "2": {
+      "x": 31,
+      "y": 26
+    },
+    "3": {
+      "x": 31,
+      "y": 12
+    },
+    "4": {
+      "x": 0,
+      "y": 13.5
+    },
+    "5": {
+      "x": 11,
+      "y": 13.5
+    },
+    "6": {
+      "x": 23,
+      "y": 12
+    },
+    "7": {
+      "x": 0,
+      "y": 21.5
+    },
+    "8": {
+      "x": 11,
+      "y": 12
+    },
+    "9": {
+      "x": 15,
+      "y": 12
+    },
+    "10": {
+      "x": 23,
+      "y": 8
+    }
+  },
+  "segments": [
+    {
+      "id": "01",
+      "name": "Tegak kiri atas",
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 0,
+        "y": 21.5
+      },
+      "lengthM": 8
+    },
+    {
+      "id": "02",
+      "name": "Tegak kiri bawah",
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 0,
+        "y": 5.5
+      },
+      "lengthM": 8
+    },
+    {
+      "id": "03",
+      "name": "Mendatar kiri",
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 11,
+        "y": 13.5
+      },
+      "lengthM": 11
+    },
+    {
+      "id": "05",
+      "name": "Sambungan vertikal kiri",
+      "start": {
+        "x": 11,
+        "y": 13.5
+      },
+      "end": {
+        "x": 11,
+        "y": 12
+      },
+      "lengthM": 1.5
+    },
+    {
+      "id": "04",
+      "name": "Garis utama",
+      "start": {
+        "x": 11,
+        "y": 12
+      },
+      "end": {
+        "x": 31,
+        "y": 12
+      },
+      "lengthM": 20
+    },
+    {
+      "id": "06",
+      "name": "Cabang turun kiri",
+      "start": {
+        "x": 15,
+        "y": 12
+      },
+      "end": {
+        "x": 15,
+        "y": 10
+      },
+      "lengthM": 2
+    },
+    {
+      "id": "07",
+      "name": "Cabang turun tengah",
+      "start": {
+        "x": 23,
+        "y": 12
+      },
+      "end": {
+        "x": 23,
+        "y": 8
+      },
+      "lengthM": 4
+    },
+    {
+      "id": "08",
+      "name": "Mendatar bawah kiri",
+      "start": {
+        "x": 23,
+        "y": 8
+      },
+      "end": {
+        "x": 19,
+        "y": 8
+      },
+      "lengthM": 4
+    },
+    {
+      "id": "10",
+      "name": "Mendatar bawah kanan",
+      "start": {
+        "x": 23,
+        "y": 8
+      },
+      "end": {
+        "x": 27,
+        "y": 8
+      },
+      "lengthM": 4
+    },
+    {
+      "id": "11",
+      "name": "Tegak kanan",
+      "start": {
+        "x": 31,
+        "y": 0
+      },
+      "end": {
+        "x": 31,
+        "y": 26
+      },
+      "lengthM": 26
+    },
+    {
+      "id": "12",
+      "name": "Mendatar paling atas",
+      "start": {
+        "x": 31,
+        "y": 26
+      },
+      "end": {
+        "x": 38,
+        "y": 26
+      },
+      "lengthM": 7
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "x": 31,
+      "y": 7
+    },
+    {
+      "id": "n2",
+      "x": 31,
+      "y": 8
+    },
+    {
+      "id": "n3",
+      "x": 31,
+      "y": 15
+    },
+    {
+      "id": "n4",
+      "x": 35,
+      "y": 26
+    },
+    {
+      "id": "n5",
+      "x": 24,
+      "y": 12
+    },
+    {
+      "id": "n6",
+      "x": 22,
+      "y": 12
+    },
+    {
+      "id": "n7",
+      "x": 0,
+      "y": 8.5
+    },
+    {
+      "id": "n8",
+      "x": 0,
+      "y": 18.5
+    },
+    {
+      "id": "n9",
+      "x": 31,
+      "y": 7.5
+    },
+    {
+      "id": "n10",
+      "x": 31,
+      "y": 17.5
+    },
+    {
+      "id": "n11",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "id": "n12",
+      "x": 0,
+      "y": 13.5
+    },
+    {
+      "id": "n13",
+      "x": 0,
+      "y": 21.5
+    },
+    {
+      "id": "n14",
+      "x": 0,
+      "y": 5.5
+    },
+    {
+      "id": "n15",
+      "x": 11,
+      "y": 13.5
+    },
+    {
+      "id": "n16",
+      "x": 11,
+      "y": 12
+    },
+    {
+      "id": "n17",
+      "x": 31,
+      "y": 12
+    },
+    {
+      "id": "n18",
+      "x": 15,
+      "y": 12
+    },
+    {
+      "id": "n19",
+      "x": 23,
+      "y": 12
+    },
+    {
+      "id": "n20",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "id": "n21",
+      "x": 19,
+      "y": 8
+    },
+    {
+      "id": "n22",
+      "x": 27,
+      "y": 8
+    },
+    {
+      "id": "n23",
+      "x": 31,
+      "y": 0
+    },
+    {
+      "id": "n24",
+      "x": 31,
+      "y": 26
+    },
+    {
+      "id": "n25",
+      "x": 38,
+      "y": 26
+    }
+  ],
+  "edges": [
+    {
+      "id": "01_1",
+      "segmentId": "01",
+      "from": "n12",
+      "to": "n8",
+      "distanceM": 5,
+      "bidirectional": true,
+      "estimatedSteps": 8
+    },
+    {
+      "id": "01_2",
+      "segmentId": "01",
+      "from": "n8",
+      "to": "n13",
+      "distanceM": 3,
+      "bidirectional": true,
+      "estimatedSteps": 5
+    },
+    {
+      "id": "02_1",
+      "segmentId": "02",
+      "from": "n12",
+      "to": "n7",
+      "distanceM": 5,
+      "bidirectional": true,
+      "estimatedSteps": 8
+    },
+    {
+      "id": "02_2",
+      "segmentId": "02",
+      "from": "n7",
+      "to": "n14",
+      "distanceM": 3,
+      "bidirectional": true,
+      "estimatedSteps": 5
+    },
+    {
+      "id": "03_1",
+      "segmentId": "03",
+      "from": "n12",
+      "to": "n15",
+      "distanceM": 11,
+      "bidirectional": true,
+      "estimatedSteps": 16
+    },
+    {
+      "id": "05_1",
+      "segmentId": "05",
+      "from": "n15",
+      "to": "n16",
+      "distanceM": 1.5,
+      "bidirectional": true,
+      "estimatedSteps": 3
+    },
+    {
+      "id": "04_1",
+      "segmentId": "04",
+      "from": "n16",
+      "to": "n18",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "04_2",
+      "segmentId": "04",
+      "from": "n18",
+      "to": "n6",
+      "distanceM": 7,
+      "bidirectional": true,
+      "estimatedSteps": 10
+    },
+    {
+      "id": "04_3",
+      "segmentId": "04",
+      "from": "n6",
+      "to": "n19",
+      "distanceM": 1,
+      "bidirectional": true,
+      "estimatedSteps": 2
+    },
+    {
+      "id": "04_4",
+      "segmentId": "04",
+      "from": "n19",
+      "to": "n5",
+      "distanceM": 1,
+      "bidirectional": true,
+      "estimatedSteps": 2
+    },
+    {
+      "id": "04_5",
+      "segmentId": "04",
+      "from": "n5",
+      "to": "n17",
+      "distanceM": 7,
+      "bidirectional": true,
+      "estimatedSteps": 10
+    },
+    {
+      "id": "06_1",
+      "segmentId": "06",
+      "from": "n18",
+      "to": "n20",
+      "distanceM": 2,
+      "bidirectional": true,
+      "estimatedSteps": 3
+    },
+    {
+      "id": "07_1",
+      "segmentId": "07",
+      "from": "n19",
+      "to": "n11",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "08_1",
+      "segmentId": "08",
+      "from": "n11",
+      "to": "n21",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "10_1",
+      "segmentId": "10",
+      "from": "n11",
+      "to": "n22",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "11_1",
+      "segmentId": "11",
+      "from": "n23",
+      "to": "n1",
+      "distanceM": 7,
+      "bidirectional": true,
+      "estimatedSteps": 10
+    },
+    {
+      "id": "11_2",
+      "segmentId": "11",
+      "from": "n1",
+      "to": "n9",
+      "distanceM": 0.5,
+      "bidirectional": true,
+      "estimatedSteps": 1
+    },
+    {
+      "id": "11_3",
+      "segmentId": "11",
+      "from": "n9",
+      "to": "n2",
+      "distanceM": 0.5,
+      "bidirectional": true,
+      "estimatedSteps": 1
+    },
+    {
+      "id": "11_4",
+      "segmentId": "11",
+      "from": "n2",
+      "to": "n17",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "11_5",
+      "segmentId": "11",
+      "from": "n17",
+      "to": "n3",
+      "distanceM": 3,
+      "bidirectional": true,
+      "estimatedSteps": 5
+    },
+    {
+      "id": "11_6",
+      "segmentId": "11",
+      "from": "n3",
+      "to": "n10",
+      "distanceM": 2.5,
+      "bidirectional": true,
+      "estimatedSteps": 4
+    },
+    {
+      "id": "11_7",
+      "segmentId": "11",
+      "from": "n10",
+      "to": "n24",
+      "distanceM": 8.5,
+      "bidirectional": true,
+      "estimatedSteps": 13
+    },
+    {
+      "id": "12_1",
+      "segmentId": "12",
+      "from": "n24",
+      "to": "n4",
+      "distanceM": 4,
+      "bidirectional": true,
+      "estimatedSteps": 6
+    },
+    {
+      "id": "12_2",
+      "segmentId": "12",
+      "from": "n4",
+      "to": "n25",
+      "distanceM": 3,
+      "bidirectional": true,
+      "estimatedSteps": 5
+    }
+  ],
+  "items": [
+    {
+      "id": "A",
+      "name": "Lab Komputer Informatika",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "1",
+      "segment": "11",
+      "direction": 1,
+      "distanceM": 7,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 1 · Garis 11 · Tegak kanan. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 31,
+        "y": 7
+      },
+      "position": {
+        "x": 31,
+        "y": 7
+      },
+      "waypointNodeId": "n1"
+    },
+    {
+      "id": "B",
+      "name": "Lab Ilmu Komunikasi",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "1",
+      "segment": "11",
+      "direction": 1,
+      "distanceM": 8,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 1 · Garis 11 · Tegak kanan. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 31,
+        "y": 8
+      },
+      "position": {
+        "x": 31,
+        "y": 8
+      },
+      "waypointNodeId": "n2"
+    },
+    {
+      "id": "C",
+      "name": "Lab Robotika Informatika",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "1",
+      "segment": "11",
+      "direction": 1,
+      "distanceM": 15,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 1 · Garis 11 · Tegak kanan. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 31,
+        "y": 15
+      },
+      "position": {
+        "x": 31,
+        "y": 15
+      },
+      "waypointNodeId": "n3"
+    },
+    {
+      "id": "D",
+      "name": "Lab Sistem Informasi",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "2",
+      "segment": "12",
+      "direction": 1,
+      "distanceM": 4,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 2 · Garis 12 · Mendatar paling atas. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 35,
+        "y": 26
+      },
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "waypointNodeId": "n4"
+    },
+    {
+      "id": "E",
+      "name": "Lab Psikologi",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "3",
+      "segment": "04",
+      "direction": -1,
+      "distanceM": 7,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 3 · Garis 04 · Garis utama (gabungan 04/06/11). Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 24,
+        "y": 12
+      },
+      "position": {
+        "x": 24,
+        "y": 12
+      },
+      "waypointNodeId": "n5"
+    },
+    {
+      "id": "F",
+      "name": "Lab DKV",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "3",
+      "segment": "04",
+      "direction": -1,
+      "distanceM": 9,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 3 · Garis 04 · Garis utama (gabungan 04/06/11). Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 22,
+        "y": 12
+      },
+      "position": {
+        "x": 22,
+        "y": 12
+      },
+      "waypointNodeId": "n6"
+    },
+    {
+      "id": "L",
+      "name": "Kantor DP",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "4",
+      "segment": "02",
+      "direction": 1,
+      "distanceM": 5,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 4 · Garis 01 · Tegak kiri atas. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 0,
+        "y": 8.5
+      },
+      "position": {
+        "x": 0,
+        "y": 8.5
+      },
+      "waypointNodeId": "n7"
+    },
+    {
+      "id": "M",
+      "name": "Kantor Informatika",
+      "type": "room",
+      "detectorClass": "",
+      "reference": "4",
+      "segment": "01",
+      "direction": 1,
+      "distanceM": 5,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "CSV: Titik 4 · Garis 01 · Tegak kiri atas. Arah perlu dikonfirmasi.",
+      "waypoint": {
+        "x": 0,
+        "y": 18.5
+      },
+      "position": {
+        "x": 0,
+        "y": 18.5
+      },
+      "waypointNodeId": "n8"
+    },
+    {
+      "id": "G",
+      "name": "Ruangan G",
+      "type": "room",
+      "reference": "",
+      "segment": "",
+      "distanceM": 0,
+      "direction": 1,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "detectorClass": "",
+      "note": "Ada pada sketsa; jarak dan titik acuan belum tersedia di CSV.",
+      "position": null,
+      "waypoint": null,
+      "waypointNodeId": null
+    },
+    {
+      "id": "H",
+      "name": "Ruangan H",
+      "type": "room",
+      "reference": "",
+      "segment": "",
+      "distanceM": 0,
+      "direction": 1,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "detectorClass": "",
+      "note": "Ada pada sketsa; jarak dan titik acuan belum tersedia di CSV.",
+      "position": null,
+      "waypoint": null,
+      "waypointNodeId": null
+    },
+    {
+      "id": "I",
+      "name": "Ruangan I",
+      "type": "room",
+      "reference": "",
+      "segment": "",
+      "distanceM": 0,
+      "direction": 1,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "detectorClass": "",
+      "note": "Ada pada sketsa; jarak dan titik acuan belum tersedia di CSV.",
+      "position": null,
+      "waypoint": null,
+      "waypointNodeId": null
+    },
+    {
+      "id": "J",
+      "name": "Ruangan J",
+      "type": "room",
+      "reference": "",
+      "segment": "",
+      "distanceM": 0,
+      "direction": 1,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "detectorClass": "",
+      "note": "Ada pada sketsa; jarak dan titik acuan belum tersedia di CSV.",
+      "position": null,
+      "waypoint": null,
+      "waypointNodeId": null
+    },
+    {
+      "id": "K",
+      "name": "Ruangan K",
+      "type": "room",
+      "reference": "",
+      "segment": "",
+      "distanceM": 0,
+      "direction": 1,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "detectorClass": "",
+      "note": "Ada pada sketsa; jarak dan titik acuan belum tersedia di CSV.",
+      "position": null,
+      "waypoint": null,
+      "waypointNodeId": null
+    },
+    {
+      "id": "meja1",
+      "name": "meja dekat ruang a",
+      "type": "landmark",
+      "detectorClass": "meja",
+      "reference": "1",
+      "segment": "11",
+      "direction": 1,
+      "distanceM": 7.5,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "",
+      "waypoint": {
+        "x": 31,
+        "y": 7.5
+      },
+      "position": {
+        "x": 31,
+        "y": 7.5
+      },
+      "waypointNodeId": "n9"
+    },
+    {
+      "id": "kursi1",
+      "name": "krusi dekar ruang c",
+      "type": "landmark",
+      "detectorClass": "kursi",
+      "reference": "1",
+      "segment": "11",
+      "direction": 1,
+      "distanceM": 17.5,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "",
+      "waypoint": {
+        "x": 31,
+        "y": 17.5
+      },
+      "position": {
+        "x": 31,
+        "y": 17.5
+      },
+      "waypointNodeId": "n10"
+    },
+    {
+      "id": "trahsbin",
+      "name": "trashbin toilet",
+      "type": "landmark",
+      "detectorClass": "trashbin",
+      "reference": "6",
+      "segment": "07",
+      "direction": 1,
+      "distanceM": 4,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "",
+      "waypoint": {
+        "x": 23,
+        "y": 8
+      },
+      "position": {
+        "x": 23,
+        "y": 8
+      },
+      "waypointNodeId": "n11"
+    },
+    {
+      "id": "printer",
+      "name": "printer kantor",
+      "type": "landmark",
+      "detectorClass": "",
+      "reference": "5",
+      "segment": "03",
+      "direction": -1,
+      "distanceM": 11,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "",
+      "waypoint": {
+        "x": 0,
+        "y": 13.5
+      },
+      "position": {
+        "x": 0,
+        "y": 13.5
+      },
+      "waypointNodeId": "n12"
+    }
+  ],
+  "source": "panjang-garis-denah CSV",
+  "measurementNotes": "",
+  "localizationNote": "Landmark class + one depth does not uniquely determine position. Resolve physical instance, bearing and heading or multiple landmarks. Distances here are along-corridor offsets, not camera depth."
+}

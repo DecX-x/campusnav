@@ -1,0 +1,273 @@
+{
+  "inputShape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "outputShape": [
+    1,
+    9,
+    8400
+  ],
+  "samples": 42,
+  "allPassed": true,
+  "maxBoxCoordinateDeviationPx": 0.01332855224609375,
+  "maxClassProbabilityDeviation": 4.112720489501953e-06,
+  "medianDesktopInferenceMs": 23.007638000080988,
+  "caveat": "Export parity on identical desktop tensors, NOT Android camera preprocessing equivalence, phone speed or field localization accuracy.",
+  "perImage": [
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00262451171875,
+      "maxClassProbabilityDeviation": 4.112720489501953e-06,
+      "desktopInferenceMs": 70.47801799990339
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00276947021484375,
+      "maxClassProbabilityDeviation": 2.391636371612549e-06,
+      "desktopInferenceMs": 54.335867999952825
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003265380859375,
+      "maxClassProbabilityDeviation": 1.6093254089355469e-06,
+      "desktopInferenceMs": 59.832207999988896
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00341796875,
+      "maxClassProbabilityDeviation": 7.748603820800781e-07,
+      "desktopInferenceMs": 40.599300999929255
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.007358551025390625,
+      "maxClassProbabilityDeviation": 2.3245811462402344e-06,
+      "desktopInferenceMs": 41.930884000066726
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002777099609375,
+      "maxClassProbabilityDeviation": 8.344650268554688e-07,
+      "desktopInferenceMs": 34.37362599993321
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001739501953125,
+      "maxClassProbabilityDeviation": 2.115964889526367e-06,
+      "desktopInferenceMs": 37.27357499997197
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/hydrant1/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0015869140625,
+      "maxClassProbabilityDeviation": 1.8477439880371094e-06,
+      "desktopInferenceMs": 26.77321999999549
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00211334228515625,
+      "maxClassProbabilityDeviation": 2.5033950805664062e-06,
+      "desktopInferenceMs": 25.241129000050933
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00225830078125,
+      "maxClassProbabilityDeviation": 2.5779008865356445e-06,
+      "desktopInferenceMs": 24.535269999887532
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002197265625,
+      "maxClassProbabilityDeviation": 3.159046173095703e-06,
+      "desktopInferenceMs": 25.717619000033665
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0038909912109375,
+      "maxClassProbabilityDeviation": 1.4603137969970703e-06,
+      "desktopInferenceMs": 24.90597600012734
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00469970703125,
+      "maxClassProbabilityDeviation": 2.5033950805664062e-06,
+      "desktopInferenceMs": 22.537539999802902
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002532958984375,
+      "maxClassProbabilityDeviation": 1.3709068298339844e-06,
+      "desktopInferenceMs": 22.573313000066264
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00274658203125,
+      "maxClassProbabilityDeviation": 3.5762786865234375e-07,
+      "desktopInferenceMs": 22.607783000012205
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00311279296875,
+      "maxClassProbabilityDeviation": 3.635883331298828e-06,
+      "desktopInferenceMs": 22.481986999991932
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000008.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002410888671875,
+      "maxClassProbabilityDeviation": 1.2516975402832031e-06,
+      "desktopInferenceMs": 21.99990400004026
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000009.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002471923828125,
+      "maxClassProbabilityDeviation": 8.046627044677734e-07,
+      "desktopInferenceMs": 22.023493000006056
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursi1/frames/frame_000010.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00241851806640625,
+      "maxClassProbabilityDeviation": 4.172325134277344e-07,
+      "desktopInferenceMs": 19.492436000064117
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0025634765625,
+      "maxClassProbabilityDeviation": 1.2069940567016602e-06,
+      "desktopInferenceMs": 21.30265400001008
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.011138916015625,
+      "maxClassProbabilityDeviation": 8.344650268554688e-07,
+      "desktopInferenceMs": 23.45740400005525
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0039520263671875,
+      "maxClassProbabilityDeviation": 2.4437904357910156e-06,
+      "desktopInferenceMs": 20.022154999878694
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00335693359375,
+      "maxClassProbabilityDeviation": 1.9669532775878906e-06,
+      "desktopInferenceMs": 24.25528999992821
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002685546875,
+      "maxClassProbabilityDeviation": 1.1026859283447266e-06,
+      "desktopInferenceMs": 20.23588999986714
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/kursib/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002655029296875,
+      "maxClassProbabilityDeviation": 3.4458935260772705e-07,
+      "desktopInferenceMs": 22.263932999976532
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/meja1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003063201904296875,
+      "maxClassProbabilityDeviation": 9.685754776000977e-07,
+      "desktopInferenceMs": 23.199028000135513
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/meja1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0030364990234375,
+      "maxClassProbabilityDeviation": 1.2814998626708984e-06,
+      "desktopInferenceMs": 22.816248000026462
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/meja1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002197265625,
+      "maxClassProbabilityDeviation": 1.3336539268493652e-06,
+      "desktopInferenceMs": 19.28911100003461
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/meja1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.01332855224609375,
+      "maxClassProbabilityDeviation": 1.1622905731201172e-06,
+      "desktopInferenceMs": 21.864188000108697
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000009.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001800537109375,
+      "maxClassProbabilityDeviation": 5.960464477539062e-07,
+      "desktopInferenceMs": 25.103798999907667
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000008.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00272369384765625,
+      "maxClassProbabilityDeviation": 2.6226043701171875e-06,
+      "desktopInferenceMs": 27.208147000010285
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002899169921875,
+      "maxClassProbabilityDeviation": 3.2186508178710938e-06,
+      "desktopInferenceMs": 28.200287999879947
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.005035400390625,
+      "maxClassProbabilityDeviation": 1.1026859283447266e-06,
+      "desktopInferenceMs": 21.02963699985594
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.004791259765625,
+      "maxClassProbabilityDeviation": 4.023313522338867e-06,
+      "desktopInferenceMs": 21.29871599981925
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003265380859375,
+      "maxClassProbabilityDeviation": 6.407499313354492e-07,
+      "desktopInferenceMs": 21.074449000025197
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0035400390625,
+      "maxClassProbabilityDeviation": 8.344650268554688e-07,
+      "desktopInferenceMs": 20.539809999945646
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002716064453125,
+      "maxClassProbabilityDeviation": 1.6391277313232422e-06,
+      "desktopInferenceMs": 19.719908999832114
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003997802734375,
+      "maxClassProbabilityDeviation": 2.5033950805664062e-06,
+      "desktopInferenceMs": 22.08297400011361
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/printer/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003692626953125,
+      "maxClassProbabilityDeviation": 6.556510925292969e-07,
+      "desktopInferenceMs": 25.7837340000151
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/trashbin/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.005462646484375,
+      "maxClassProbabilityDeviation": 2.2649765014648438e-06,
+      "desktopInferenceMs": 28.2504610001979
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/trashbin/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00286865234375,
+      "maxClassProbabilityDeviation": 7.450580596923828e-07,
+      "desktopInferenceMs": 22.330237999995006
+    },
+    {
+      "image": "/home/aezersx/files/University/ta/dataset/trashbin/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00439453125,
+      "maxClassProbabilityDeviation": 1.0132789611816406e-06,
+      "desktopInferenceMs": 32.52293600007761
+    }
+  ]
+}

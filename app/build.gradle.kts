@@ -12,11 +12,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.campusnav"
+        applicationId = "com.example.campusnav.objectdepth"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0-object-depth-experimental"
+        ndk { abiFilters += "arm64-v8a" }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,6 +42,9 @@ android {
     // Keep the trained classifier uncompressed in the APK for mmap loading.
     androidResources {
         noCompress += "tflite"
+        // Keep legacy code/tests for comparison, but never ship the old location
+        // classifier/sample bundle/ASR weights in this object-depth APK.
+        ignoreAssetsPattern = "!.svn:!.git:!.DS_Store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!vision:!vision_samples:!id-asr"
     }
 }
 
@@ -56,8 +60,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.tensorflow.lite)
+    implementation("com.google.ai.edge.litert:litert:2.2.0")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20250517")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

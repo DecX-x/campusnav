@@ -1,0 +1,13 @@
+{
+  "checkpoint_sha256": "e7dea2c380e7ec657df42acc74864c0f565ef671faad06edb245b2e5580dbdf2",
+  "input": "FLOAT32 NCHW [1,3,640,640], RGB /255, letterbox114",
+  "output": "FLOAT32 [1,9,8400], xywh normalized to 640x640 letterbox, then 5 class probabilities; class-aware NMS in Kotlin",
+  "files": {
+    "classes.txt": "0f7938c181556104cf2f0f66013cb5251b8315a3f0607aace421f542db5132d3",
+    "detector.tflite": "757e788f36ffb0d32bb126c794f4382501317710cb5c9188d5fb2bd4ea0289de",
+    "evaluation.json": "b24540235dd24a4883e9e0baff4e0c1b7f3c9dc2a7b822144bbc060212cac401",
+    "tflite_parity.json": "a9cbd3de71262ca9d25368b9a236ee5ff8a093089fb5b52b8d185532d5a136ce",
+    "map.json": "a7d2a8b94bb643cb0c245e7fc116c2d8089ea607ff4cc35ed07d6eb9fc3fe1a1",
+    "range_profiles.json": "467f39a27ae46cf71ccf45addfeab0ebba06f31d0ee29bd17988f7cd2bb35b32"
+  }
+}

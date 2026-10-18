@@ -1,0 +1,39 @@
+{
+  "verifiedAt": "2026-10-18T15:45:31.240212+00:00",
+  "branch": "feature/yolo-object-depth-localization",
+  "basedOn": "3d3b27c",
+  "apk": "app/build/outputs/apk/debug/app-debug.apk",
+  "apkBytes": 39696949,
+  "apkSha256": "90dbb7b84615e34c555d5dc78231d2559b8316e4376ff8920e95b7dc7d140642",
+  "jvmTests": {
+    "tests": 121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lintIssues": {
+    "Warning": 33,
+    "Hint": 5
+  },
+  "androidTestApkCompiled": true,
+  "androidDeviceTestsRun": false,
+  "deviceTestBlocker": "No connected ADB device",
+  "desktopExportParityImages": 42,
+  "decoderGoldenImages": 42,
+  "mappedRoomPairOracleCases": 64,
+  "photoDiagnosticImplemented": true,
+  "photoDiagnosticBecomesLivePosition": false,
+  "pythonTrainingTestsPassed": 19,
+  "pythonXYScoringTestsPassed": 2,
+  "mapEditorTestsPassed": 13,
+  "legacyAssetsPackaged": [],
+  "packagedABIs": [
+    "arm64-v8a"
+  ],
+  "allAssetChecksumsVerified": true,
+  "sourceMapPreservedByteForByte": true,
+  "accuracyReport": "validation/20261018_regression/evaluation.json",
+  "fieldLocalizationAccuracyM": null,
+  "unresolved": "Map remains DRAFT and camera/heading/range semantics and independent XY ground truth are not validated; device UI/native tests still require a phone.",
+  "androidDeviceTestCasesCompiled": 5
+}

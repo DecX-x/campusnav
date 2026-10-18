@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Optional live location and motion sensors for indoor-navigation telemetry. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

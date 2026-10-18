@@ -1,0 +1,69 @@
+package com.example.campusnav.depth
+
+import org.json.JSONObject
+import kotlin.math.abs
+
+data class PoseEstimate(val position: MetricPoint, val timeMs: Long, val headingDegrees: Double,
+    val empiricalDistanceM: Double, val landmarkId: String, val experimental: Boolean)
+data class DepthResult(val pose: PoseEstimate?, val message: String)
+
+/** No unobservable single-range position, no nearest-landmark identity guessing. */
+class DepthSession(private val map: MetricMap, private val profiles: List<RangeProfile>) {
+    private val samples=ArrayDeque<PoseEstimate>()
+    private var lastInstance: String?=null
+    fun reset(){samples.clear();lastInstance=null}
+    fun update(boxes: List<ObjectBox>, instanceId: String?, headingDegrees: Double?, horizontalFovDegrees: Double,
+        timeMs: Long, experimental: Boolean, calibrationVerified: Boolean = false,
+        width: Int = 0, height: Int = 0): DepthResult {
+        val observed=evaluateSnapshot(boxes,instanceId,headingDegrees,horizontalFovDegrees,timeMs,experimental,calibrationVerified,width,height)
+        val estimate=observed.pose ?: run { reset();return observed }
+        if(lastInstance!=estimate.landmarkId || samples.lastOrNull()?.let { timeMs<=it.timeMs || timeMs-it.timeMs>2000 }==true)samples.clear()
+        lastInstance=estimate.landmarkId
+        samples.addLast(estimate)
+        while(samples.size>3)samples.removeFirst()
+        if(samples.size<3 || samples.last().timeMs-samples.first().timeMs<800)return DepthResult(null,"Konfirmasi posisi: tahan kamera stabil (${samples.size}/3).")
+        if(samples.any { it.position.distance(estimate.position)>.75 }) { samples.removeFirst();return DepthResult(null,"Posisi belum stabil; belum dipakai sebagai awal rute.") }
+        return observed.copy(message=if(experimental)"ESTIMASI EKSPERIMEN · asumsi jarak horizontal, FOV dan identitas manual; bukan akurasi lapangan." else "Estimasi lokasi tersedia.")
+    }
+    /** Single-image diagnostic: no temporal confirmation is claimed or synthesized. */
+    fun evaluateSnapshot(boxes: List<ObjectBox>, instanceId: String?, headingDegrees: Double?, horizontalFovDegrees: Double,
+        timeMs: Long, experimental: Boolean, calibrationVerified: Boolean = false,
+        width: Int = 0, height: Int = 0): DepthResult {
+        fun fail(message:String)=DepthResult(null,message)
+        if(timeMs<0)return fail("Waktu pengamatan tidak valid.")
+        if(instanceId==null)return fail("Pilih landmark fisik yang sedang terlihat. Kelas YOLO saja tidak membuktikan identitas objek.")
+        val landmark=map.items.singleOrNull { it.id==instanceId && it.type=="landmark" && it.position!=null }
+            ?:return fail("Landmark belum memiliki koordinat pada denah.")
+        if(!experimental && (!map.ready || !landmark.confirmed))return fail("Denah/landmark masih DRAFT. Konfirmasi pengukuran sebelum navigasi nyata.")
+        // Current data does not establish horizontal-vs-optical-vs-slant semantics.
+        if(!experimental && !calibrationVerified)return fail("Kalibrasi kamera, orientasi, dan definisi jarak belum tervalidasi.")
+        if(headingDegrees==null || !headingDegrees.isFinite())return fail("Kalibrasikan arah kamera terhadap denah; jangan gunakan kompas sebagai utara denah tanpa alignment.")
+        val detectorClass=landmark.detectorClass.ifBlank {
+            if(experimental && profiles.any { it.label==landmark.id })landmark.id else ""
+        }
+        if(detectorClass.isEmpty())return fail("Kelas YOLO untuk landmark ini belum disetel pada denah.")
+        val profile=profiles.singleOrNull { it.label==detectorClass }?:return fail("Fungsi jarak kelas $detectorClass belum tersedia.")
+        if(width<=0 || height<=0 || !profile.sourceAspectRatio.isFinite() || abs(width.toDouble()/height-profile.sourceAspectRatio)>.02)
+            return fail("Rasio kamera berbeda dari dataset kelas $detectorClass (${profile.sourceAspectRatio}). Pilih mode kamera yang sesuai dan kalibrasi FOV.")
+        val matches=boxes.filter { it.label==detectorClass && it.valid() && it.confidence>=.35f }
+        if(matches.size!=1)return fail(if(matches.isEmpty())"Objek $detectorClass belum terdeteksi dengan yakin." else "Lebih dari satu $detectorClass terlihat. Identitas landmark ambigu.")
+        val box=matches.single()
+        if(box.clipped())return fail("Objek terpotong di tepi gambar; jarak ditolak.")
+        if(!experimental && !profile.validated)return fail("Fungsi jarak belum lulus validasi untuk lokalisasi.")
+        val range=profile.estimate(box)?:return fail("Ukuran bbox di luar rentang kalibrasi. Mendekat/menjauh tanpa zoom.")
+        val bearing=DepthMath.bearingDegrees(box.centerX,horizontalFovDegrees)?:return fail("FOV tidak valid.")
+        val point=DepthMath.positionFromLandmark(landmark.position!!,range,headingDegrees,bearing)?:return fail("Koordinat tidak dapat dihitung.")
+        if(map.corridorDistance(point)>1.5)return fail("Estimasi di luar jalur (>1,5 m). Periksa arah kamera, objek fisik, dan fungsi jarak.")
+        val estimate=PoseEstimate(point,timeMs,headingDegrees,range,landmark.id,experimental)
+        return DepthResult(estimate,"Diagnostik satu gambar; belum membuktikan kestabilan live atau akurasi lapangan.")
+    }
+    companion object {
+        fun profiles(text:String):List<RangeProfile> {
+            val a=JSONObject(text).getJSONArray("profiles")
+            return (0 until a.length()).map { i -> val o=a.getJSONObject(i)
+                RangeProfile(o.getString("label"),o.getString("feature"),o.getDouble("coefficient"),
+                    o.getDouble("minFeature"),o.getDouble("maxFeature"),o.getDouble("minDistanceM"),o.getDouble("maxDistanceM"),o.optBoolean("validatedForLocalization"),
+                    o.optJSONArray("sourceAspectRatios")?.let { if(it.length()==1)it.getDouble(0) else Double.NaN }?:Double.NaN) }
+        }
+    }
+}

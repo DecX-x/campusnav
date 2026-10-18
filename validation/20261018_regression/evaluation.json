@@ -1,0 +1,119 @@
+{
+  "checkpoint": "/home/aezersx/files/University/ta-object-depth/app/src/main/assets/object_depth/detector.tflite",
+  "checkpointSha256": "757e788f36ffb0d32bb126c794f4382501317710cb5c9188d5fb2bd4ea0289de",
+  "classes": {
+    "0": "hydrant",
+    "1": "kursi",
+    "2": "meja",
+    "3": "printer",
+    "4": "trashbin"
+  },
+  "confidenceThreshold": 0.35,
+  "letterboxInputSize": 640,
+  "rectangularAutoPadding": false,
+  "annotatedCount": 42,
+  "perClass": {
+    "hydrant": {
+      "train": {
+        "count": 8,
+        "matchedAtIoU50": 8,
+        "detectorRangeMaeM": 0.29419698062451993,
+        "detectorRangeRmseM": 0.3426510649334614,
+        "runtimeBoxRangeAccepted": 6,
+        "acceptedRangeMaeM": 0.20014833417397063,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": false,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      }
+    },
+    "kursi": {
+      "train": {
+        "count": 11,
+        "matchedAtIoU50": 11,
+        "detectorRangeMaeM": 0.4201834986744614,
+        "detectorRangeRmseM": 0.48865791501171624,
+        "runtimeBoxRangeAccepted": 9,
+        "acceptedRangeMaeM": 0.3756420789099948,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": false,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      },
+      "val": {
+        "count": 6,
+        "matchedAtIoU50": 5,
+        "detectorRangeMaeM": 0.5335647552676374,
+        "detectorRangeRmseM": 0.6001226604381427,
+        "runtimeBoxRangeAccepted": 4,
+        "acceptedRangeMaeM": 0.5100924449057574,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": true,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      }
+    },
+    "meja": {
+      "train": {
+        "count": 4,
+        "matchedAtIoU50": 4,
+        "detectorRangeMaeM": 0.21271546890057136,
+        "detectorRangeRmseM": 0.2400557693096043,
+        "runtimeBoxRangeAccepted": 3,
+        "acceptedRangeMaeM": 0.2516253970679885,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": false,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      }
+    },
+    "printer": {
+      "train": {
+        "count": 10,
+        "matchedAtIoU50": 10,
+        "detectorRangeMaeM": 0.35861168651981956,
+        "detectorRangeRmseM": 0.4021080147417333,
+        "runtimeBoxRangeAccepted": 8,
+        "acceptedRangeMaeM": 0.3560133337332255,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": false,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      }
+    },
+    "trashbin": {
+      "train": {
+        "count": 3,
+        "matchedAtIoU50": 3,
+        "detectorRangeMaeM": 0.41255340776490196,
+        "detectorRangeRmseM": 0.41265070536444926,
+        "runtimeBoxRangeAccepted": 2,
+        "acceptedRangeMaeM": 0.4102801231126547,
+        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
+        "independentSession": false,
+        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      }
+    }
+  },
+  "mapNavigationReady": false,
+  "mapWarnings": [
+    "Posisi titik 3 dan cabang 06/07 masih sementara; konfirmasi hasil pengukuran.",
+    "Sambungan/arah denah mengikuti sketsa dan belum dikonfirmasi.",
+    "Lab Komputer Informatika: arah/jarak belum dikonfirmasi.",
+    "Lab Ilmu Komunikasi: arah/jarak belum dikonfirmasi.",
+    "Lab Robotika Informatika: arah/jarak belum dikonfirmasi.",
+    "Lab Sistem Informasi: arah/jarak belum dikonfirmasi.",
+    "Lab Psikologi: arah/jarak belum dikonfirmasi.",
+    "Lab DKV: arah/jarak belum dikonfirmasi.",
+    "Kantor DP: arah/jarak belum dikonfirmasi.",
+    "Kantor Informatika: arah/jarak belum dikonfirmasi.",
+    "Ruangan G: Titik acuan harus berada pada ruas yang dipilih.",
+    "Ruangan H: Titik acuan harus berada pada ruas yang dipilih.",
+    "Ruangan I: Titik acuan harus berada pada ruas yang dipilih.",
+    "Ruangan J: Titik acuan harus berada pada ruas yang dipilih.",
+    "Ruangan K: Titik acuan harus berada pada ruas yang dipilih.",
+    "meja dekat ruang a: arah/jarak belum dikonfirmasi.",
+    "krusi dekar ruang c: arah/jarak belum dikonfirmasi.",
+    "trashbin toilet: arah/jarak belum dikonfirmasi.",
+    "printer kantor: arah/jarak belum dikonfirmasi.",
+    "printer kantor: kelas YOLO belum diisi."
+  ],
+  "cameraXYGroundTruthAvailable": false,
+  "localizationAccuracyM": null,
+  "conclusion": "No valid 100% or field-XY accuracy claim is possible from current data."
+}

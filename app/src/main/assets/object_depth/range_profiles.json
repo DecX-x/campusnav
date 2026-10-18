@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "formula": "distance_m = coefficient / feature(normalized_bbox)",
+  "rangeSemantics": "unverified",
+  "cameraCalibrationVerified": false,
+  "profiles": [
+    {
+      "label": "hydrant",
+      "feature": "sqrt_area",
+      "coefficient": 1.135969763962251,
+      "trainCount": 8,
+      "sourceSessions": [
+        "hydrant1"
+      ],
+      "sourceAspectRatios": [
+        0.75
+      ],
+      "minFeature": 0.1551551522481044,
+      "maxFeature": 0.7018364768488038,
+      "minDistanceM": 1.0,
+      "maxDistanceM": 8.0,
+      "featureSelectionLooMaeM": {
+        "height": 0.3104391674586617,
+        "width": 0.2747603715705592,
+        "sqrt_area": 0.25587539649674174
+      },
+      "validatedForLocalization": false
+    },
+    {
+      "label": "kursi",
+      "feature": "sqrt_area",
+      "coefficient": 0.7568122625721672,
+      "trainCount": 11,
+      "sourceSessions": [
+        "kursi1"
+      ],
+      "sourceAspectRatios": [
+        0.75
+      ],
+      "minFeature": 0.05745677767640229,
+      "maxFeature": 0.25483435504109886,
+      "minDistanceM": 3.0,
+      "maxDistanceM": 11.3,
+      "featureSelectionLooMaeM": {
+        "height": 0.7229240695654146,
+        "width": 0.9406516100330573,
+        "sqrt_area": 0.6706723404014832
+      },
+      "validatedForLocalization": false
+    },
+    {
+      "label": "meja",
+      "feature": "height",
+      "coefficient": 0.6906111332129634,
+      "trainCount": 4,
+      "sourceSessions": [
+        "meja1"
+      ],
+      "sourceAspectRatios": [
+        0.75
+      ],
+      "minFeature": 0.11907457844967406,
+      "maxFeature": 0.3417923922024666,
+      "minDistanceM": 2.0,
+      "maxDistanceM": 5.8,
+      "featureSelectionLooMaeM": {
+        "height": 0.056457196925942754,
+        "width": 0.23131884469913477,
+        "sqrt_area": 0.17083869971672416
+      },
+      "validatedForLocalization": false
+    },
+    {
+      "label": "printer",
+      "feature": "height",
+      "coefficient": 0.7061827489376508,
+      "trainCount": 10,
+      "sourceSessions": [
+        "printer"
+      ],
+      "sourceAspectRatios": [
+        0.5625
+      ],
+      "minFeature": 0.05601252453964867,
+      "maxFeature": 0.3519420491538481,
+      "minDistanceM": 2.0,
+      "maxDistanceM": 11.0,
+      "featureSelectionLooMaeM": {
+        "height": 0.3882918049929697,
+        "width": 0.43462275380241416,
+        "sqrt_area": 0.4616148960820314
+      },
+      "validatedForLocalization": false
+    },
+    {
+      "label": "trashbin",
+      "feature": "sqrt_area",
+      "coefficient": 0.7515421327468637,
+      "trainCount": 3,
+      "sourceSessions": [
+        "trashbin"
+      ],
+      "sourceAspectRatios": [
+        0.75
+      ],
+      "minFeature": 0.16700936283263637,
+      "maxFeature": 0.3638438382344919,
+      "minDistanceM": 1.5,
+      "maxDistanceM": 4.5,
+      "featureSelectionLooMaeM": {
+        "height": 1.6821909756844315,
+        "width": 0.6332075454214159,
+        "sqrt_area": 0.5807149991811835
+      },
+      "validatedForLocalization": false
+    }
+  ],
+  "limitations": [
+    "Same camera, lens, FOV, orientation and object dimensions required.",
+    "Four classes have no independent-session validation.",
+    "LOO feature selection is exploratory, not an unbiased final test.",
+    "Ground-truth depth is not ground-truth camera XY or heading."
+  ]
+}

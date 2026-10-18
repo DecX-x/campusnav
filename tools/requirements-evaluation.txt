@@ -1,0 +1,5 @@
+# Optional workstation evaluation environment; not required to build Android.
+ultralytics==8.4.182
+ai-edge-litert==2.2.0
+numpy>=1.26,<3
+opencv-python>=4.10,<5

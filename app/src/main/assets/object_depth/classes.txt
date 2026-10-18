@@ -1,0 +1,5 @@
+hydrant
+kursi
+meja
+printer
+trashbin

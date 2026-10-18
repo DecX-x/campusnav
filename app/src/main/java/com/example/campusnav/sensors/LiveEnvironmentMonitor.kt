@@ -190,7 +190,13 @@ class LiveEnvironmentMonitor(
             }
         }
         for (provider in providers) {
-            runCatching { locationManager.requestLocationUpdates(provider, 1000L, 0f, listener, workerHandler.looper) }
+            try {
+                locationManager.requestLocationUpdates(provider, 1000L, 0f, listener, workerHandler.looper)
+            } catch (_: SecurityException) {
+                publish(message = "Izin lokasi dicabut; pembaruan lokasi dihentikan")
+            } catch (_: IllegalArgumentException) {
+                publish(message = "Provider lokasi tidak tersedia")
+            }
         }
         if (providers.isEmpty()) publish(message = "Izin ada, tetapi provider lokasi tidak aktif")
     }
