@@ -34,6 +34,7 @@ import java.util.Locale
 import kotlin.math.min
 
 private fun meters(value: Double) = "%.2f".format(Locale.US, value)
+private data class PhotoCalculation(val result: PhotoNavigationResult?, val report: String?, val error: String?)
 
 @Composable
 fun ObjectDepthTestScreen(
@@ -47,7 +48,6 @@ fun ObjectDepthTestScreen(
     val modelSha = remember { runCatching { JSONObject(context.assets.open("object_depth/manifest.json").bufferedReader().use { it.readText() }).getJSONObject("files").getString("detector.tflite") }.getOrNull() }
     var image by remember { mutableStateOf(startingImage) }
     var detected by remember { mutableStateOf<DetectionFrame?>(null) }
-    var result by remember { mutableStateOf<PhotoNavigationResult?>(null) }
     var landmark by remember { mutableStateOf(initialLandmarkId) }
     var destination by remember { mutableStateOf<String?>(null) }
     var heading by remember { mutableStateOf(initialPhotoHeading) }
@@ -60,25 +60,29 @@ fun ObjectDepthTestScreen(
     var busy by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf("Pilih gambar lalu deteksi. Koordinat dihitung otomatis; tujuan dipilih sesudahnya.") }
-    var report by remember { mutableStateOf<String?>(null) }
     var pendingExport by remember { mutableStateOf<String?>(null) }
-    fun invalidate() { result = null; report = null; routeRequested = false; revision++ }
+    fun invalidate() { routeRequested = false; revision++ }
 
     // Pose is independent of destination. Parameter edits re-evaluate geometry,
     // not YOLO, and never require pressing a second coordinate button.
-    LaunchedEffect(detected, landmark, heading, fov, experimental, trueX, trueY, destination, routeRequested) {
-        val frame = detected ?: return@LaunchedEffect
-        try {
+    // Geometry is cheap and synchronous. Derived state cannot get cleared while
+    // a LaunchedEffect with unchanged keys fails to restart (e.g. reselect Auto).
+    val calculation = remember(map, profiles, detected, image?.sha256, landmark, heading, fov,
+        experimental, trueX, trueY, destination, routeRequested, revision) {
+        val frame = detected
+        if (frame == null) PhotoCalculation(null, null, null) else try {
             val x = trueX.toDoubleOrNull(); val y = trueY.toDoubleOrNull()
             val truth = if (x != null && y != null && x.isFinite() && y.isFinite()) MetricPoint(x, y) else null
             val evaluated = PhotoNavigationTest.evaluate(map, profiles, frame.boxes, frame.width, frame.height,
                 landmark, if (routeRequested) destination else null, heading.toDoubleOrNull(),
                 fov.toDoubleOrNull() ?: Double.NaN, experimental, truth)
-            result = evaluated
-            report = photoReport(image, frame, map, modelSha, landmark, destination, heading.toDoubleOrNull(),
-                fov.toDoubleOrNull(), experimental, truth, evaluated, routeRequested)
-        } catch (e: Exception) { result = null; report = null; message = "Perhitungan ditolak: ${e.message}" }
+            val serialized = runCatching { photoReport(image, frame, map, modelSha, landmark, destination, heading.toDoubleOrNull(),
+                fov.toDoubleOrNull(), experimental, truth, evaluated, routeRequested) }
+            PhotoCalculation(evaluated, serialized.getOrNull(), serialized.exceptionOrNull()?.let { "Ekspor laporan gagal: ${it.message}" })
+        } catch (e: Exception) { PhotoCalculation(null, null, "Perhitungan ditolak: ${e.message}") }
     }
+    val result = calculation.result
+    val report = calculation.report
     val chooseImage = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             if (image != null) heading = "" // never silently reuse another photo's heading
@@ -115,6 +119,11 @@ fun ObjectDepthTestScreen(
             ItemPicker("Landmark fisik", map.items.filter { it.type == "landmark" }, landmark, !busy, allowAutomatic = true) { landmark = it; invalidate() }
             OutlinedTextField(heading, { heading = it; invalidate() }, enabled = !busy, singleLine = true,
                 label = { Text("Arah kamera PADA FOTO (derajat denah)") }, supportingText = { Text("0=kanan, 90=atas, 180=kiri, −90=bawah. Bukan arah HP sekarang.") })
+            for (row in listOf(listOf("→ Kanan" to "0", "↑ Atas" to "90"), listOf("← Kiri" to "180", "↓ Bawah" to "-90"))) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { (label, degrees) -> OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = { heading = degrees; invalidate() }) { Text(label) } }
+                }
+            }
             OutlinedTextField(fov, { fov = it; invalidate() }, enabled = !busy, singleLine = true,
                 label = { Text("FOV horizontal foto") }, supportingText = { Text("60° hanya contoh. Harus sesuai kamera/lensa/FOV data pengukuran.") })
             Row { Checkbox(experimental, { experimental = it; invalidate() }, enabled = !busy)
@@ -130,7 +139,7 @@ fun ObjectDepthTestScreen(
                     scope.launch {
                         try {
                             val frame = withContext(Dispatchers.Default) { YoloDetector(context).use { it.detect(selected.bitmap) } }
-                            if (version == revision) { detected = frame; message = "${frame.boxes.size} objek · ${frame.inferenceMs} ms. Hasil koordinat ada di bawah." }
+                            if (version == revision) { detected = frame; message = "${frame.boxes.size} objek · ${frame.inferenceMs} ms. Koordinat atau alasan penolakannya ada di bawah." }
                         } catch (e: CancellationException) { throw e }
                         catch (e: LinkageError) { if (version == revision) message = "Runtime YOLO gagal: ${e.message}" }
                         catch (e: Exception) { if (version == revision) message = "Deteksi gagal: ${e.message}" }
@@ -145,6 +154,8 @@ fun ObjectDepthTestScreen(
         detected?.let { frame ->
             val fix = result?.observation?.pose
             val association = LandmarkAssociation.resolve(map, profiles, frame.boxes, landmark, experimental)
+            val blockers = PhotoInputDiagnostics.issues(map, profiles, frame.boxes, frame.width, frame.height,
+                landmark, heading.toDoubleOrNull(), fov.toDoubleOrNull(), experimental)
             Card(Modifier.testTag("photo_coordinates")) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Koordinat kamera", style = MaterialTheme.typography.titleLarge)
                 Text(if (fix != null) "X ${meters(fix.position.x)} m · Y ${meters(fix.position.y)} m" else "X — · Y — (belum dapat dihitung)", style = MaterialTheme.typography.titleMedium)
@@ -152,10 +163,12 @@ fun ObjectDepthTestScreen(
                     Text("ESTIMASI EKSPERIMEN · acuan ${map.items.find { it.id == fix.landmarkId }?.name ?: fix.landmarkId}")
                     Text("Jarak empiris ${meters(fix.empiricalDistanceM)} m. Bukan bukti akurasi posisi lapangan.", style = MaterialTheme.typography.bodySmall)
                 } else {
-                    Text(result?.observation?.message ?: "Menghitung…")
+                    Text(calculation.error ?: result?.observation?.message ?: "Perhitungan belum tersedia. Jalankan deteksi ulang.", Modifier.testTag("photo_coordinate_reason"))
+                    blockers.filter { it != result?.observation?.message }.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     OutlinedButton(onClick = { parametersOpen = true; scope.launch { scroll.animateScrollTo(0) } }) { Text("Lengkapi landmark / arah foto") }
                 }
                 if (association.automatic) Text(association.message, style = MaterialTheme.typography.bodySmall)
+                Text("Ukuran foto: ${frame.width}×${frame.height} (${PhotoInputDiagnostics.ratioName(frame.width.toDouble() / frame.height)})", style = MaterialTheme.typography.bodySmall)
                 frame.boxes.take(8).forEach { Text("${it.label} ${(it.confidence * 100).toInt()}%", style = MaterialTheme.typography.bodySmall) }
             } }
             // The map and blue marker do not depend on selecting a destination.
@@ -167,7 +180,7 @@ fun ObjectDepthTestScreen(
                 Button(enabled = !busy, modifier = Modifier.testTag("calculate_photo_steps"), onClick = { routeRequested = true }) { Text("Hitung langkah ke ruangan") }
                 if (routeRequested) {
                     val route = result?.navigation?.route
-                    if (route == null) Text(result?.navigation?.message ?: "Menghitung rute…")
+                    if (route == null) Text(calculation.error ?: result?.navigation?.message ?: "Rute belum dapat dihitung. Periksa data posisi.")
                     else {
                         val legs = route.walkingLegs(map.strideM)
                         Text("${route.destination.name} · ${meters(route.distanceM)} m", style = MaterialTheme.typography.titleMedium)

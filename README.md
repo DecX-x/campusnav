@@ -8,7 +8,7 @@ See [OBJECT_DEPTH.md](OBJECT_DEPTH.md) for mathematics, research
 references, data audit, experimental evidence and remaining calibration work.
 
 Branch: `feature/yolo-object-depth-localization`.
-Package: **`com.example.campusnav`**, app name **CampusNav**, version code 4.
+Package: **`com.example.campusnav`**, app name **CampusNav**, version code 5.
 ARM64 APK upgrades CampusNav in place with the same signing key; it is NOT a
 separate Object Depth application. Do not uninstall the existing app or erase
 its data to install this update. The earlier separate-package interpretation
@@ -97,6 +97,11 @@ required, and camera alignment is required again after a lifecycle pause.
 
 One photo is never duplicated to simulate three independent frames. Changing
 inputs invalidates the old report; photo results never become live camera fixes.
+Photo geometry/report are derived synchronously from current inputs: selecting
+the same Auto/parameter again cannot leave a cleared result stuck at “Menghitung”.
+Missing heading and source-aspect mismatch are explained together, with actual
+image dimensions. Do not stretch a 9:16 photo to impersonate the 3:4 calibration;
+use the calibrated lens/capture mode or collect a new range calibration.
 Home retains the original camera/ASR/TTS UI. The coordinate status is always visible;
 once live calibration and three fresh observations yield a valid pose, X/Y and
 a compact blue-marker map appear automatically. Missing calibration, stale data
@@ -108,8 +113,8 @@ oracle, stale/future fixes, heading loss, draft/calibration gates and image-test
 success/failure cases. See `BUILD_VERIFICATION.json` for the latest test run,
 including real native photo→coordinate→map→goal→steps UI coverage.
 
-Latest update: **133 JVM tests passed**, debug APK + Android-test APK built,
-lint completed without errors (nonfatal warnings remain), and **6/6 device tests
+Latest update: **136 JVM tests passed**, debug APK + Android-test APK built,
+lint completed without errors (nonfatal warnings remain), and **7/7 device tests
 passed on the Galaxy A36 / Android 16**. These cover original package identity,
 native detector, original Settings navigation and image loading/EXIF. CampusNav
 was upgraded in place and its restored camera/voice-panel UI was checked on the
@@ -119,3 +124,6 @@ The additional native UI workflow test runs real YOLO on a known image with a
 synthetic range/map fixture: it verifies coordinate/map display before a target
 and step display afterward. It is an interaction/math regression test, not an
 independent field-position accuracy measurement.
+The latest negative/reselection regressions also verify that missing photo heading
+produces a real reason/report and reselecting unchanged Auto cannot leave an
+indefinite loading label.

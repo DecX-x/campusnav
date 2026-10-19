@@ -2,7 +2,7 @@
 
 Branch: `feature/yolo-object-depth-localization`, based on `3d3b27c`.
 Worktree: `/home/aezersx/files/University/ta-object-depth`.
-App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 4.
+App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 5.
 It updates the existing CampusNav installation rather than creating another app.
 ARM64 build targets the Snapdragon 6 Gen 3 phone. The original dirty `ta`
 worktree is untouched; the branch/worktree folder is not a separate app identity.
@@ -143,7 +143,7 @@ are machine-readable results, with source/checkpoint hashes in `manifest.json`.
   partial-edge routing, draft blocking, identity ambiguity and fresh-view gates.
 
 After restoring the original CampusNav identity/UI, the update was installed
-in place on the **Galaxy A36 / Android 16**. Latest run: **6/6 instrumentation tests passed**:
+in place on the **Galaxy A36 / Android 16**. Latest run: **7/7 instrumentation tests passed**:
   package identity, actual native LiteRT model execution, original Settings/photo
 test navigation, EXIF image rotation, and invalid-image rejection. The original
 camera/voice-panel UI was opened and visually checked. No app-data reset/uninstall

@@ -1,0 +1,9 @@
+com.example.campusnav.ExampleInstrumentedTest:.
+com.example.campusnav.depth.DetectorDeviceTest:.
+com.example.campusnav.depth.ImmediatePhotoDeviceTest:..
+com.example.campusnav.depth.PhotoSettingsDeviceTest:.
+com.example.campusnav.depth.TestImageLoaderDeviceTest:..
+
+Time: 14.945
+
+OK (7 tests)
