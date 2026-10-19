@@ -21,6 +21,7 @@ private data class CameraConfig(val landmark: String?, val fov: Double, val expe
 
 /** YOLO backend for the ORIGINAL CampusNav screen; it owns no ASR or TTS engine. */
 class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine) : Closeable {
+    private val preferences = context.getSharedPreferences("campusnav_yolo_settings", Context.MODE_PRIVATE)
     val executor = Executors.newSingleThreadExecutor { Thread(it, "CampusNav-YOLO") }
     private val main = ContextCompat.getMainExecutor(context)
     private val disposed = AtomicBoolean(false)
@@ -47,13 +48,13 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         private set
     var instruction by mutableStateOf("Ucapkan tujuan. YOLO akan mendeteksi landmark; atur denah dan kalibrasi melalui Pengaturan.")
         private set
-    var landmarkId by mutableStateOf<String?>(null)
+    var landmarkId by mutableStateOf(preferences.getString("landmark", null))
         private set
     var inferredLandmarkId by mutableStateOf<String?>(null)
         private set
-    var fovText by mutableStateOf("60")
+    var fovText by mutableStateOf(preferences.getString("fov", "60") ?: "60")
         private set
-    var experimental by mutableStateOf(false)
+    var experimental by mutableStateOf(preferences.getBoolean("experiment_accepted", false))
         private set
 
     val captureAspect: Int get() {
@@ -67,6 +68,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
             val imported = File(context.filesDir, "object_depth_map.json")
             map = MetricMap.parse(if (imported.isFile) imported.readText() else context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
         }.onFailure { status = "Denah gagal dimuat: ${it.message}" }
+        config.set(CameraConfig(landmarkId, fovText.toDoubleOrNull() ?: Double.NaN, experimental, 0))
         executor.execute {
             try { detector = YoloDetector(context) }
             catch (e: LinkageError) { publishError("Runtime YOLO tidak kompatibel: ${e.message}") }
@@ -78,9 +80,9 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     fun pause() { enabled.set(false); heading.close(); invalidate(); frame = null }
     fun openSettings() { enabled.set(false); invalidate(); frame = null }
     fun closeSettings() { invalidate(); enabled.set(true); heading.start() }
-    fun selectLandmark(id: String?) { landmarkId = id; invalidate() }
-    fun setFov(text: String) { fovText = text; invalidate() }
-    fun updateExperimental(value: Boolean) { experimental = value; invalidate() }
+    fun selectLandmark(id: String?) { landmarkId = id; preferences.edit().putString("landmark", id).apply(); invalidate() }
+    fun setFov(text: String) { fovText = text; preferences.edit().putString("fov", text).apply(); invalidate() }
+    fun updateExperimental(value: Boolean) { experimental = value; preferences.edit().putBoolean("experiment_accepted", value).apply(); invalidate() }
     fun align(degrees: Double) {
         invalidate()
         status = if (heading.align(degrees)) "Arah kamera diselaraskan ke $degrees° pada denah. Tunggu pengamatan baru."
@@ -91,6 +93,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         File(context.filesDir, "object_depth_map.json").writeText(text)
         enabled.set(false)
         map = checked; landmarkId = null; navigator.reset(); heading.close(); heading.start(); invalidate()
+        preferences.edit().remove("landmark").apply()
         executor.execute { session = null; processedConfig = null }
         status = "Denah ${checked.name} dimuat (${if (checked.ready) "terkonfirmasi" else "DRAFT"}). Kalibrasikan arah kamera."
     }
@@ -126,8 +129,12 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
             val detected = engine.detect(image)
             val after = heading.heading()
             val aligned = before?.takeIf { after != null && abs(DepthMath.normalize(after - it)) < 8 }
-            val match = metricMap?.let { LandmarkAssociation.resolve(it, profiles, detected.boxes, snapshot.landmark, snapshot.experiment) }
-            val result = if (match != null && match.id == null) { session?.reset(); DepthResult(null, match.message) } else session?.update(detected.boxes, match?.id, aligned, snapshot.fov, now, snapshot.experiment, width = detected.width, height = detected.height)
+            // Automatic coordinate preview is separate from permission to speak
+            // simulated walking guidance. Unverified poses remain experimental;
+            // NavigationPlanner still rejects them when simulation is not enabled.
+            val preview = snapshot.experiment || metricMap?.ready != true || profiles.any { !it.validated }
+            val match = metricMap?.let { LandmarkAssociation.resolve(it, profiles, detected.boxes, snapshot.landmark, preview) }
+            val result = if (match != null && match.id == null) { session?.reset(); DepthResult(null, match.message) } else session?.update(detected.boxes, match?.id, aligned, snapshot.fov, now, preview, width = detected.width, height = detected.height, automaticGeometry = preview)
                 ?: DepthResult(null, "Denah belum tersedia. Import denah di Pengaturan.")
             main.execute {
                 if (!disposed.get() && enabled.get() && config.get() == snapshot) {

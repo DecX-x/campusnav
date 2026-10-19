@@ -53,15 +53,16 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
             map?.items?.filter { it.type == "landmark" && it.position != null }?.forEach { item ->
                 OutlinedButton(onClick = { depth.selectLandmark(item.id) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == item.id) "✓ " else ""}${item.name}") }
             }
-            Text("Arahkan kamera ke arah denah yang diketahui, tahan HP potret tegak dan kamera sejajar lantai, lalu pilih arah:")
-            for (row in listOf(listOf("Kanan +X" to 0.0, "Atas +Y" to 90.0), listOf("Kiri −X" to 180.0, "Bawah −Y" to -90.0))) {
+            Text("Arah berarti sumbu pada gambar denah, bukan atas foto/layar HP. Tahan HP potret tegak dan kamera sejajar lantai:")
+            for (row in listOf(listOf("Kanan denah · 0°" to 0.0, "Atas denah · 90°" to 90.0), listOf("Kiri denah · 180°" to 180.0, "Bawah denah · −90°" to -90.0))) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.forEach { (name, angle) -> OutlinedButton(onClick = { depth.align(angle) }, modifier = Modifier.weight(1f)) { Text(name) } }
                 }
             }
+            Text("Contoh Ruas 03: jika berdiri di garis mendatar dan printer di denah berada di kiri, arah kamera = Kiri 180°. Atas 90° menunjuk ruas vertikal, sehingga solver dapat memilih Ruas 02.", style = MaterialTheme.typography.bodySmall)
             Text(depth.status)
-            OutlinedTextField(value = depth.fovText, onValueChange = depth::setFov, label = { Text("FOV horizontal kamera (derajat)") }, supportingText = { Text("60° hanya contoh. Harus sesuai kamera/lensa yang digunakan untuk pengukuran.") }, singleLine = true)
-            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Mode eksperimen: kelas unik boleh dicocokkan otomatis ke denah. Identitas fisik, FOV dan jarak horizontal masih harus dipastikan; bukan navigasi lapangan terjamin.", Modifier.padding(top = 10.dp)) }
+            Text("Koordinat koridor dihitung otomatis setelah arah dikalibrasi. FOV manual tidak diperlukan; hasil merupakan perkiraan di garis tengah jalur.")
+            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Izinkan arahan suara SIMULASI dari estimasi koridor. Bukan navigasi lapangan tervalidasi; identitas fisik, crop/lensa dan jarak horizontal masih berupa asumsi.", Modifier.padding(top = 10.dp)) }
         } }
         Card { Column(Modifier.padding(14.dp)) {
             Text("Ruangan pada denah", style = MaterialTheme.typography.titleMedium)

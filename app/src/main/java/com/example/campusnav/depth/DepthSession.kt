@@ -4,7 +4,8 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 data class PoseEstimate(val position: MetricPoint, val timeMs: Long, val headingDegrees: Double,
-    val empiricalDistanceM: Double, val landmarkId: String, val experimental: Boolean)
+    val empiricalDistanceM: Double, val landmarkId: String, val experimental: Boolean,
+    val method: String = "range_bearing", val assumptions: List<String> = emptyList())
 data class DepthResult(val pose: PoseEstimate?, val message: String)
 
 /** No unobservable single-range position, no nearest-landmark identity guessing. */
@@ -14,8 +15,9 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
     fun reset(){samples.clear();lastInstance=null}
     fun update(boxes: List<ObjectBox>, instanceId: String?, headingDegrees: Double?, horizontalFovDegrees: Double,
         timeMs: Long, experimental: Boolean, calibrationVerified: Boolean = false,
-        width: Int = 0, height: Int = 0): DepthResult {
-        val observed=evaluateSnapshot(boxes,instanceId,headingDegrees,horizontalFovDegrees,timeMs,experimental,calibrationVerified,width,height)
+        width: Int = 0, height: Int = 0, automaticGeometry: Boolean = false): DepthResult {
+        val observed=if(automaticGeometry && experimental)AutomaticCorridorLocalization.evaluate(map,profiles,boxes,width,height,instanceId,headingDegrees,timeMs)
+            else evaluateSnapshot(boxes,instanceId,headingDegrees,horizontalFovDegrees,timeMs,experimental,calibrationVerified,width,height)
         val estimate=observed.pose ?: run { reset();return observed }
         if(lastInstance!=estimate.landmarkId || samples.lastOrNull()?.let { timeMs<=it.timeMs || timeMs-it.timeMs>2000 }==true)samples.clear()
         lastInstance=estimate.landmarkId
@@ -23,7 +25,8 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
         while(samples.size>3)samples.removeFirst()
         if(samples.size<3 || samples.last().timeMs-samples.first().timeMs<800)return DepthResult(null,"Konfirmasi posisi: tahan kamera stabil (${samples.size}/3).")
         if(samples.any { it.position.distance(estimate.position)>.75 }) { samples.removeFirst();return DepthResult(null,"Posisi belum stabil; belum dipakai sebagai awal rute.") }
-        return observed.copy(message=if(experimental)"ESTIMASI EKSPERIMEN · asumsi jarak horizontal, FOV dan identitas manual; bukan akurasi lapangan." else "Estimasi lokasi tersedia.")
+        return observed.copy(message=if(estimate.method=="corridor_centerline")"Estimasi di garis tengah koridor; bukan posisi 2D presisi terkalibrasi."
+            else if(experimental)"ESTIMASI EKSPERIMEN · asumsi jarak horizontal, FOV dan identitas manual; bukan akurasi lapangan." else "Estimasi lokasi tersedia.")
     }
     /** Single-image diagnostic: no temporal confirmation is claimed or synthesized. */
     fun evaluateSnapshot(boxes: List<ObjectBox>, instanceId: String?, headingDegrees: Double?, horizontalFovDegrees: Double,
@@ -63,7 +66,8 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
             return (0 until a.length()).map { i -> val o=a.getJSONObject(i)
                 RangeProfile(o.getString("label"),o.getString("feature"),o.getDouble("coefficient"),
                     o.getDouble("minFeature"),o.getDouble("maxFeature"),o.getDouble("minDistanceM"),o.getDouble("maxDistanceM"),o.optBoolean("validatedForLocalization"),
-                    o.optJSONArray("sourceAspectRatios")?.let { if(it.length()==1)it.getDouble(0) else Double.NaN }?:Double.NaN) }
+                    o.optJSONArray("sourceAspectRatios")?.let { if(it.length()==1)it.getDouble(0) else Double.NaN }?:Double.NaN,
+                    if(o.has("referenceFocal35mm") && !o.isNull("referenceFocal35mm"))o.getDouble("referenceFocal35mm") else null) }
         }
     }
 }

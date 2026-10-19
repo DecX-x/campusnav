@@ -53,6 +53,8 @@ fun ObjectDepthTestScreen(
     var heading by remember { mutableStateOf(initialPhotoHeading) }
     var fov by remember { mutableStateOf(initialFov) }
     var experimental by remember { mutableStateOf(initialExperimental) }
+    var automaticGeometry by remember { mutableStateOf(true) }
+    var assumptionsOpen by remember { mutableStateOf(false) }
     var trueX by remember { mutableStateOf("") }; var trueY by remember { mutableStateOf("") }
     var parametersOpen by remember { mutableStateOf(false) }
     var truthOpen by remember { mutableStateOf(false) }
@@ -68,16 +70,17 @@ fun ObjectDepthTestScreen(
     // Geometry is cheap and synchronous. Derived state cannot get cleared while
     // a LaunchedEffect with unchanged keys fails to restart (e.g. reselect Auto).
     val calculation = remember(map, profiles, detected, image?.sha256, landmark, heading, fov,
-        experimental, trueX, trueY, destination, routeRequested, revision) {
+        experimental, automaticGeometry, trueX, trueY, destination, routeRequested, revision) {
         val frame = detected
         if (frame == null) PhotoCalculation(null, null, null) else try {
             val x = trueX.toDoubleOrNull(); val y = trueY.toDoubleOrNull()
             val truth = if (x != null && y != null && x.isFinite() && y.isFinite()) MetricPoint(x, y) else null
             val evaluated = PhotoNavigationTest.evaluate(map, profiles, frame.boxes, frame.width, frame.height,
                 landmark, if (routeRequested) destination else null, heading.toDoubleOrNull(),
-                fov.toDoubleOrNull() ?: Double.NaN, experimental, truth)
+                fov.toDoubleOrNull() ?: Double.NaN, experimental, truth, automaticGeometry,
+                image?.focal35mm, image?.digitalZoom)
             val serialized = runCatching { photoReport(image, frame, map, modelSha, landmark, destination, heading.toDoubleOrNull(),
-                fov.toDoubleOrNull(), experimental, truth, evaluated, routeRequested) }
+                fov.toDoubleOrNull(), experimental, truth, evaluated, routeRequested, automaticGeometry) }
             PhotoCalculation(evaluated, serialized.getOrNull(), serialized.exceptionOrNull()?.let { "Ekspor laporan gagal: ${it.message}" })
         } catch (e: Exception) { PhotoCalculation(null, null, "Perhitungan ditolak: ${e.message}") }
     }
@@ -113,18 +116,22 @@ fun ObjectDepthTestScreen(
         Text("Pengaturan & pengujian", style = MaterialTheme.typography.headlineSmall)
         Text("1 · Deteksi → koordinat & denah", style = MaterialTheme.typography.titleLarge)
         Text("SIMULASI FOTO · tidak menjadi posisi live atau izin navigasi nyata. Denah ${if (map.ready) "terkonfirmasi" else "DRAFT"}.", color = Color(0xff95531c), style = MaterialTheme.typography.labelLarge)
-        Text("Estimasi foto, bukan posisi HP sekarang. Arah saat foto diambil tetap diperlukan; tanpa data cukup koordinat tidak ditebak.", style = MaterialTheme.typography.bodySmall)
+        Text("Pilih gambar + arah foto, lalu deteksi. Mode otomatis tidak membutuhkan FOV manual; posisi diproyeksikan ke garis tengah koridor.", style = MaterialTheme.typography.bodySmall)
+        Text("Arah kamera saat FOTO diambil · sesuai sumbu DENAH, bukan atas gambar foto", style = MaterialTheme.typography.titleMedium)
+        for (row in listOf(listOf("→ Kanan · 0°" to "0", "↑ Atas denah · 90°" to "90"), listOf("← Kiri · 180°" to "180", "↓ Bawah · −90°" to "-90"))) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { (label, degrees) -> OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = { heading = degrees; invalidate() }) { Text("${if (heading.toDoubleOrNull() == degrees.toDouble()) "✓ " else ""}$label") } }
+            }
+        }
+        Text("Petunjuk Ruas 03: jika kamera berada di garis mendatar dan printer yang dipetakan di kiri menjadi sasaran, pilih ← Kiri · 180°. ↑ Atas · 90° artinya kamera menghadap vertikal pada denah dan hasilnya dapat jatuh di Ruas 02.", style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = { parametersOpen = !parametersOpen }) { Text("Landmark, arah foto & parameter") }
         if (parametersOpen) Card { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ItemPicker("Landmark fisik", map.items.filter { it.type == "landmark" }, landmark, !busy, allowAutomatic = true) { landmark = it; invalidate() }
             OutlinedTextField(heading, { heading = it; invalidate() }, enabled = !busy, singleLine = true,
                 label = { Text("Arah kamera PADA FOTO (derajat denah)") }, supportingText = { Text("0=kanan, 90=atas, 180=kiri, −90=bawah. Bukan arah HP sekarang.") })
-            for (row in listOf(listOf("→ Kanan" to "0", "↑ Atas" to "90"), listOf("← Kiri" to "180", "↓ Bawah" to "-90"))) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { (label, degrees) -> OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = { heading = degrees; invalidate() }) { Text(label) } }
-                }
-            }
-            OutlinedTextField(fov, { fov = it; invalidate() }, enabled = !busy, singleLine = true,
+            Row { Checkbox(automaticGeometry, { automaticGeometry = it; invalidate() }, enabled = !busy)
+                Text("Otomatis: estimasi di garis tengah koridor (tanpa FOV manual)", Modifier.padding(top = 10.dp)) }
+            if (!automaticGeometry) OutlinedTextField(fov, { fov = it; invalidate() }, enabled = !busy, singleLine = true,
                 label = { Text("FOV horizontal foto") }, supportingText = { Text("60° hanya contoh. Harus sesuai kamera/lensa/FOV data pengukuran.") })
             Row { Checkbox(experimental, { experimental = it; invalidate() }, enabled = !busy)
                 Text("Mode eksperimen: kelas unik pada denah diasumsikan objek fisik yang sama, dengan jarak horizontal. Tetap pastikan identitasnya.", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodySmall) }
@@ -155,13 +162,19 @@ fun ObjectDepthTestScreen(
             val fix = result?.observation?.pose
             val association = LandmarkAssociation.resolve(map, profiles, frame.boxes, landmark, experimental)
             val blockers = PhotoInputDiagnostics.issues(map, profiles, frame.boxes, frame.width, frame.height,
-                landmark, heading.toDoubleOrNull(), fov.toDoubleOrNull(), experimental)
+                landmark, heading.toDoubleOrNull(), fov.toDoubleOrNull(), experimental, automaticGeometry)
             Card(Modifier.testTag("photo_coordinates")) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Koordinat kamera", style = MaterialTheme.typography.titleLarge)
                 Text(if (fix != null) "X ${meters(fix.position.x)} m · Y ${meters(fix.position.y)} m" else "X — · Y — (belum dapat dihitung)", style = MaterialTheme.typography.titleMedium)
                 if (fix != null) {
                     Text("ESTIMASI EKSPERIMEN · acuan ${map.items.find { it.id == fix.landmarkId }?.name ?: fix.landmarkId}")
                     Text("Jarak empiris ${meters(fix.empiricalDistanceM)} m. Bukan bukti akurasi posisi lapangan.", style = MaterialTheme.typography.bodySmall)
+                    if (fix.method == "corridor_centerline") {
+                        Text("PROYEKSI GARIS TENGAH KORIDOR · bukan posisi 2D presisi bebas", color = Color(0xff95531c), style = MaterialTheme.typography.labelLarge)
+                        Text("Jalur terpilih: Ruas ${map.segmentIdAt(fix.position) ?: "belum diketahui"}. Untuk koridor mendatar, arah foto kiri/kanan; arah atas/bawah memilih ruas tegak.", style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(onClick = { assumptionsOpen = !assumptionsOpen }) { Text("Asumsi & penyesuaian otomatis") }
+                        if (assumptionsOpen) fix.assumptions.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    }
                 } else {
                     Text(calculation.error ?: result?.observation?.message ?: "Perhitungan belum tersedia. Jalankan deteksi ulang.", Modifier.testTag("photo_coordinate_reason"))
                     blockers.filter { it != result?.observation?.message }.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
@@ -239,7 +252,7 @@ fun ObjectDepthTestScreen(
     }
 }
 
-private fun photoReport(image: TestImage?, frame: DetectionFrame, map: MetricMap, modelSha: String?, landmark: String?, destination: String?, heading: Double?, fov: Double?, experimental: Boolean, truth: MetricPoint?, result: PhotoNavigationResult, routeRequested: Boolean): String {
+private fun photoReport(image: TestImage?, frame: DetectionFrame, map: MetricMap, modelSha: String?, landmark: String?, destination: String?, heading: Double?, fov: Double?, experimental: Boolean, truth: MetricPoint?, result: PhotoNavigationResult, routeRequested: Boolean, automaticGeometry: Boolean): String {
     fun point(p: MetricPoint?) = p?.let { JSONObject().put("x", it.x).put("y", it.y) } ?: JSONObject.NULL
     val boxes = JSONArray(); frame.boxes.forEach { boxes.put(JSONObject().put("label", it.label).put("confidence", it.confidence.toDouble()).put("left", it.left).put("top", it.top).put("right", it.right).put("bottom", it.bottom)) }
     val path = JSONArray(); result.navigation.route?.points?.forEach { path.put(point(it)) }
@@ -251,9 +264,14 @@ private fun photoReport(image: TestImage?, frame: DetectionFrame, map: MetricMap
         .put("destinationId", destination ?: JSONObject.NULL).put("routeRequested", routeRequested)
         .put("photoHeadingDegrees", heading?.takeIf { it.isFinite() } ?: JSONObject.NULL).put("fovDegrees", fov?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         .put("experimental", experimental).put("temporalConfirmation", false).put("fieldAccuracyVerified", false)
+        .put("localizationMethod", result.observation.pose?.method ?: JSONObject.NULL)
+        .put("assumptions", JSONArray(result.observation.pose?.assumptions ?: emptyList<String>()))
+        .put("imageFocal35mm", image?.focal35mm ?: JSONObject.NULL).put("imageDigitalZoom", image?.digitalZoom ?: JSONObject.NULL)
+        .put("fovUsed", !(automaticGeometry && experimental)).put("automaticCorridorMode", automaticGeometry && experimental)
         .put("boxes", boxes).put("estimatedCameraPosition", point(result.observation.pose?.position)).put("groundTruthCameraPosition", point(truth))
         .put("positionErrorM", result.groundTruthPositionErrorM ?: JSONObject.NULL).put("empiricalDistanceM", result.observation.pose?.empiricalDistanceM ?: JSONObject.NULL)
         .put("observationMessage", result.observation.message).put("routeAvailable", result.navigation.route != null)
         .put("routeDistanceM", result.navigation.route?.distanceM ?: JSONObject.NULL).put("totalEstimatedSteps", legs?.sumOf { it.steps } ?: JSONObject.NULL)
+        .put("projectedSegmentId", result.observation.pose?.position?.let(map::segmentIdAt) ?: JSONObject.NULL)
         .put("routePoints", path).put("message", result.navigation.message).toString(2)
 }

@@ -25,11 +25,13 @@ data class PhotoNavigationResult(val observation: DepthResult, val navigation: N
 object PhotoNavigationTest {
     fun evaluate(map: MetricMap, profiles: List<RangeProfile>, boxes: List<ObjectBox>, width: Int, height: Int,
         landmarkId: String?, destinationId: String?, photoHeadingDegrees: Double?, fovDegrees: Double,
-        experimental: Boolean, groundTruth: MetricPoint? = null): PhotoNavigationResult {
+        experimental: Boolean, groundTruth: MetricPoint? = null, automaticGeometry: Boolean = false,
+        focal35mm: Double? = null, digitalZoom: Double? = null): PhotoNavigationResult {
         require(groundTruth==null || groundTruth.finite()) { "Ground truth harus berisi angka X/Y yang valid." }
         // Photo heading is supplied for the photo capture, never borrowed from current phone IMU.
         val match=LandmarkAssociation.resolve(map,profiles,boxes,landmarkId,experimental)
-        val observation=if(match.id==null)DepthResult(null,match.message) else
+        val observation=if(automaticGeometry && experimental)AutomaticCorridorLocalization.evaluate(map,profiles,boxes,width,height,landmarkId,
+            photoHeadingDegrees,0,focal35mm,digitalZoom) else if(match.id==null)DepthResult(null,match.message) else
             DepthSession(map,profiles).evaluateSnapshot(boxes,match.id,photoHeadingDegrees,fovDegrees,
                 timeMs=0,experimental=experimental,width=width,height=height)
         val destination=map.items.singleOrNull { it.id==destinationId && it.type=="room" }

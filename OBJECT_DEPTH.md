@@ -24,8 +24,9 @@ worktree is untouched; the branch/worktree folder is not a separate app identity
   input/output shape and datatype, instead of assuming classifier contracts.
 - Calibration images are not all the same camera aspect: printer images are
   720×1280 (9:16), other classes 3060×4080 (3:4). Profiles record source aspect;
-  selecting printer requests portrait 9:16 capture, and range/pose reject mismatched
-  ratios. This does not establish same lens/crop/FOV or device calibration.
+  live capture requests the matching ratio. Photo experiment normalizes a different
+  ratio with an explicit centered-crop assumption, but that is not proven to match
+  camera-sensor crop/FOV; assumptions are included in the JSON result.
 - Exact final metric-map JSON supplied by the user, without changing coordinates,
   names, empty printer class, or validation flags. SHA-256 recorded in manifest.
 - On-phone JSON import allows a new map export without rebuilding; validation
@@ -89,25 +90,39 @@ from +X. Pixel coordinates use u right, v down in the **upright original image**
    on train annotations. Feature is selected by exploratory train leave-one-out
    MAE, not the six-image validation session. LOO after feature selection is
    exploratory/model-selection evidence, not an unbiased final test score.
-3. Horizontal bearing for centered, distortion-free camera:
+3. Calibrated horizontal bearing for centered, distortion-free camera:
    `beta_right = atan((u/W - 0.5)*2*tan(FOVx/2))`.
    Here principal point at image center is an assumption; 60° default is a UI
-   placeholder, NOT a measured Galaxy A36 FOV. Actual fx,cx and distortion should
-   replace this approximation before claiming calibrated localization.
+   placeholder, NOT a measured Galaxy A36 FOV. Automatic corridor mode bypasses
+   bearing-from-pixels and assumes the user-selected photo heading points along the
+   detected landmark ray (centerline assumption); this limits it to corridor
+   centerline hypotheses. The optional FOV mode uses the formula but remains
+   uncalibrated.
 4. Horizontal range from measured slant R and known center-height difference dh:
    `r = sqrt(R²-dh²)`. This is invalid when R <= abs(dh).
    For optical Z, project to ground plane using calibrated camera rotation first;
    do not insert optical Z as radial range into a 2D equation.
-5. With physically identified landmark L=(Lx,Ly), horizontal r and map heading:
+5. Automatic corridor mode solves each graph edge against circle
+   `|camera-landmark|=r` and retains forward intersections under the selected map
+   heading. Zero intersections or multiple plausible positions fail closed. The
+   sole remaining intersection is projected onto the centerline and labelled an
+   experimental corridor estimate; it is not unrestricted 2D camera localization.
+6. With physically identified landmark L=(Lx,Ly), horizontal r and map heading:
    `phi = theta - beta_right`, `camera = L - r*[cos(phi), sin(phi)]`.
    One range alone traces a circle: unknown heading/identity cannot produce a
    unique position. The app requires alignment and identity; experiment mode
-   treats D as horizontal ONLY under an explicit unvalidated user assumption.
-6. First-order error grows with distance: `|deltaD|/D ≈ |deltas|/s` and bearing
+    treats D as horizontal ONLY under an explicit unvalidated user assumption.
+   Regression example from the supplied map: printer L=(0,13.5) and empirical
+   range 6.66 m. Heading left/180° yields camera (6.66,13.5) on horizontal Ruas 03;
+   heading up/90° yields (0,6.84) on vertical Ruas 02. The photo test displays the
+   selected segment. Direction is the camera's map direction at capture; if actual
+   capture faced along the horizontal corridor toward the printer, select left,
+   not up. These are different valid poses for different assumed headings.
+7. First-order error grows with distance: `|deltaD|/D ≈ |deltas|/s` and bearing
    error causes lateral error `r*deltatheta_rad`. At 10 m, a 5° heading error is
    already about 0.87 m, before bbox/range/map errors. Displaying two decimal
    places does not establish centimeter accuracy.
-7. Route cost is along the graph, `steps = ceil(distance/stride)` with stride
+8. Route cost is along the graph, `steps = ceil(distance/stride)` with stride
    initially 0.7 m. This is an estimate, not a guaranteed stride or arrival proof.
 
 Robust multi-landmark observations or PnP with known 3D correspondences and
@@ -176,14 +191,13 @@ AGP 9 compatibility option is documented in `gradle.properties`.
    the old CampusNav. Grant camera/mic; Android VTT may need
    the installed speech provider and network/on-device language model. Preview
    should show actual object boxes. Resolve native runtime errors before demo.
-3. Fix camera lens/zoom at the dataset setup (rear main lens 1×), portrait 3:4
-   for four classes and 9:16 for printer (automatic request when selected).
-   Calibrate camera/FOV; do not trust the default 60°. Use full visible objects.
-4. For a supervised **experiment**, select the actual physical landmark and align
-   camera to a known map axis. Hold camera level/upright. Enable experiment mode
-   knowingly; assumptions and draft status remain visible. Three stable views
-   are needed before XY. If it fails, correct setup/data rather than disabling
-   rejection gates or substituting the landmark's coordinate for camera position.
+3. For a photo experiment choose direction at capture, select/verify the landmark,
+   then run automatic range-circle/centerline solving. No FOV field is required.
+   Inspect the listed EXIF/crop/instance assumptions; if ambiguity is reported,
+   do not force a single XY. It is not a field-verified localization.
+4. For live use set the known physical landmark and align camera to a surveyed map
+   axis, hold phone level/upright and verify camera ratio. Three stable observations
+   are needed before XY. FOV/range semantics and instance identity remain experimental.
 5. Speak full room name/room ID or use destination button. Inspect route on map.
    Refresh directions after a new observation; never walk unaccompanied using
    this unvalidated prototype. Losing the landmark invalidates the old fix.
@@ -213,6 +227,19 @@ measurement on this project/device. No new training was run during integration.
 
 ## Follow-up regression fixes and photo test
 
+- **Printer corridor direction:** the supplied metric-map printer landmark is at
+  `(0, 13.5)`. With the dataset's ~6.66 m empirical range, heading **left/180°**
+  intersects horizontal Ruas 03 at about `(6.66, 13.5)`; heading **up/90°** instead
+  intersects vertical Ruas 02 at `(0, 6.84)`. The screenshot's old position was
+  therefore consistent with an up-facing input, but not with the horizontal
+  corridor the user intended. Direction buttons now state they refer to the
+  denah axes, not “up” on the portrait photo, and results identify the chosen
+  Ruas ID. The real 7 m dataset photo regression checks both bearings. It is not
+  possible for the software to infer that the user intended the other heading.
+- Latest ADB disconnect prevented re-running the newest segment-specific
+  instrumentation test. Host suite/build/lint passed; report device status
+  honestly in `BUILD_VERIFICATION.json` until the next connected-device run.
+
 - Repeating/updating live directions now always rechecks pose age and heading;
   old text is not replayed when position/sensor orientation is lost. TTS stops
   when live fixes expire, inputs change, or the app pauses.
@@ -228,6 +255,14 @@ measurement on this project/device. No new training was run during integration.
 - NMS runs on unclipped proposals, then clips to the original image, matching
   the reference ordering even for border proposals. Golden tests cover actual
   outputs from all 42 dataset images plus a synthetic border regression case.
+- Automatic corridor localization normalizes the 9:16 printer photo to the 3:4
+  range profile with a centered-crop assumption, uses EXIF focal/zoom when present,
+  and solves range-circle/graph-edge intersections. A 7 m printer photo, left/180°,
+  resolves to Ruas 03; the unit test verifies the alternate up/90° solution is
+  Ruas 02. A device test is added to run that photo through native LiteRT and verify
+  selected segment + route steps, but **it is compiled and not run yet because ADB
+  disconnected**. The JVM test verifies the geometry under the stated assumption,
+  not actual capture orientation or center-crop truth.
 - `validation/20261018_regression/` holds the rerun on the actual deployed LiteRT,
   matching its 0.35 threshold and square preprocessing. Earlier eager-PyTorch
   diagnostic numbers should not be substituted for this deployment evaluation.

@@ -24,7 +24,9 @@
         "width": 0.2747603715705592,
         "sqrt_area": 0.25587539649674174
       },
-      "validatedForLocalization": false
+      "validatedForLocalization": false,
+      "referenceFocal35mm": 25.0,
+      "referenceCameraMetadataSource": "EXIF FocalLengthIn35mmFilm from source-session originals; not a checkerboard calibration"
     },
     {
       "label": "kursi",
@@ -46,7 +48,9 @@
         "width": 0.9406516100330573,
         "sqrt_area": 0.6706723404014832
       },
-      "validatedForLocalization": false
+      "validatedForLocalization": false,
+      "referenceFocal35mm": 25.0,
+      "referenceCameraMetadataSource": "EXIF FocalLengthIn35mmFilm from source-session originals; not a checkerboard calibration"
     },
     {
       "label": "meja",
@@ -68,7 +72,9 @@
         "width": 0.23131884469913477,
         "sqrt_area": 0.17083869971672416
       },
-      "validatedForLocalization": false
+      "validatedForLocalization": false,
+      "referenceFocal35mm": 25.0,
+      "referenceCameraMetadataSource": "EXIF FocalLengthIn35mmFilm from source-session originals; not a checkerboard calibration"
     },
     {
       "label": "printer",
@@ -112,7 +118,9 @@
         "width": 0.6332075454214159,
         "sqrt_area": 0.5807149991811835
       },
-      "validatedForLocalization": false
+      "validatedForLocalization": false,
+      "referenceFocal35mm": 25.0,
+      "referenceCameraMetadataSource": "EXIF FocalLengthIn35mmFilm from source-session originals; not a checkerboard calibration"
     }
   ],
   "limitations": [
@@ -120,5 +128,6 @@
     "Four classes have no independent-session validation.",
     "LOO feature selection is exploratory, not an unbiased final test.",
     "Ground-truth depth is not ground-truth camera XY or heading."
-  ]
+  ],
+  "automaticCorridorMode": "Experimental center-crop/lens normalization, horizontal range and centerline constraint; assumptions are exported, not independently verified."
 }

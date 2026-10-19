@@ -6,6 +6,7 @@ import java.util.PriorityQueue
 
 data class MetricNode(val id: String, val point: MetricPoint)
 data class MetricEdge(val id: String, val segmentId: String, val from: String, val to: String, val distanceM: Double)
+data class EdgeProjection(val edge: MetricEdge, val point: MetricPoint, val distanceM: Double)
 data class MetricItem(val id: String, val name: String, val type: String, val detectorClass: String,
     val position: MetricPoint?, val waypointNodeId: String?, val confirmed: Boolean)
 data class WalkingLeg(val from: MetricPoint, val to: MetricPoint, val distanceM: Double, val steps: Int, val headingDegrees: Double)
@@ -115,15 +116,9 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
         if (!start.finite() || (!ready && !allowDraft) || destination.waypointNodeId==null || !maxSnapM.isFinite() || maxSnapM<0) return null
         if(items.none { it==destination && it.type=="room" && it.position!=null })return null
         val nodeMap=nodes.associate { it.id to it.point }.toMutableMap()
-        val closest=edges.map { e ->
-            val a=nodeMap.getValue(e.from);val b=nodeMap.getValue(e.to)
-            val vx=b.x-a.x;val vy=b.y-a.y
-            val t=(((start.x-a.x)*vx+(start.y-a.y)*vy)/(vx*vx+vy*vy)).coerceIn(0.0,1.0)
-            val p=MetricPoint(a.x+t*vx,a.y+t*vy)
-            Triple(e,p,start.distance(p))
-        }.minByOrNull { it.third } ?: return null
-        if(closest.third>maxSnapM) return null // never snap a distant coordinate through walls
-        val (e,p)=closest
+        val closest=projectToEdge(start) ?: return null
+        if(closest.distanceM>maxSnapM) return null // never snap a distant coordinate through walls
+        val e=closest.edge;val p=closest.point
         val origin="__camera_origin__";if(origin in nodeMap)return null
         nodeMap[origin]=p
         val graphEdges=edges+listOf(MetricEdge("start_a",e.segmentId,origin,e.from,p.distance(nodeMap.getValue(e.from))),
@@ -146,6 +141,20 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
         }
         return null
     }
+    fun projectToEdge(point: MetricPoint): EdgeProjection? {
+        if(!point.finite())return null
+        val nodeMap=nodes.associate { it.id to it.point }
+        return edges.mapNotNull { edge ->
+            val a=nodeMap[edge.from]?:return@mapNotNull null
+            val b=nodeMap[edge.to]?:return@mapNotNull null
+            val vx=b.x-a.x;val vy=b.y-a.y;val lengthSquared=vx*vx+vy*vy
+            if(!lengthSquared.isFinite() || lengthSquared<=1e-12)return@mapNotNull null
+            val t=(((point.x-a.x)*vx+(point.y-a.y)*vy)/lengthSquared).coerceIn(0.0,1.0)
+            val projected=MetricPoint(a.x+t*vx,a.y+t*vy)
+            EdgeProjection(edge,projected,point.distance(projected))
+        }.minByOrNull { it.distanceM }
+    }
+    fun segmentIdAt(point: MetricPoint): String? = projectToEdge(point)?.edge?.segmentId
     fun corridorDistance(point: MetricPoint): Double = edges.minOfOrNull { e ->
         val a=nodes.first { it.id==e.from }.point;val b=nodes.first { it.id==e.to }.point
         val dx=b.x-a.x;val dy=b.y-a.y;val t=(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy)).coerceIn(0.0,1.0)

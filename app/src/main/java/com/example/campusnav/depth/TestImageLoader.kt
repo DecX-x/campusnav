@@ -9,7 +9,8 @@ import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 
-data class TestImage(val bitmap: Bitmap, val sha256: String)
+data class TestImage(val bitmap: Bitmap, val sha256: String,
+    val focal35mm: Double? = null, val digitalZoom: Double? = null)
 
 object TestImageLoader {
     fun load(context: Context, uri: Uri): TestImage {
@@ -25,7 +26,10 @@ object TestImageLoader {
         while(maxOf(bounds.outWidth,bounds.outHeight)/sample>1600)sample*=2
         val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply { inSampleSize=sample;inPreferredConfig=Bitmap.Config.ARGB_8888 })
             ?:error("Decode gambar gagal.")
-        val orientation=bytes.inputStream().use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL) }
+        val exif=bytes.inputStream().use { ExifInterface(it) }
+        val orientation=exif.getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL)
+        val focal35=exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM,Double.NaN).takeIf { it.isFinite() && it>0 }
+        val zoom=exif.getAttributeDouble(ExifInterface.TAG_DIGITAL_ZOOM_RATIO,Double.NaN).takeIf { it.isFinite() && it>=1 }
         val matrix=Matrix()
         when(orientation){
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL->matrix.setScale(-1f,1f)
@@ -39,6 +43,6 @@ object TestImageLoader {
         val upright=Bitmap.createBitmap(bitmap,0,0,bitmap.width,bitmap.height,matrix,true)
         if(upright!==bitmap)bitmap.recycle()
         val hash=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it.toInt() and 255)}
-        return TestImage(upright,hash)
+        return TestImage(upright,hash,focal35,zoom)
     }
 }

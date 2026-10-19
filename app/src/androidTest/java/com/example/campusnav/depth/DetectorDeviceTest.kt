@@ -24,4 +24,43 @@ class DetectorDeviceTest {
         }
         bitmap.recycle()
     }
+
+    @Test fun realSevenMeterPrinterPhotoAndMapResolveToHorizontalRuas03WhenFacingLeft() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val context=instrumentation.targetContext
+        val source=MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use{it.readText()})
+        val metric=source.copy(items=source.items.map{if(it.id=="printer")it.copy(detectorClass="printer") else it})
+        val profiles=DepthSession.profiles(context.assets.open("object_depth/range_profiles.json").bufferedReader().use{it.readText()})
+        val bitmap=instrumentation.context.assets.open("printer_corridor_7m.jpg").use{BitmapFactory.decodeStream(it)}
+        try {
+            val frame=YoloDetector(context).use{it.detect(bitmap)}
+            assertEquals(720,frame.width);assertEquals(1280,frame.height)
+            val left=AutomaticCorridorLocalization.evaluate(metric,profiles,frame.boxes,frame.width,frame.height,null,180.0,1000)
+            val pose=left.pose
+            assertNotNull("printer 7m, camera facing left should locate on corridor: ${left.message}",pose)
+            assertEquals("03",metric.segmentIdAt(pose!!.position))
+            assertEquals(13.5,pose.position.y,.05)
+            val route=metric.route(pose.position,metric.items.first{it.id=="A"},allowDraft=true)!!
+            assertTrue(route.walkingLegs(metric.strideM).sumOf{it.steps}>0)
+            val up=AutomaticCorridorLocalization.evaluate(metric,profiles,frame.boxes,frame.width,frame.height,null,90.0,2000)
+            assertNotNull(up.pose)
+            assertEquals("02",metric.segmentIdAt(up.pose!!.position))
+        } finally { bitmap.recycle() }
+    }
+
+    @Test fun upHeadingOnTheSamePrinterPhotoProjectsToVerticalRuas02NotTheHorizontalCorridor() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation();val context=instrumentation.targetContext
+        val map=MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use{it.readText()})
+        val metric=map.copy(items=map.items.map{if(it.id=="printer")it.copy(detectorClass="printer") else it})
+        val profiles=DepthSession.profiles(context.assets.open("object_depth/range_profiles.json").bufferedReader().use{it.readText()})
+        val image=instrumentation.context.assets.open("printer_corridor_7m.jpg").use{BitmapFactory.decodeStream(it)}
+        try {
+            val frame=YoloDetector(context).use{it.detect(image)}
+            val result=AutomaticCorridorLocalization.evaluate(metric,profiles,frame.boxes,frame.width,frame.height,null,90.0,1000)
+            val pose=result.pose
+            assertNotNull("90 degrees means up on the map; this projects to the vertical lower wing: ${result.message}",pose)
+            assertEquals("02",metric.segmentIdAt(pose!!.position))
+            assertEquals(6.84,pose.position.y,.15)
+        } finally { image.recycle() }
+    }
 }

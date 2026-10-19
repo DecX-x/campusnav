@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.2.1-photo-fix"
+        versionCode = 7
+        versionName = "2.4-corridor-projection"
         ndk { abiFilters += "arm64-v8a" }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

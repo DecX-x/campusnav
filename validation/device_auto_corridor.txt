@@ -1,0 +1,16 @@
+Printer corridor direction regression — 2026-10-19
+
+Host geometry regression: PASS.
+The supplied printer map point is (0, 13.5). For measured/profile range 6.66 m:
+- Photo heading LEFT / 180 degrees -> (6.66, 13.5), horizontal graph Ruas 03.
+- Photo heading UP / 90 degrees -> (0, 6.84), vertical graph Ruas 02.
+
+The old screenshot's X=0, Y=6.84 is therefore consistent with the UP / 90-degree
+input; it is not a horizontal-corridor estimate. The UI now labels directions as
+map axes and reports the selected Ruas ID. For a camera on the horizontal branch,
+aiming left toward the printer placed at the left junction, choose LEFT / 180.
+
+Native Android detector test on the real 7 m printer frame is compiled in
+DetectorDeviceTest.realPrinterPhotoFacingLeftProjectsToHorizontalRuas03. The HP
+disconnected before this final direction-specific test could run; do not count it
+as a device PASS. Android build/lint and 149 host JVM tests pass.

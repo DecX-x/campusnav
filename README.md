@@ -77,11 +77,15 @@ required, and camera alignment is required again after a lifecycle pause.
 2. Tap **Deteksi gambar dengan YOLO**. Coordinate calculation now runs immediately,
    independently of any destination, and the map is displayed with its camera marker
    as soon as a valid estimate exists. Invalid estimates show X/Y dashes and the reason.
-3. **Landmark, arah foto & parameter** supplies the required photo heading and FOV.
-   Current phone IMU is never substituted for a past photograph's heading. Parameter
-   edits automatically recompute coordinates without rerunning YOLO. A new photo
-   clears the previous photo's heading/ground truth to avoid silent reuse.
-4. The isolated photo page is explicitly labeled an experiment/simulation by default.
+3. Set the photo's map direction using **→ Kanan / ↑ Atas / ← Kiri / ↓ Bawah**.
+   The automatic corridor experiment no longer asks for manual FOV: it adjusts box
+   size for available EXIF focal/zoom and image aspect, then solves circle/segment
+   intersections on the graph. If ratio differs, the crop is **assumed centered**;
+   camera crop/EXIF does not prove it. Manual FOV remains only for the optional
+   non-automatic mode. Current phone IMU is never substituted for past photo heading.
+   Parameter edits recompute coordinates without rerunning YOLO; a new photo clears
+   the previous heading/ground truth.
+4. The photo page is explicitly labeled an experiment/simulation by default.
    If exactly one detected class matches exactly one mapped landmark, it can use
    that association under the stated assumption that the physical instance matches.
    Multiple possible landmarks/objects are not guessed. Manual landmark selection
@@ -100,8 +104,8 @@ inputs invalidates the old report; photo results never become live camera fixes.
 Photo geometry/report are derived synchronously from current inputs: selecting
 the same Auto/parameter again cannot leave a cleared result stuck at “Menghitung”.
 Missing heading and source-aspect mismatch are explained together, with actual
-image dimensions. Do not stretch a 9:16 photo to impersonate the 3:4 calibration;
-use the calibrated lens/capture mode or collect a new range calibration.
+image dimensions. Automatic mode logs its EXIF and centered-crop assumptions;
+uncertainty remains until the actual camera/crop pipeline is calibrated.
 Home retains the original camera/ASR/TTS UI. The coordinate status is always visible;
 once live calibration and three fresh observations yield a valid pose, X/Y and
 a compact blue-marker map appear automatically. Missing calibration, stale data
@@ -110,15 +114,24 @@ or ambiguity show a pending/rejection reason, never fabricated location numbers.
 Regression coverage includes 42 actual TFLite output fixtures checked against
 Python NMS, all 64 mapped room-pair routes compared with a separate Floyd–Warshall
 oracle, stale/future fixes, heading loss, draft/calibration gates and image-test
-success/failure cases. See `BUILD_VERIFICATION.json` for the latest test run,
+success/failure cases. A **7 m printer dataset image** also checks that camera
+direction left/180° resolves to horizontal **Ruas 03**, while up/90° would resolve
+to vertical **Ruas 02**. The result card labels its chosen graph segment. See
+`BUILD_VERIFICATION.json` for the latest test run,
 including real native photo→coordinate→map→goal→steps UI coverage.
 
-Latest update: **136 JVM tests passed**, debug APK + Android-test APK built,
-lint completed without errors (nonfatal warnings remain), and **7/7 device tests
-passed on the Galaxy A36 / Android 16**. These cover original package identity,
-native detector, original Settings navigation and image loading/EXIF. CampusNav
-was upgraded in place and its restored camera/voice-panel UI was checked on the
-phone. Exact checksums/status are in `BUILD_VERIFICATION.json`.
+Latest prior device run passed on the Galaxy A36 / Android 16. The current
+direction-specific printer test is compiled but ADB disconnected before it could
+run. The actual 7 m printer photo and denah geometry have a JVM regression: left/
+180° selects horizontal Ruas 03; up/90° selects vertical Ruas 02. Both are
+different valid results for different assumed camera headings. See
+`validation/device_printer_corridor_segment.txt` after reconnecting the phone.
+The latest host suite has **149 JVM tests passed**, debug/Android-test APKs built,
+and lint with no errors. The final direction-specific connected-device test remains
+pending: ADB disconnected. Use **← Kiri 180°** for a camera on horizontal Ruas 03
+facing the printer at its left junction; **↑ Atas 90°** points toward the vertical
+branch and can yield Ruas 02. Check `BUILD_VERIFICATION.json` for device-test status;
+no field XY accuracy is claimed.
 
 The additional native UI workflow test runs real YOLO on a known image with a
 synthetic range/map fixture: it verifies coordinate/map display before a target

@@ -18,7 +18,8 @@ data class ObjectBox(val label: String, val confidence: Float, val left: Double,
 
 data class RangeProfile(val label: String, val feature: String, val coefficient: Double,
     val minFeature: Double, val maxFeature: Double, val minDistanceM: Double, val maxDistanceM: Double,
-    val validated: Boolean = false, val sourceAspectRatio: Double = .75) {
+    val validated: Boolean = false, val sourceAspectRatio: Double = .75,
+    val referenceFocal35mm: Double? = null) {
     fun estimate(box: ObjectBox): Double? {
         if (!box.valid() || box.clipped() || box.label != label || !coefficient.isFinite() || coefficient <= 0) return null
         val value = when (feature) { "height" -> box.height; "width" -> box.width; "sqrt_area" -> sqrt(box.height * box.width); else -> return null }

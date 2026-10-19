@@ -1,23 +1,23 @@
 {
-  "verifiedAt": "2026-10-19T04:09:04.763643+00:00",
+  "verifiedAt": "2026-10-19T05:10:33.441108+00:00",
   "branch": "feature/yolo-object-depth-localization",
   "basedOn": "3d3b27c",
   "apk": "app/build/outputs/apk/debug/app-debug.apk",
-  "apkBytes": 34821956,
-  "apkSha256": "7ffa03106b5d1674099e0dd76791346d5539c764cc06f9b79cdc9e51f67e7513",
+  "apkBytes": 34781526,
+  "apkSha256": "5e9ed1429c59fe2ff0b7a6b9caf775d0ce9e82c921832655f80551c7951bdeff",
   "jvmTests": {
-    "tests": 136,
+    "tests": 149,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "lintIssues": {
-    "Warning": 34,
+    "Warning": 38,
     "Hint": 5
   },
   "androidTestApkCompiled": true,
-  "androidDeviceTestsRun": true,
-  "deviceTestBlocker": null,
+  "androidDeviceTestsRun": false,
+  "deviceTestBlocker": "ADB device disconnected during reinstall; direction-specific device test compiled but not executed",
   "desktopExportParityImages": 42,
   "decoderGoldenImages": 42,
   "mappedRoomPairOracleCases": 64,
@@ -37,8 +37,8 @@
   "unresolved": "Independent campus XY/heading/range calibration and spoken-ASR field accuracy remain unvalidated; native/device UI tests passed.",
   "androidDeviceTestCasesCompiled": 7,
   "applicationId": "com.example.campusnav",
-  "versionCode": 5,
-  "versionName": "2.2.1-photo-fix",
+  "versionCode": 7,
+  "versionName": "2.4-corridor-projection",
   "restoresOriginalCampusNavUi": true,
   "asrEngine": "AndroidSpeechAsr (original)",
   "ttsEngine": "AndroidTtsEngine (same original instance)",
@@ -50,7 +50,7 @@
   "deviceAppLaunchVerified": true,
   "deviceOriginalUiVisuallyChecked": true,
   "incorrectExperimentalPackageDisabledWithoutDataRemoval": true,
-  "deviceTestReport": "validation/device_photo_status_fix.txt",
+  "deviceTestReport": "validation/device_printer_corridor_segment.txt",
   "photoCoordinatesCalculatedOnDetection": true,
   "photoPositionIndependentOfDestination": true,
   "homeCoordinatesAndMiniMapWhenPoseValid": true,
@@ -59,5 +59,29 @@
   "homeSimulationDefault": false,
   "photoComputationDerivedSynchronously": true,
   "unchangedParameterReselectionTested": true,
-  "missingPhotoHeadingReasonTested": true
+  "missingPhotoHeadingReasonTested": true,
+  "printerDirectionRegression": {
+    "photo": "printer_corridor_7m.jpg",
+    "measuredRangeM": 7.0,
+    "empiricalRangeEstimateM": 6.66,
+    "facingLeft180": "horizontal Ruas 03, x\u22486.66 y=13.5",
+    "facingUp90": "vertical Ruas 02, x=0 y\u22486.84",
+    "hostRegressionPassed": true,
+    "deviceRegressionRun": false
+  },
+  "androidDeviceTestBlocker": "ADB disconnected before final real-printer direction instrumentation test",
+  "automaticCorridorGeometryHostTestsPassed": true,
+  "printerExample": {
+    "rangeM": 6.66,
+    "heading180Segment": "03",
+    "heading90Segment": "02",
+    "expectedHorizontalPositionM": [
+      6.66,
+      13.5
+    ],
+    "expectedVerticalPositionM": [
+      0.0,
+      6.84
+    ]
+  }
 }

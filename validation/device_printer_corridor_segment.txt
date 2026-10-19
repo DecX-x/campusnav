@@ -1,0 +1,21 @@
+Printer corridor direction regression — final candidate, 2026-10-19
+
+Host/JVM solver regression: PASS (AutomaticCorridorTest).
+APK and Android-test APK compile; lint has no errors.
+Real-device run of DetectorDeviceTest.realPrinterPhotoFacingLeftProjectsToHorizontalRuas03: NOT RUN.
+Reason: ADB cable/device disconnected before final test install; see BUILD_VERIFICATION.json.
+
+Repro geometry from the provided metric map:
+- Printer landmark: (0.00, 13.50) m.
+- 7 m printer frame empirical range: about 6.66 m.
+- Camera direction LEFT / 180°: estimated centerline point (6.66, 13.50) on horizontal Ruas 03.
+- Camera direction UP / 90°: estimated point (0.00, 6.84) on vertical Ruas 02.
+
+Interpretation: these are different valid hypotheses under different input
+headings. For a camera on the horizontal corridor to the right of the printer
+landmark and aimed toward it at the left junction, choose LEFT / 180°, not UP / 90°.
+After reconnecting the phone, rebuild/install the current APK and run:
+
+adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s <serial> install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s <serial> shell am instrument -w -e class com.example.campusnav.depth.DetectorDeviceTest com.example.campusnav.test/androidx.test.runner.AndroidJUnitRunner

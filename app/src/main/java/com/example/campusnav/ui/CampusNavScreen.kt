@@ -401,6 +401,7 @@ private fun LocationBadge(
                 color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(text = depth.pose?.let { "X ${"%.2f".format(it.position.x)} m · Y ${"%.2f".format(it.position.y)} m" }
                 ?: "X — · Y — · menunggu posisi yang valid", color = Color.White, fontSize = 13.sp)
+            if (depth.pose?.method == "corridor_centerline") Text("Garis tengah · Ruas ${depth.map?.segmentIdAt(depth.pose!!.position) ?: "?"} · arah foto menentukan ruas", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
             Text(text = depth.status, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 3)
             depth.frame?.let { frame ->
                 Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },
