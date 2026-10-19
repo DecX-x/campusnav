@@ -8,7 +8,7 @@ See [OBJECT_DEPTH.md](OBJECT_DEPTH.md) for mathematics, research
 references, data audit, experimental evidence and remaining calibration work.
 
 Branch: `feature/yolo-object-depth-localization`.
-Package: **`com.example.campusnav`**, app name **CampusNav**, version code 3.
+Package: **`com.example.campusnav`**, app name **CampusNav**, version code 4.
 ARM64 APK upgrades CampusNav in place with the same signing key; it is NOT a
 separate Object Depth application. Do not uninstall the existing app or erase
 its data to install this update. The earlier separate-package interpretation
@@ -74,26 +74,48 @@ required, and camera alignment is required again after a lifecycle pause.
 
 1. Choose an image using the Android file picker; decoding handles EXIF rotation
    and downsampling, with a 25 MB limit. Images stay on the device.
-2. Tap **Deteksi gambar dengan YOLO** to see boxes/classes/confidence.
-3. Select the physical landmark and target room, and enter **the camera heading
-   when that photo was taken**, plus its FOV. Current phone IMU is not used.
-4. Enable explicit experiment mode only if you accept the unvalidated assumptions.
-5. Tap **Uji koordinat & rute ke tujuan**. It shows an experimental route or the
-   reason it cannot produce one. Unmapped rooms are selectable for negative tests.
-6. Optionally enter surveyed camera X/Y to get position error for this one sample.
+2. Tap **Deteksi gambar dengan YOLO**. Coordinate calculation now runs immediately,
+   independently of any destination, and the map is displayed with its camera marker
+   as soon as a valid estimate exists. Invalid estimates show X/Y dashes and the reason.
+3. **Landmark, arah foto & parameter** supplies the required photo heading and FOV.
+   Current phone IMU is never substituted for a past photograph's heading. Parameter
+   edits automatically recompute coordinates without rerunning YOLO. A new photo
+   clears the previous photo's heading/ground truth to avoid silent reuse.
+4. The isolated photo page is explicitly labeled an experiment/simulation by default.
+   If exactly one detected class matches exactly one mapped landmark, it can use
+   that association under the stated assumption that the physical instance matches.
+   Multiple possible landmarks/objects are not guessed. Manual landmark selection
+   remains available. This does not enable experiment mode on Home.
+5. Below the coordinates/map, choose **Tambahkan tujuan ruangan** and tap
+   **Hitung langkah ke ruangan**. It shows total distance, summed per-leg step estimates
+   and each straight/turn leg. Unmapped targets are rejected. Selecting a target
+   never changes the camera coordinates.
+6. Optionally enter surveyed camera X/Y under **Ground truth & laporan akurasi**.
+   This reports position error for this one sample.
    No ground truth means unknown accuracy, not 100%.
 7. Save a JSON diagnostic with model/map/image hashes, boxes, pose, route and error.
 
 One photo is never duplicated to simulate three independent frames. Changing
 inputs invalidates the old report; photo results never become live camera fixes.
+Home retains the original camera/ASR/TTS UI. The coordinate status is always visible;
+once live calibration and three fresh observations yield a valid pose, X/Y and
+a compact blue-marker map appear automatically. Missing calibration, stale data
+or ambiguity show a pending/rejection reason, never fabricated location numbers.
+
 Regression coverage includes 42 actual TFLite output fixtures checked against
 Python NMS, all 64 mapped room-pair routes compared with a separate Floyd–Warshall
 oracle, stale/future fixes, heading loss, draft/calibration gates and image-test
-success/failure cases. Device smoke/UI tests are compiled but require a phone.
+success/failure cases. See `BUILD_VERIFICATION.json` for the latest test run,
+including real native photo→coordinate→map→goal→steps UI coverage.
 
-Latest correction: **126 JVM tests passed**, debug APK + Android-test APK built,
-lint completed without errors (nonfatal warnings remain), and **5/5 device tests
+Latest update: **133 JVM tests passed**, debug APK + Android-test APK built,
+lint completed without errors (nonfatal warnings remain), and **6/6 device tests
 passed on the Galaxy A36 / Android 16**. These cover original package identity,
 native detector, original Settings navigation and image loading/EXIF. CampusNav
 was upgraded in place and its restored camera/voice-panel UI was checked on the
 phone. Exact checksums/status are in `BUILD_VERIFICATION.json`.
+
+The additional native UI workflow test runs real YOLO on a known image with a
+synthetic range/map fixture: it verifies coordinate/map display before a target
+and step display afterward. It is an interaction/math regression test, not an
+independent field-position accuracy measurement.

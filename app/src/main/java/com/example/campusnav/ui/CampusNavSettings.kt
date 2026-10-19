@@ -32,7 +32,8 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
     }
     val map = depth.map
     if (photoTest && map != null) {
-        ObjectDepthTestScreen(map, depth.profiles, onBack = { photoTest = false })
+        ObjectDepthTestScreen(map, depth.profiles, onBack = { photoTest = false },
+            initialLandmarkId = null, initialFov = depth.fovText, initialExperimental = true)
         return
     }
     BackHandler(onBack = onClose)
@@ -48,6 +49,7 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
         Card { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Landmark & kalibrasi", style = MaterialTheme.typography.titleMedium)
             Text("Pilih objek fisik yang benar-benar terlihat. Kelas meja/kursi saja belum membuktikan identitas landmark.")
+            OutlinedButton(onClick = { depth.selectLandmark(null) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == null) "✓ " else ""}Otomatis jika satu landmark cocok (eksperimen)") }
             map?.items?.filter { it.type == "landmark" && it.position != null }?.forEach { item ->
                 OutlinedButton(onClick = { depth.selectLandmark(item.id) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == item.id) "✓ " else ""}${item.name}") }
             }
@@ -59,7 +61,7 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
             }
             Text(depth.status)
             OutlinedTextField(value = depth.fovText, onValueChange = depth::setFov, label = { Text("FOV horizontal kamera (derajat)") }, supportingText = { Text("60° hanya contoh. Harus sesuai kamera/lensa yang digunakan untuk pengukuran.") }, singleLine = true)
-            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Mode eksperimen: identitas manual, FOV dan jarak horizontal belum tervalidasi. Bukan navigasi lapangan terjamin.", Modifier.padding(top = 10.dp)) }
+            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Mode eksperimen: kelas unik boleh dicocokkan otomatis ke denah. Identitas fisik, FOV dan jarak horizontal masih harus dipastikan; bukan navigasi lapangan terjamin.", Modifier.padding(top = 10.dp)) }
         } }
         Card { Column(Modifier.padding(14.dp)) {
             Text("Ruangan pada denah", style = MaterialTheme.typography.titleMedium)

@@ -28,8 +28,10 @@ object PhotoNavigationTest {
         experimental: Boolean, groundTruth: MetricPoint? = null): PhotoNavigationResult {
         require(groundTruth==null || groundTruth.finite()) { "Ground truth harus berisi angka X/Y yang valid." }
         // Photo heading is supplied for the photo capture, never borrowed from current phone IMU.
-        val observation=DepthSession(map,profiles).evaluateSnapshot(boxes,landmarkId,photoHeadingDegrees,fovDegrees,
-            timeMs=0,experimental=experimental,width=width,height=height)
+        val match=LandmarkAssociation.resolve(map,profiles,boxes,landmarkId,experimental)
+        val observation=if(match.id==null)DepthResult(null,match.message) else
+            DepthSession(map,profiles).evaluateSnapshot(boxes,match.id,photoHeadingDegrees,fovDegrees,
+                timeMs=0,experimental=experimental,width=width,height=height)
         val destination=map.items.singleOrNull { it.id==destinationId && it.type=="room" }
         val navigation=if(observation.pose==null)NavigationDecision(null,observation.message)
             else NavigationPlanner.plan(map,observation.pose,destination,0,photoHeadingDegrees,experimental)

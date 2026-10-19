@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1-yolo-depth"
+        versionCode = 4
+        versionName = "2.2-yolo-flow"
         ndk { abiFilters += "arm64-v8a" }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

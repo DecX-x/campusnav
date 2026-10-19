@@ -8,7 +8,30 @@ data class MetricNode(val id: String, val point: MetricPoint)
 data class MetricEdge(val id: String, val segmentId: String, val from: String, val to: String, val distanceM: Double)
 data class MetricItem(val id: String, val name: String, val type: String, val detectorClass: String,
     val position: MetricPoint?, val waypointNodeId: String?, val confirmed: Boolean)
+data class WalkingLeg(val from: MetricPoint, val to: MetricPoint, val distanceM: Double, val steps: Int, val headingDegrees: Double)
 data class MetricRoute(val points: List<MetricPoint>, val distanceM: Double, val destination: MetricItem, val previewOnly: Boolean) {
+    fun walkingLegs(strideM: Double): List<WalkingLeg> {
+        require(strideM.isFinite() && strideM in .1..1.99)
+        val legs = mutableListOf<WalkingLeg>()
+        var index = 0
+        while (index < points.lastIndex) {
+            val start = points[index]
+            var next = index + 1
+            if (start.distance(points[next]) <= 1e-6) { index++; continue }
+            val heading = Math.toDegrees(atan2(points[next].y - start.y, points[next].x - start.x))
+            while (next < points.lastIndex) {
+                val a = points[next]; val b = points[next + 1]
+                val following = Math.toDegrees(atan2(b.y - a.y, b.x - a.x))
+                if (abs(DepthMath.normalize(following - heading)) > 15) break
+                next++
+            }
+            val end = points[next]
+            val distance = (index until next).sumOf { points[it].distance(points[it + 1]) }
+            legs += WalkingLeg(start, end, distance, ceil(distance / strideM).toInt(), heading)
+            index = next
+        }
+        return legs
+    }
     fun firstInstruction(heading: Double?, strideM: Double): String {
         if(heading==null || !heading.isFinite())return "Arah hadap belum dikalibrasi. Arahan berjalan belum dapat diberikan."
         if(!strideM.isFinite() || strideM !in .1..1.99)return "Panjang langkah tidak valid. Arahan berjalan ditolak."

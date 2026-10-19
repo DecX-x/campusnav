@@ -2,7 +2,7 @@
 
 Branch: `feature/yolo-object-depth-localization`, based on `3d3b27c`.
 Worktree: `/home/aezersx/files/University/ta-object-depth`.
-App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 3.
+App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 4.
 It updates the existing CampusNav installation rather than creating another app.
 ARM64 build targets the Snapdragon 6 Gen 3 phone. The original dirty `ta`
 worktree is untouched; the branch/worktree folder is not a separate app identity.
@@ -33,8 +33,11 @@ worktree is untouched; the branch/worktree folder is not a separate app identity
   in app-private storage, not the original source file.
 - Empirical, class-specific monotonic inverse-size range profiles, fit from
   train annotations only. Validation is not used for coefficients/feature choice.
-- Identity must be selected explicitly; duplicated detections of the selected
-  class are rejected instead of treating highest confidence as physical identity.
+- Identity can be selected manually. In the explicitly experimental modes only,
+  one visible class uniquely matching one mapped instance may be auto-associated
+  under the stated physical-instance assumption. Multiple possible matches are
+  rejected instead of using highest confidence as identity. This is not learned
+  instance recognition or evidence that all campus objects of that class are the same.
 - Rear-camera optical-axis heading is aligned by the user to a known map
   direction with Android rotation-vector updates. No assumption that drawing
   +Y equals magnetic/geographic north. Tilt, unreliable/stale sensor samples,
@@ -140,8 +143,8 @@ are machine-readable results, with source/checkpoint hashes in `manifest.json`.
   partial-edge routing, draft blocking, identity ambiguity and fresh-view gates.
 
 After restoring the original CampusNav identity/UI, the update was installed
-in place on the **Galaxy A36 / Android 16**, and **5/5 instrumentation tests passed**:
-package identity, actual native LiteRT model execution, original Settings/photo
+in place on the **Galaxy A36 / Android 16**. Latest run: **6/6 instrumentation tests passed**:
+  package identity, actual native LiteRT model execution, original Settings/photo
 test navigation, EXIF image rotation, and invalid-image rejection. The original
 camera/voice-panel UI was opened and visually checked. No app-data reset/uninstall
 was used. This is not a measured spoken-ASR accuracy, FOV calibration, thermal

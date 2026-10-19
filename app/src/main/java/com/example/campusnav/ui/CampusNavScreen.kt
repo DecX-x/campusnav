@@ -345,6 +345,12 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 .padding(top = 96.dp)
         )
 
+        depth.pose?.let { position -> depth.map?.let { map ->
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).width(210.dp)) {
+                MetricMapCanvas(map, position, depth.route, position.landmarkId, compact = true)
+            }
+        } }
+
         VoicePanel(
             transcript = asrState.transcript,
             instruction = when {
@@ -391,9 +397,10 @@ private fun LocationBadge(
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = depth.pose?.let { "${if (it.experimental) "Estimasi eksperimen" else "Posisi"}: X ${"%.2f".format(it.position.x)} · Y ${"%.2f".format(it.position.y)} m" }
-                ?: "YOLO · ${if (depth.map?.ready == true) "denah terkonfirmasi" else "denah DRAFT"}",
+            Text(text = "Koordinat kamera · ${if (depth.pose?.experimental == true) "eksperimen" else "YOLO"}",
                 color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(text = depth.pose?.let { "X ${"%.2f".format(it.position.x)} m · Y ${"%.2f".format(it.position.y)} m" }
+                ?: "X — · Y — · menunggu posisi yang valid", color = Color.White, fontSize = 13.sp)
             Text(text = depth.status, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 3)
             depth.frame?.let { frame ->
                 Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },

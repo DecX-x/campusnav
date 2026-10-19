@@ -49,13 +49,15 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         private set
     var landmarkId by mutableStateOf<String?>(null)
         private set
+    var inferredLandmarkId by mutableStateOf<String?>(null)
+        private set
     var fovText by mutableStateOf("60")
         private set
     var experimental by mutableStateOf(false)
         private set
 
     val captureAspect: Int get() {
-        val item = map?.items?.find { it.id == landmarkId }
+        val item = map?.items?.find { it.id == (landmarkId ?: inferredLandmarkId) }
         val p = profiles.find { it.label == item?.detectorClass || (item?.detectorClass.isNullOrBlank() && it.label == item?.id) }
         return if (p?.sourceAspectRatio?.let { abs(it - 9.0 / 16) < .02 } == true) AspectRatio.RATIO_16_9 else AspectRatio.RATIO_4_3
     }
@@ -76,7 +78,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     fun pause() { enabled.set(false); heading.close(); invalidate(); frame = null }
     fun openSettings() { enabled.set(false); invalidate(); frame = null }
     fun closeSettings() { invalidate(); enabled.set(true); heading.start() }
-    fun selectLandmark(id: String) { landmarkId = id; invalidate() }
+    fun selectLandmark(id: String?) { landmarkId = id; invalidate() }
     fun setFov(text: String) { fovText = text; invalidate() }
     fun updateExperimental(value: Boolean) { experimental = value; invalidate() }
     fun align(degrees: Double) {
@@ -107,7 +109,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     private fun invalidate() {
         config.set(CameraConfig(landmarkId, fovText.toDoubleOrNull() ?: Double.NaN, experimental, config.get().revision + 1))
-        pose = null; route = null; observationMs = 0; tts.stop()
+        pose = null; route = null; observationMs = 0; inferredLandmarkId = null; tts.stop()
         instruction = "Pengamatan/konfigurasi berubah. Dapatkan posisi baru sebelum meminta arahan."
     }
     /** Called on the existing CameraX analysis executor. Caller closes the ImageProxy. */
@@ -124,11 +126,13 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
             val detected = engine.detect(image)
             val after = heading.heading()
             val aligned = before?.takeIf { after != null && abs(DepthMath.normalize(after - it)) < 8 }
-            val result = session?.update(detected.boxes, snapshot.landmark, aligned, snapshot.fov, now, snapshot.experiment, width = detected.width, height = detected.height)
+            val match = metricMap?.let { LandmarkAssociation.resolve(it, profiles, detected.boxes, snapshot.landmark, snapshot.experiment) }
+            val result = if (match != null && match.id == null) { session?.reset(); DepthResult(null, match.message) } else session?.update(detected.boxes, match?.id, aligned, snapshot.fov, now, snapshot.experiment, width = detected.width, height = detected.height)
                 ?: DepthResult(null, "Denah belum tersedia. Import denah di Pengaturan.")
             main.execute {
                 if (!disposed.get() && enabled.get() && config.get() == snapshot) {
                     frame = detected; pose = result.pose; status = result.message; observationMs = now
+                    if (match?.automatic == true && match.id != null) inferredLandmarkId = match.id
                     if (result.pose == null && route != null) { tts.stop(); route = null; instruction = "Posisi belum tersedia. Arahan dihentikan sampai pengamatan baru." }
                 }
             }
