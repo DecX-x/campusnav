@@ -2,9 +2,7 @@ package com.example.campusnav.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
-import android.hardware.Sensor
-import android.hardware.SensorManager
+import android.graphics.Paint
 import android.os.Build
 import android.os.SystemClock
 import android.util.Size
@@ -13,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import androidx.camera.core.AspectRatio
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.Preview as CameraPreviewUseCase
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.core.resolutionselector.ResolutionSelector
@@ -59,6 +59,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
@@ -81,22 +83,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.example.campusnav.asr.AsrUiState
 import com.example.campusnav.asr.AndroidSpeechAsr
-import com.example.campusnav.navigation.CampusMapEdge
 import com.example.campusnav.navigation.NavigationService
-import com.example.campusnav.navigation.NavigationSession
 import com.example.campusnav.speech.AndroidTtsEngine
 import com.example.campusnav.sensors.LiveEnvironmentMonitor
 import com.example.campusnav.sensors.LiveEnvironmentSnapshot
 import com.example.campusnav.ui.theme.CampusNavTheme
-import com.example.campusnav.vision.LocationAnnouncer
-import com.example.campusnav.vision.LocationPrediction
-import com.example.campusnav.vision.LivePlaceTopology
-import com.example.campusnav.vision.LivePlaceTracker
-import com.example.campusnav.vision.TfliteLocationRecognizer
-import com.example.campusnav.vision.VisionLocationLabels
-import java.util.concurrent.Executors
+import com.example.campusnav.depth.DetectionFrame
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 @Composable
@@ -104,13 +100,8 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
     var isMenuOpen by remember { mutableStateOf(false) }
-    var showVisionSamples by remember { mutableStateOf(false) }
-    var visionVoiceInput by remember { mutableStateOf<VisionVoiceInput?>(null) }
-    val visionVoiceSequence = remember { AtomicLong(0L) }
-    val dispatchVisionVoiceInput = rememberUpdatedState<(String) -> Unit> { raw ->
-        visionVoiceInput = VisionVoiceInput(visionVoiceSequence.incrementAndGet().toInt(), raw)
-    }
-    val visionSamplesVisible = rememberUpdatedState(showVisionSamples)
+    var showSettings by remember { mutableStateOf(false) }
+    val settingsVisible = rememberUpdatedState(showSettings)
     var asrState by remember { mutableStateOf(AsrUiState()) }
     var micLevel by remember { mutableStateOf(0f) }
     var resultHoldUntilMs by remember { mutableStateOf(0L) }
@@ -127,29 +118,16 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         )
     }
     var liveEnvironment by remember { mutableStateOf(LiveEnvironmentSnapshot()) }
-    val latestMotion = remember { AtomicReference(LiveEnvironmentSnapshot()) }
-    val ttsEngine = remember(context) { AndroidTtsEngine(context) }
-    val navigationSession = remember { NavigationSession() }
+    var ttsReady by remember { mutableStateOf(false) }
+    val ttsEngine = remember(context) { AndroidTtsEngine(context, onReady = { ttsReady = it }) }
+    val depth = remember(context, ttsEngine) { CampusYoloRuntime(context, ttsEngine) }
+    val lifecycle = LocalLifecycleOwner.current
     val liveEnvironmentMonitor = remember(context) {
         LiveEnvironmentMonitor(context) { snapshot ->
-            latestMotion.set(snapshot)
             mainExecutor.execute {
                 liveEnvironment = snapshot
-                when (val event = navigationSession.updateSteps(snapshot.steps, ttsEngine)) {
-                    is com.example.campusnav.navigation.NavigationEvent.StepSpoken ->
-                        asrState = asrState.copy(
-                            transcript = "Navigasi berlangsung",
-                            instruction = event.instruction,
-                            errorMessage = null,
-                        )
-                    is com.example.campusnav.navigation.NavigationEvent.RouteProgressComplete ->
-                        asrState = asrState.copy(
-                            transcript = "Perkiraan rute selesai",
-                            instruction = event.instruction,
-                            errorMessage = null,
-                        )
-                    else -> Unit
-                }
+                // Preserve sensor/step telemetry. Never treat counted steps as
+                // proof of a metric-map coordinate or arrival at a room.
             }
         }
     }
@@ -215,9 +193,6 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         onResult = { }
     )
 
-    val datasetRouteEdges = remember { AtomicReference<List<CampusMapEdge>>(emptyList()) }
-    val latestVisualNode = remember { AtomicReference<String?>(null) }
-
     val asrEngine = remember(context) {
         AndroidSpeechAsr(
             context = context,
@@ -232,66 +207,11 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 }
             },
             onFinal = { raw ->
-                if (visionSamplesVisible.value) {
-                    dispatchVisionVoiceInput.value(raw)
+                if (!settingsVisible.value) {
                     resultHoldUntilMs = SystemClock.elapsedRealtime() + RESULT_HOLD_MS
-                    asrState = asrState.copy(
-                        transcript = raw,
-                        instruction = "Mencocokkan tujuan suara dengan lokasi dataset.",
-                        isListening = true,
-                        errorMessage = null,
-                    )
-                } else {
-                    resultHoldUntilMs = SystemClock.elapsedRealtime() + RESULT_HOLD_MS
-                    navigationSession.updateDatasetTopology(datasetRouteEdges.get())
-                    navigationSession.syncStepCount(latestMotion.get().steps)
-                    latestVisualNode.get()?.let(navigationSession::updateCurrentLocation)
-                    when (val event = navigationSession.handle(raw, ttsEngine)) {
-                    is com.example.campusnav.navigation.NavigationEvent.Started -> asrState = asrState.copy(
-                        transcript = event.destinationName,
-                        instruction = "Navigasi dimulai menuju ${event.destinationName}.",
-                        isListening = true,
-                        errorMessage = null
-                    )
-
-                    is com.example.campusnav.navigation.NavigationEvent.DatasetRouteStarted -> asrState = asrState.copy(
-                        transcript = event.destinationName,
-                        instruction = event.instruction,
-                        isListening = true,
-                        errorMessage = null,
-                    )
-
-                    is com.example.campusnav.navigation.NavigationEvent.StepSpoken -> asrState = asrState.copy(
-                        transcript = "Instruksi navigasi",
-                        instruction = event.instruction,
-                        isListening = true,
-                        errorMessage = null
-                    )
-
-                    is com.example.campusnav.navigation.NavigationEvent.Arrived -> asrState = asrState.copy(
-                        transcript = "Sampai tujuan",
-                        instruction = event.destinationName,
-                        isListening = true,
-                        errorMessage = null
-                    )
-
-                    is com.example.campusnav.navigation.NavigationEvent.RouteProgressComplete -> Unit
-
-                    is com.example.campusnav.navigation.NavigationEvent.Cancelled -> asrState = asrState.copy(
-                        transcript = "Batalkan rute",
-                        instruction = "Navigasi dihentikan. Ucapkan tujuan baru jika ingin mulai lagi.",
-                        isListening = true,
-                        matchedPoi = null,
-                        errorMessage = null
-                    )
-
-                        is com.example.campusnav.navigation.NavigationEvent.Rejected -> asrState = asrState.copy(
-                            transcript = "Tidak dikenali",
-                            instruction = event.message,
-                            isListening = true,
-                            errorMessage = null
-                        )
-                    }
+                    val decision = depth.handleVoice(raw)
+                    asrState = asrState.copy(transcript = raw, instruction = decision.message,
+                        isListening = true, errorMessage = null)
                 }
             },
             onVolume = { level ->
@@ -341,6 +261,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) {
         ttsEngine.init { ready ->
+            ttsReady = ready
             if (!ready) {
                 asrState = asrState.copy(
                     instruction = "Text-to-Speech belum siap. Instruksi suara tidak dapat dibacakan."
@@ -349,143 +270,65 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(hasAudioPermission) {
-        if (hasAudioPermission) {
+    LaunchedEffect(hasAudioPermission, showSettings) {
+        if (hasAudioPermission && !showSettings) {
             asrState = asrState.copy(
                 isListening = true,
                 instruction = "Memulai pengenal suara Android Bahasa Indonesia."
             )
             asrEngine.start()
-        }
+        } else asrEngine.stop()
     }
 
     DisposableEffect(asrEngine) {
         onDispose { asrEngine.release() }
     }
 
-    val locationRecognizer = remember(context) {
-        TfliteLocationRecognizer(context)
-    }
-    val visionExecutor = remember(context) {
-        Executors.newSingleThreadExecutor { runnable -> Thread(runnable, "CampusNav-Vision") }
-    }
-    val visionScreenDisposed = remember { AtomicBoolean(false) }
-    val lastVisionFrameMs = remember { AtomicLong(0L) }
-    val locationAnnouncer = remember(ttsEngine) {
-        LocationAnnouncer(ttsEngine)
-    }
-    val liveTracker = remember { AtomicReference<LivePlaceTracker?>(null) }
-    var recognizedLocation by remember { mutableStateOf<LocationPrediction?>(null) }
-
-    LaunchedEffect(locationRecognizer, visionExecutor) {
-        visionScreenDisposed.set(false)
-        visionExecutor.execute {
-            val edges = runCatching { LivePlaceTopology.load(context) }.getOrDefault(emptyList())
-            datasetRouteEdges.set(edges)
-            liveTracker.set(LivePlaceTracker(edges))
-            locationRecognizer.init { ready ->
-                if (!ready) {
-                    mainExecutor.execute {
-                        if (!visionScreenDisposed.get()) {
-                            asrState = asrState.copy(instruction = locationRecognizer.statusMessage)
-                        }
-                    }
+    DisposableEffect(depth, lifecycle, asrEngine) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    depth.resume(settingsVisible.value)
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && !settingsVisible.value) asrEngine.start()
                 }
+                Lifecycle.Event.ON_PAUSE -> { depth.pause(); asrEngine.stop() }
+                else -> Unit
             }
         }
+        lifecycle.lifecycle.addObserver(observer)
+        if (lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) depth.resume(showSettings)
+        onDispose { lifecycle.lifecycle.removeObserver(observer); depth.close() }
     }
+    LaunchedEffect(depth) { while (true) { delay(250); depth.tick() } }
 
-    DisposableEffect(locationRecognizer, visionExecutor) {
-        onDispose {
-            visionScreenDisposed.set(true)
-            liveTracker.set(null)
-            runCatching { visionExecutor.execute { locationRecognizer.release() } }
-            visionExecutor.shutdown()
-        }
-    }
+    fun openSettings() { isMenuOpen = false; micLevel = 0f; asrEngine.stop(); depth.openSettings(); showSettings = true }
 
-    val onFrame: (ImageProxy) -> Unit = { imageProxy ->
-        if (!visionScreenDisposed.get()) {
-            val now = SystemClock.elapsedRealtime()
-            val previous = lastVisionFrameMs.get()
-            if (now - previous >= VISION_MIN_INTERVAL_MS && lastVisionFrameMs.compareAndSet(previous, now)) {
-                val scores = runCatching { locationRecognizer.recognizeScores(imageProxy) }.getOrNull()
-                val reading = latestMotion.get().latestReadings.firstOrNull {
-                    it.type == Sensor.TYPE_ROTATION_VECTOR &&
-                        kotlin.math.abs(SystemClock.elapsedRealtimeNanos() - it.timestampNs) < 750_000_000L
-                }
-                val heading = reading?.let {
-                    val matrix = FloatArray(9)
-                    SensorManager.getRotationMatrixFromVector(matrix, it.values.toFloatArray())
-                    Math.toDegrees(SensorManager.getOrientation(matrix, FloatArray(3))[0].toDouble()).toFloat()
-                }
-                val prediction = scores?.let { liveTracker.get()?.add(it, now, heading) }
-                if (!visionScreenDisposed.get()) {
-                    mainExecutor.execute {
-                        if (!visionScreenDisposed.get()) {
-                            recognizedLocation = prediction
-                            if (prediction != null) {
-                                latestVisualNode.set(prediction.label)
-                                navigationSession.updateCurrentLocation(prediction.label)
-                                if (!navigationSession.hasActiveRoute()) {
-                                    locationAnnouncer.onPrediction(prediction, now)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if (showVisionSamples) {
-        VisionSampleTester(
-            onClose = { showVisionSamples = false },
-            liveEnvironment = liveEnvironment,
-            onEnableLiveEnvironment = ::enableLiveEnvironment,
-            voiceInput = visionVoiceInput,
-            onSpeak = { text -> ttsEngine.speak(text, interrupt = true) },
-            onRunSample = { imageAsset, onResult ->
-                visionExecutor.execute {
-                    val prediction = runCatching {
-                        if (!locationRecognizer.isReady) return@runCatching null
-                        context.assets.open(imageAsset).use { stream ->
-                            val bitmap = BitmapFactory.decodeStream(stream) ?: return@use null
-                            try {
-                                val pixels = IntArray(bitmap.width * bitmap.height)
-                                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                                locationRecognizer.recognize(pixels, bitmap.width, bitmap.height)
-                            } finally {
-                                bitmap.recycle()
-                            }
-                        }
-                    }.getOrNull()
-                    val status = locationRecognizer.statusMessage
-                    mainExecutor.execute { onResult(prediction, status) }
-                }
-            },
-        )
+    if (showSettings) {
+        CampusNavSettings(depth, onClose = { showSettings = false; depth.closeSettings() })
     } else {
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(NavBlack)
         ) {
-        CameraBackground(onFrame = onFrame, analysisExecutor = visionExecutor)
+        key(depth.captureAspect) {
+            CameraBackground(onFrame = depth::analyze, analysisExecutor = depth.executor, aspectRatio = depth.captureAspect, onCameraError = depth::cameraError)
+        }
+        YoloBoxOverlay(depth.frame)
         CameraOverlay()
 
         TopControls(
             isMenuOpen = isMenuOpen,
             onMenuClick = { isMenuOpen = !isMenuOpen },
-            onSettingsClick = { isMenuOpen = false; showVisionSamples = true },
+            onSettingsClick = ::openSettings,
             modifier = Modifier.align(Alignment.TopCenter)
         )
 
         NavigationMenu(
             isOpen = isMenuOpen,
-            onRepeat = { navigationSession.handle("ulangi instruksi", ttsEngine) },
-            onCancel = { navigationSession.handle("batalkan navigasi", ttsEngine) },
-            onOpenSamples = { isMenuOpen = false; showVisionSamples = true },
+            onRepeat = { depth.handleVoice("ulangi instruksi") },
+            onCancel = { depth.handleVoice("batalkan navigasi") },
+            onOpenSamples = ::openSettings,
             onEnableLiveEnvironment = ::enableLiveEnvironment,
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -494,7 +337,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         )
 
         LocationBadge(
-            prediction = recognizedLocation,
+            depth = depth,
             liveEnvironment = liveEnvironment,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -504,7 +347,11 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
 
         VoicePanel(
             transcript = asrState.transcript,
-            instruction = asrState.instruction,
+            instruction = when {
+                asrState.errorMessage != null -> asrState.instruction
+                !ttsReady -> "Menyiapkan Text-to-Speech Bahasa Indonesia. Tunggu sebelum meminta arahan suara."
+                else -> depth.instruction
+            },
             micLevel = micLevel,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
@@ -513,14 +360,29 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun YoloBoxOverlay(frame: DetectionFrame?) {
+    Canvas(Modifier.fillMaxSize()) {
+        val current = frame ?: return@Canvas
+        if (current.width <= 0 || current.height <= 0) return@Canvas
+        val scale = minOf(size.width / current.width, size.height / current.height)
+        val ox = (size.width - current.width * scale) / 2
+        val oy = (size.height - current.height * scale) / 2
+        val paint = Paint().apply { color = android.graphics.Color.GREEN; textSize = 28f; isAntiAlias = true }
+        for (box in current.boxes) {
+            val x = ox + (box.left * current.width * scale).toFloat()
+            val y = oy + (box.top * current.height * scale).toFloat()
+            drawRect(Color.Green, Offset(x, y), androidx.compose.ui.geometry.Size((box.width * current.width * scale).toFloat(), (box.height * current.height * scale).toFloat()), style = Stroke(3f))
+            drawContext.canvas.nativeCanvas.drawText("${box.label} ${(box.confidence * 100).toInt()}%", x, y.coerceAtLeast(30f), paint)
+        }
+    }
+}
+
+@Composable
 private fun LocationBadge(
-    prediction: LocationPrediction?,
+    depth: CampusYoloRuntime,
     liveEnvironment: LiveEnvironmentSnapshot,
     modifier: Modifier = Modifier
 ) {
-    val hasLive = liveEnvironment.location != null || liveEnvironment.latestReadings.isNotEmpty()
-    if (prediction == null && !hasLive) return
-
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -529,13 +391,13 @@ private fun LocationBadge(
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (prediction != null) {
-                Text(
-                    text = "Node saat ini: ${VisionLocationLabels.spokenName(prediction.label)} (${(prediction.confidence * 100).toInt()}%)",
-                    color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            Text(text = depth.pose?.let { "${if (it.experimental) "Estimasi eksperimen" else "Posisi"}: X ${"%.2f".format(it.position.x)} · Y ${"%.2f".format(it.position.y)} m" }
+                ?: "YOLO · ${if (depth.map?.ready == true) "denah terkonfirmasi" else "denah DRAFT"}",
+                color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(text = depth.status, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 3)
+            depth.frame?.let { frame ->
+                Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },
+                    color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
             }
             Text(
                 text = "Langkah sesi: ${liveEnvironment.steps} · ${liveEnvironment.stepSource}",
@@ -566,6 +428,8 @@ private fun LocationBadge(
 private fun CameraBackground(
     onFrame: (ImageProxy) -> Unit,
     analysisExecutor: java.util.concurrent.Executor,
+    aspectRatio: Int,
+    onCameraError: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -592,6 +456,8 @@ private fun CameraBackground(
         CameraPreview(
             onFrame = onFrame,
             analysisExecutor = analysisExecutor,
+            aspectRatio = aspectRatio,
+            onCameraError = onCameraError,
             modifier = modifier.fillMaxSize()
         )
     } else {
@@ -603,41 +469,52 @@ private fun CameraBackground(
 private fun CameraPreview(
     onFrame: (ImageProxy) -> Unit,
     analysisExecutor: java.util.concurrent.Executor,
+    aspectRatio: Int,
+    onCameraError: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
     val analysisUseCase = remember { AtomicReference<ImageAnalysis?>(null) }
+    val previewUseCase = remember { AtomicReference<CameraPreviewUseCase?>(null) }
+    val disposed = remember { AtomicBoolean(false) }
 
     DisposableEffect(analysisUseCase) {
-        onDispose { analysisUseCase.getAndSet(null)?.clearAnalyzer() }
+        onDispose {
+            disposed.set(true)
+            val analysis = analysisUseCase.getAndSet(null)
+            analysis?.clearAnalyzer()
+            if (cameraProviderFuture.isDone) {
+                val cases = listOfNotNull(previewUseCase.getAndSet(null), analysis)
+                if (cases.isNotEmpty()) runCatching { cameraProviderFuture.get().unbind(*cases.toTypedArray()) }
+            }
+        }
     }
 
     AndroidView(
         modifier = modifier,
         factory = { viewContext ->
             PreviewView(viewContext).apply {
-                scaleType = PreviewView.ScaleType.FILL_CENTER
+                scaleType = PreviewView.ScaleType.FIT_CENTER
 
                 cameraProviderFuture.addListener(
                     {
+                        if (disposed.get()) return@addListener
+                        try {
                         val cameraProvider = cameraProviderFuture.get()
+                        val resolution = ResolutionSelector.Builder()
+                            .setAspectRatioStrategy(AspectRatioStrategy(aspectRatio, AspectRatioStrategy.FALLBACK_RULE_AUTO))
+                            .setResolutionStrategy(ResolutionStrategy(if (aspectRatio == AspectRatio.RATIO_16_9) Size(640, 360) else Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                            .build()
                         val preview = CameraPreviewUseCase.Builder()
+                            .setResolutionSelector(resolution)
                             .build()
                             .also { it.surfaceProvider = surfaceProvider }
+                        previewUseCase.set(preview)
 
                         val imageAnalysis = ImageAnalysis.Builder()
-                            .setResolutionSelector(
-                                ResolutionSelector.Builder()
-                                    .setResolutionStrategy(
-                                        ResolutionStrategy(
-                                            Size(1280, 720),
-                                            ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER
-                                        )
-                                    )
-                                    .build()
-                            )
+                            .setResolutionSelector(resolution)
                             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
                             .build()
@@ -654,13 +531,15 @@ private fun CameraPreview(
                                 }
                             }
 
-                        cameraProvider.unbindAll()
                         cameraProvider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_BACK_CAMERA,
                             preview,
                             imageAnalysis
                         )
+                        } catch (e: Exception) {
+                            if (!disposed.get()) onCameraError("Kamera belum dapat digunakan: ${e.message}")
+                        }
                     },
                     ContextCompat.getMainExecutor(viewContext)
                 )
@@ -814,12 +693,12 @@ private fun NavigationMenu(
                 .border(1.dp, Hairline, RoundedCornerShape(24.dp))
                 .padding(8.dp)
         ) {
-            MenuItem(title = "Daftar lokasi", side = "POI")
-            MenuItem(title = "Uji 100 sampel", side = "Vision", onClick = onOpenSamples)
+            MenuItem(title = "Denah & daftar ruangan", side = "POI", onClick = onOpenSamples)
+            MenuItem(title = "Uji gambar & tujuan", side = "YOLO", onClick = onOpenSamples)
             MenuItem(title = "Aktifkan lokasi & sensor", side = "Live", onClick = onEnableLiveEnvironment)
             MenuItem(title = "Ulangi instruksi", side = "Voice", onClick = onRepeat)
             MenuItem(title = "Batalkan rute", side = "Stop", onClick = onCancel)
-            MenuItem(title = "Kalibrasi", side = "Beta")
+            MenuItem(title = "Kalibrasi YOLO & denah", side = "Settings", onClick = onOpenSamples)
         }
     }
 }
@@ -993,7 +872,6 @@ private val NavBlack = Color(0xFF000000)
 private val Muted = Color.White.copy(alpha = 0.58f)
 private val Hairline = Color.White.copy(alpha = 0.18f)
 private const val RESULT_HOLD_MS = 2_500L
-private const val VISION_MIN_INTERVAL_MS = 800L
 
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable

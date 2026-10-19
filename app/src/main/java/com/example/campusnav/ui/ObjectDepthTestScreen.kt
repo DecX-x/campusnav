@@ -75,7 +75,7 @@ fun ObjectDepthTestScreen(map: MetricMap, profiles: List<RangeProfile>, onBack: 
         pendingExport=null
     }
     Column(Modifier.fillMaxSize().background(Color(0xfff0f6f3)).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick=onBack){Text("← Kembali ke kamera live")}
+        OutlinedButton(onClick=onBack){Text("← Kembali ke pengaturan")}
         Text("Pengaturan & pengujian",style=MaterialTheme.typography.headlineSmall)
         Text("Uji gambar → estimasi koordinat → tujuan → rute",style=MaterialTheme.typography.titleMedium)
         Card(colors=CardDefaults.cardColors(containerColor=Color(0xffffedce))){Text(

@@ -1,0 +1,22 @@
+Manual device regression after restoring original CampusNav application identity.
+Device: Samsung Galaxy A36 (SM-A366B), Android 16, ARM64.
+Main package: com.example.campusnav
+Version: code 3 / 2.1-yolo-depth
+Deployment: adb install --no-streaming -r (successful in-place update; no uninstall/reset).
+
+Command:
+adb shell am instrument -w com.example.campusnav.test/androidx.test.runner.AndroidJUnitRunner
+
+Observed runner output:
+com.example.campusnav.ExampleInstrumentedTest:.
+com.example.campusnav.depth.DetectorDeviceTest:.
+com.example.campusnav.depth.PhotoSettingsDeviceTest:.
+com.example.campusnav.depth.TestImageLoaderDeviceTest:..
+
+Time: 10.667
+
+OK (5 tests)
+
+MainActivity subsequently launched successfully with Status: ok.
+Original camera/menu/gear/voice-panel UI visually checked on device.
+This is not a field-position accuracy or spoken-command accuracy evaluation.

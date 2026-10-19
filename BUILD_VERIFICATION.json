@@ -1,23 +1,23 @@
 {
-  "verifiedAt": "2026-10-18T15:45:31.240212+00:00",
+  "verifiedAt": "2026-10-19T03:28:08.919948+00:00",
   "branch": "feature/yolo-object-depth-localization",
   "basedOn": "3d3b27c",
   "apk": "app/build/outputs/apk/debug/app-debug.apk",
-  "apkBytes": 39696949,
-  "apkSha256": "90dbb7b84615e34c555d5dc78231d2559b8316e4376ff8920e95b7dc7d140642",
+  "apkBytes": 34732166,
+  "apkSha256": "6b46c85cf1fedb558e375e08688dd9e77df45f8a174ba4f9ff5c9de0283c6511",
   "jvmTests": {
-    "tests": 121,
+    "tests": 126,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "lintIssues": {
-    "Warning": 33,
+    "Warning": 34,
     "Hint": 5
   },
   "androidTestApkCompiled": true,
-  "androidDeviceTestsRun": false,
-  "deviceTestBlocker": "No connected ADB device",
+  "androidDeviceTestsRun": true,
+  "deviceTestBlocker": null,
   "desktopExportParityImages": 42,
   "decoderGoldenImages": 42,
   "mappedRoomPairOracleCases": 64,
@@ -34,6 +34,20 @@
   "sourceMapPreservedByteForByte": true,
   "accuracyReport": "validation/20261018_regression/evaluation.json",
   "fieldLocalizationAccuracyM": null,
-  "unresolved": "Map remains DRAFT and camera/heading/range semantics and independent XY ground truth are not validated; device UI/native tests still require a phone.",
-  "androidDeviceTestCasesCompiled": 5
+  "unresolved": "Independent campus XY/heading/range calibration and spoken-ASR field accuracy remain unvalidated; native/device UI tests passed.",
+  "androidDeviceTestCasesCompiled": 5,
+  "applicationId": "com.example.campusnav",
+  "versionCode": 3,
+  "versionName": "2.1-yolo-depth",
+  "restoresOriginalCampusNavUi": true,
+  "asrEngine": "AndroidSpeechAsr (original)",
+  "ttsEngine": "AndroidTtsEngine (same original instance)",
+  "installationMode": "in-place CampusNav update; no data uninstall/reset",
+  "androidDeviceTestsPassed": 5,
+  "deviceModel": "SM-A366B (Galaxy A36)",
+  "deviceAndroidRelease": "16",
+  "installedInPlace": true,
+  "deviceAppLaunchVerified": true,
+  "deviceOriginalUiVisuallyChecked": true,
+  "incorrectExperimentalPackageDisabledWithoutDataRemoval": true
 }

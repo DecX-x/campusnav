@@ -1,0 +1,70 @@
+package com.example.campusnav.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+
+/** Settings within CampusNav. ASR/TTS remain owned by CampusNavScreen. */
+@Composable
+internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
+    val context = LocalContext.current
+    var photoTest by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
+    val importMap = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) try {
+            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+                val data = StringBuilder(); val buffer = CharArray(8192)
+                while (true) { val n = reader.read(buffer); if (n < 0) break; data.append(buffer, 0, n); require(data.length <= 2_000_000) { "Denah terlalu besar" } }
+                data.toString()
+            } ?: error("File tidak dapat dibaca")
+            depth.importMap(text); notice = depth.status
+        } catch (e: Exception) { notice = "Import ditolak: ${e.message}" }
+    }
+    val map = depth.map
+    if (photoTest && map != null) {
+        ObjectDepthTestScreen(map, depth.profiles, onBack = { photoTest = false })
+        return
+    }
+    BackHandler(onBack = onClose)
+    Column(Modifier.fillMaxSize().background(Color(0xfff0f6f3)).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton(onClick = onClose) { Text("← Kembali ke CampusNav") }
+        Text("Pengaturan CampusNav", style = MaterialTheme.typography.headlineSmall)
+        Text("ASR Android & TTS tetap aktif pada alur utama. Visi: YOLO26n + denah metrik.")
+        Button(enabled = map != null, onClick = { photoTest = true }) { Text("Uji gambar & tujuan") }
+        OutlinedButton(onClick = { importMap.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("Import / perbarui denah JSON") }
+        if (notice.isNotBlank()) Text(notice)
+        Text("${map?.name ?: "Denah belum tersedia"} · ${if (map?.ready == true) "Terkonfirmasi" else "DRAFT"}", style = MaterialTheme.typography.titleMedium)
+        if (map != null) MetricMapCanvas(map, null, null, depth.landmarkId)
+        Card { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Landmark & kalibrasi", style = MaterialTheme.typography.titleMedium)
+            Text("Pilih objek fisik yang benar-benar terlihat. Kelas meja/kursi saja belum membuktikan identitas landmark.")
+            map?.items?.filter { it.type == "landmark" && it.position != null }?.forEach { item ->
+                OutlinedButton(onClick = { depth.selectLandmark(item.id) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == item.id) "✓ " else ""}${item.name}") }
+            }
+            Text("Arahkan kamera ke arah denah yang diketahui, tahan HP potret tegak dan kamera sejajar lantai, lalu pilih arah:")
+            for (row in listOf(listOf("Kanan +X" to 0.0, "Atas +Y" to 90.0), listOf("Kiri −X" to 180.0, "Bawah −Y" to -90.0))) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { (name, angle) -> OutlinedButton(onClick = { depth.align(angle) }, modifier = Modifier.weight(1f)) { Text(name) } }
+                }
+            }
+            Text(depth.status)
+            OutlinedTextField(value = depth.fovText, onValueChange = depth::setFov, label = { Text("FOV horizontal kamera (derajat)") }, supportingText = { Text("60° hanya contoh. Harus sesuai kamera/lensa yang digunakan untuk pengukuran.") }, singleLine = true)
+            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Mode eksperimen: identitas manual, FOV dan jarak horizontal belum tervalidasi. Bukan navigasi lapangan terjamin.", Modifier.padding(top = 10.dp)) }
+        } }
+        Card { Column(Modifier.padding(14.dp)) {
+            Text("Ruangan pada denah", style = MaterialTheme.typography.titleMedium)
+            map?.items?.filter { it.type == "room" }?.forEach { Text("${it.id} · ${it.name}${if (it.position == null) " — belum dipetakan" else ""}") }
+        } }
+        Text("Denah DRAFT tetap dibatasi. Uji gambar dan laporan XY tidak disuntikkan ke posisi live. Setelah kembali, tunggu pengamatan YOLO baru.", style = MaterialTheme.typography.bodySmall)
+    }
+}

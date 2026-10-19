@@ -2,13 +2,18 @@
 
 Branch: `feature/yolo-object-depth-localization`, based on `3d3b27c`.
 Worktree: `/home/aezersx/files/University/ta-object-depth`.
-App name: **CampusNav Object Depth**. Package: `com.example.campusnav.objectdepth`.
-It installs beside the previous app instead of replacing it. ARM64 build targets
-the Snapdragon 6 Gen 3 phone. The original dirty `ta` worktree is untouched.
+App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 3.
+It updates the existing CampusNav installation rather than creating another app.
+ARM64 build targets the Snapdragon 6 Gen 3 phone. The original dirty `ta`
+worktree is untouched; the branch/worktree folder is not a separate app identity.
 
 ## What is implemented
 
-- Launcher uses `ObjectDepthScreen`, not MobileNet. Legacy classes/tests remain
+- Launcher remains the original **`CampusNavScreen`**, with its existing camera
+  chrome, microphone level/voice panel, menus, `AndroidSpeechAsr`, `AndroidTtsEngine`
+  and `NavigationService`. `CampusYoloRuntime` replaces the MobileNet backend;
+  metric voice navigation uses the same TTS instance owned by the original screen.
+  The separate replacement launcher has been deleted. Legacy classes/tests remain
   for comparison, while old model/sample/ASR assets are excluded from this APK.
 - Actual trained five-class YOLO26n checkpoint, exported to FLOAT32 LiteRT.
   CameraX backpressure keeps only the latest image; one inference worker owns
@@ -134,10 +139,14 @@ are machine-readable results, with source/checkpoint hashes in `manifest.json`.
   horizontal correction, invalid calibration, letterbox/NMS, supplied map graph,
   partial-edge routing, draft blocking, identity ambiguity and fresh-view gates.
 
-**No ADB device was attached during development.** Native LiteRT execution,
-camera color/rotation/FOV, VTT/TTS availability, thermal performance and real
-campus position error must still be tested on the phone. Build success alone
-does not prove a working on-device demo. A native smoke test is provided:
+After restoring the original CampusNav identity/UI, the update was installed
+in place on the **Galaxy A36 / Android 16**, and **5/5 instrumentation tests passed**:
+package identity, actual native LiteRT model execution, original Settings/photo
+test navigation, EXIF image rotation, and invalid-image rejection. The original
+camera/voice-panel UI was opened and visually checked. No app-data reset/uninstall
+was used. This is not a measured spoken-ASR accuracy, FOV calibration, thermal
+benchmark or campus-XY accuracy result. Re-run device tests without deployment
+cleanup that might remove the user's installation:
 
 ```bash
 cd /home/aezersx/files/University/ta-object-depth
@@ -145,11 +154,13 @@ bash gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
 # After connecting the ARM64 phone, enabling USB debugging and authorizing ADB:
 adb devices -l
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-bash gradlew :app:connectedDebugAndroidTest --no-daemon
+bash gradlew :app:assembleDebugAndroidTest --no-daemon
+adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w com.example.campusnav.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 `DetectorDeviceTest` loads the actual runtime/model and a known training image;
-passing it would be a runtime smoke test only, not independent detector quality.
+its passing result is a runtime smoke test only, not independent detector quality.
 LiteRT 2.2.0 has duplicate namespaces in its litert/litert-api AARs; the local
 AGP 9 compatibility option is documented in `gradle.properties`.
 
@@ -158,7 +169,8 @@ AGP 9 compatibility option is documented in `gradle.properties`.
 1. Back up the existing final map and editor project. Confirm measured junctions,
    each used room and landmark, printer class, and physical object-center offsets.
    Never mark unknown coordinates confirmed merely to silence warnings.
-2. Install the separate Object Depth APK. Grant camera/mic; Android VTT may need
+2. Install the CampusNav update APK with `adb install -r`, without uninstalling
+   the old CampusNav. Grant camera/mic; Android VTT may need
    the installed speech provider and network/on-device language model. Preview
    should show actual object boxes. Resolve native runtime errors before demo.
 3. Fix camera lens/zoom at the dataset setup (rear main lens 1×), portrait 3:4
@@ -216,9 +228,10 @@ measurement on this project/device. No new training was run during integration.
 - `validation/20261018_regression/` holds the rerun on the actual deployed LiteRT,
   matching its 0.35 threshold and square preprocessing. Earlier eager-PyTorch
   diagnostic numbers should not be substituted for this deployment evaluation.
-- The existing instrumentation package-name assertion is updated for the separate
-  `com.example.campusnav.objectdepth` app; leaving the legacy assertion would fail
-  `connectedDebugAndroidTest` even when the new app installs correctly.
+- The instrumentation package-name assertion now verifies the original
+  `com.example.campusnav` identity. Integration regression tests guard original
+  launcher/UI and ASR→metric navigation→same-TTS binding against accidental
+  replacement by a separate app again.
 
 See README for photo screen instructions and exported diagnostic details.
 
