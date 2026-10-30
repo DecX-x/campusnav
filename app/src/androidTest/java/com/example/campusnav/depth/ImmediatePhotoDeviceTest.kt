@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.campusnav.ui.ObjectDepthTestScreen
@@ -148,5 +149,15 @@ class ImmediatePhotoDeviceTest {
         compose.onNodeWithText("Apply at Home").performScrollTo().assertExists()
         compose.onNodeWithTag("apply_photo_home").performScrollTo().performClick()
         assertTrue("Valid photo result should be handed to the existing Home callback", applied)
+    }
+
+    @Test fun demoRequiresAnExplicitPhotoHeadingBeforeYawAdjustment() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val map = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
+        compose.setContent { MaterialTheme { ObjectDepthTestScreen(map, emptyList(), onBack = {}, demoMode = true) } }
+        compose.onNodeWithText("Arah foto belum diketahui. Pilih arah hanya jika diketahui; jangan menebak.").assertExists()
+        compose.onNodeWithText("Normal · 0°").assertIsNotEnabled()
+        compose.onNodeWithText("→ Kanan · 0°").performClick()
+        compose.onNodeWithText("✓ Normal · 0°").assertIsEnabled()
     }
 }

@@ -54,8 +54,8 @@ fun ObjectDepthTestScreen(
     var landmark by remember { mutableStateOf(initialLandmarkId) }
     var destination by remember { mutableStateOf<String?>(null) }
     var heading by remember { mutableStateOf(initialPhotoHeading) }
-    val initialHeading = initialPhotoHeading.toDoubleOrNull() ?: 0.0
-    var baseHeading by remember { mutableDoubleStateOf(listOf(0.0, 90.0, 180.0, -90.0).minBy { abs(DepthMath.normalize(it - initialHeading)) }) }
+    val initialHeading = initialPhotoHeading.toDoubleOrNull()?.takeIf { it.isFinite() }
+    var baseHeading by remember { mutableStateOf(initialHeading?.let { initial -> listOf(0.0, 90.0, 180.0, -90.0).minBy { abs(DepthMath.normalize(it - initial)) } }) }
     var cameraYawOffset by remember { mutableDoubleStateOf(0.0) }
     var fov by remember { mutableStateOf(initialFov) }
     var experimental by remember { mutableStateOf(initialExperimental) }
@@ -98,7 +98,8 @@ fun ObjectDepthTestScreen(
             if (image != null) {
                 if (demoMode) {
                     cameraYawOffset = 0.0
-                    heading = DepthMath.normalize(baseHeading).toString()
+                    baseHeading = null
+                    heading = "" // A different photo has its own unknown capture direction.
                 } else heading = "" // never silently reuse another photo's heading
             }
             trueX = ""; trueY = ""; invalidate(); image = null; detected = null; busy = true
@@ -141,7 +142,7 @@ fun ObjectDepthTestScreen(
                 row.forEach { (label, degrees) -> OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                     if (demoMode) {
                         baseHeading = degrees.toDouble()
-                        heading = DepthMath.headingAfterCameraYaw(baseHeading, cameraYawOffset).toString()
+                        heading = DepthMath.headingAfterCameraYaw(degrees.toDouble(), cameraYawOffset).toString()
                     } else heading = degrees
                     invalidate()
                 }) { Text("${if ((if (demoMode) baseHeading else heading.toDoubleOrNull()) == degrees.toDouble()) "✓ " else ""}$label") } }
@@ -151,15 +152,16 @@ fun ObjectDepthTestScreen(
             Text("Sudut kamera relatif terhadap arah dasar", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Kiri · −15°" to -15.0, "Normal · 0°" to 0.0, "Kanan · +15°" to 15.0).forEach { (label, offset) ->
-                    OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+                    OutlinedButton(enabled = !busy && baseHeading != null, modifier = Modifier.weight(1f), onClick = {
                         cameraYawOffset = offset
                         // Map heading is CCW from +X; the user-facing yaw sign is right-positive.
-                        heading = DepthMath.headingAfterCameraYaw(baseHeading, cameraYawOffset).toString()
+                        heading = baseHeading?.let { DepthMath.headingAfterCameraYaw(it, cameraYawOffset) }?.toString() ?: ""
                         invalidate()
-                    }) { Text("${if (cameraYawOffset == offset) "✓ " else ""}$label") }
+                    }) { Text("${if (baseHeading != null && cameraYawOffset == offset) "✓ " else ""}$label") }
                 }
             }
-            Text("Arah yang dihitung: ${"%.1f".format(Locale.US, heading.toDoubleOrNull() ?: Double.NaN)}° pada denah. Offset hanya mengubah arah kamera, bukan memutar foto.", style = MaterialTheme.typography.bodySmall)
+            Text(heading.toDoubleOrNull()?.let { "Arah yang dipilih: ${"%.1f".format(Locale.US, it)}° pada denah. Offset hanya mengubah arah kamera, bukan memutar foto." }
+                ?: "Arah foto belum diketahui. Pilih arah hanya jika diketahui; jangan menebak.", style = MaterialTheme.typography.bodySmall)
             Text("Tujuan perjalanan", style = MaterialTheme.typography.titleMedium)
             ItemPicker("Tujuan ruangan", map.items.filter { it.type == "room" && it.position != null && it.waypointNodeId != null }, destination, !busy) {
                 destination = it

@@ -70,6 +70,18 @@ class CampusNavIntegrationTest {
         val pose = PoseEstimate(MetricPoint(31.0, 3.5), 1200, 90.0, 4.0, "meja1", true)
         assertNull(navigator.onPose(map, pose, 1200, 90.0, true))
     }
+    @Test fun `active route can refresh from a new pose without speaking stale guidance`() {
+        val tts=RecordingTts(); val navigator=MetricVoiceNavigator(tts); val map=map()
+        val first=PoseEstimate(MetricPoint(31.0,3.5),1000,90.0,4.0,"meja1",true)
+        val route=navigator.handle(map,"ke ruangan A",first,1000,90.0,true).route!!
+        val next=first.copy(position=MetricPoint(31.0,4.5),timeMs=1500)
+        val refreshed=navigator.refreshActive(map,next,1500,90.0,true)!!
+        assertNotNull(refreshed.route)
+        assertNotEquals(route.points.first(),refreshed.route!!.points.first())
+        assertEquals(1,tts.spoken.size)
+        navigator.handle(map,"batal",next,1500,90.0,true)
+        assertNull(navigator.refreshActive(map,next,1500,90.0,true))
+    }
     @Test fun `repeat that finds route does not trigger duplicate automatic guidance`() {
         val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts); val map = map()
         navigator.handle(map, "ke ruangan A", null, 1000, null, true)

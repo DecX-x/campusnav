@@ -5,6 +5,7 @@ import json
 import math
 import os
 import threading
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -17,17 +18,31 @@ OUTPUT = HERE / "pose_annotations.json"
 WRITE_LOCK = threading.Lock()
 
 
+@lru_cache(maxsize=1)
 def inventory():
-    items = []
+    # Keep object annotations when present, but also expose unannotated frames.
+    items = {}
     for source in sorted(DATASET.glob("*/landmarks.json")):
         for obj in json.loads(source.read_text()).get("objects", []):
             image = (source.parent / obj.get("image", "")).resolve()
             if not image.is_relative_to(DATASET.resolve()) or not image.is_file():
                 continue
-            items.append({"id": str(image.relative_to(DATASET.resolve())), "session": source.parent.name,
-                          "class": obj.get("label", ""), "bbox": obj.get("bbox"),
-                          "distance_m": obj.get("distance_m"), "object_id": obj.get("id", "")})
-    return items
+            key = str(image.relative_to(DATASET.resolve()))
+            items.setdefault(key, {"id": key, "session": source.parent.name,
+                                  "class": obj.get("label", ""), "bbox": obj.get("bbox"),
+                                  "distance_m": obj.get("distance_m"), "object_id": obj.get("id", "")})
+    for source in sorted(DATASET.glob("*/frames/*.jpg")):
+        image = source.resolve()
+        if not image.is_relative_to(DATASET.resolve()) or not image.is_file(): continue
+        key = str(image.relative_to(DATASET.resolve()))
+        items.setdefault(key, {"id": key, "session": source.parent.parent.name,
+                              "class": "", "bbox": None, "distance_m": None, "object_id": ""})
+    return sorted(items.values(), key=lambda item: item["id"])
+
+
+@lru_cache(maxsize=1)
+def inventory_ids():
+    return {item["id"] for item in inventory()}
 
 
 def load_labels():
@@ -57,7 +72,16 @@ def validate(value):
     if (x is None) != (y is None): raise ValueError("Isi X dan Y bersama, atau kosongkan keduanya.")
     notes = value.get("notes", "")
     if not isinstance(notes, str) or len(notes) > 1000: raise ValueError("Catatan terlalu panjang.")
-    return {"x": x, "y": y, "heading_degrees": heading, "source": confidence, "notes": notes.strip()}
+    position_source = value.get("position_source", "unknown")
+    heading_source = value.get("heading_source", "unknown")
+    if position_source not in ("measured", "estimated", "unknown") or heading_source not in ("measured", "estimated", "unknown"):
+        raise ValueError("Sumber posisi atau arah tidak valid.")
+    if x is None and position_source != "unknown": raise ValueError("Sumber posisi harus belum diketahui jika koordinat kosong.")
+    if heading is None and heading_source != "unknown": raise ValueError("Sumber arah harus belum diketahui jika arah kosong.")
+    if "position_source" in value and x is not None and position_source == "unknown": raise ValueError("Pilih sumber posisi untuk koordinat yang diisi.")
+    if "heading_source" in value and heading is not None and heading_source == "unknown": raise ValueError("Pilih sumber arah untuk sudut yang diisi.")
+    return {"x": x, "y": y, "heading_degrees": heading, "source": confidence,
+            "position_source": position_source, "heading_source": heading_source, "notes": notes.strip()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, {"photos": inventory(), "labels": load_labels(), "map": json.loads(MAP.read_text())})
             elif route.path == "/api/photo":
                 key = parse_qs(route.query).get("id", [""])[0]
-                if key not in {item["id"] for item in inventory()}: return self.send(404, {"error": "Foto tidak ditemukan."})
+                if key not in inventory_ids(): return self.send(404, {"error": "Foto tidak ditemukan."})
                 self.send(200, (DATASET / key).read_bytes(), "image/jpeg")
             elif route.path in ("/", "/index.html", "/app.js", "/style.css"):
                 name = "index.html" if route.path == "/" else route.path[1:]
@@ -98,7 +122,7 @@ class Handler(BaseHTTPRequestHandler):
             if size <= 0 or size > 8192: raise ValueError("Ukuran permintaan tidak valid.")
             body = json.loads(self.rfile.read(size))
             key = body.get("id")
-            if key not in {item["id"] for item in inventory()}: raise ValueError("Foto tidak ditemukan.")
+            if key not in inventory_ids(): raise ValueError("Foto tidak ditemukan.")
             label = validate(body.get("label"))
             with WRITE_LOCK:
                 labels = load_labels()

@@ -139,6 +139,9 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
         val nodeMap=nodes.associate { it.id to it.point }.toMutableMap()
         val closest=projectToEdge(start) ?: return null
         if(closest.distanceM>maxSnapM) return null // never snap a distant coordinate through walls
+        // The graph does not encode traversable space between the camera and
+        // centerline. Do not silently walk that unverified segment in live mode.
+        if(!allowDraft && closest.distanceM>0.05) return null
         val e=closest.edge;val p=closest.point
         val origin="__camera_origin__";if(origin in nodeMap)return null
         nodeMap[origin]=p
@@ -151,8 +154,8 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
             if(current==destination.waypointNodeId) {
                 val path=mutableListOf(current);var n=current
                 while(n in prev){n=prev.getValue(n);path.add(0,n)}
-                val points=path.map(nodeMap::getValue).fold(mutableListOf<MetricPoint>()) { out,v -> if(out.isEmpty()||out.last().distance(v)>.001)out+=v;out }
-                return MetricRoute(points,cost,destination,!ready)
+                val points=(listOf(start)+path.map(nodeMap::getValue)).fold(mutableListOf<MetricPoint>()) { out,v -> if(out.isEmpty()||out.last().distance(v)>.001)out+=v;out }
+                return MetricRoute(points,cost+closest.distanceM,destination,!ready || allowDraft)
             }
             for(edge in graphEdges) {
                 val next=when(current){edge.from->edge.to;edge.to->edge.from;else->continue}

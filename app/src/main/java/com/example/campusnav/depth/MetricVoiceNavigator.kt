@@ -11,6 +11,13 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
 
     fun reset() { destinationId = null; waitingForPose = false }
 
+    /** Replan an active destination without automatically speaking every frame. */
+    fun refreshActive(map: MetricMap, pose: PoseEstimate?, nowMs: Long, heading: Double?, experimental: Boolean): NavigationDecision? {
+        if (waitingForPose) return null
+        val target = map.items.find { it.id == destinationId } ?: return null
+        return NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+    }
+
     /** Retry a saved destination only once a fresh usable pose actually arrives. */
     fun onPose(map: MetricMap?, pose: PoseEstimate?, nowMs: Long, heading: Double?, experimental: Boolean): NavigationDecision? {
         // Finish the waiting response before making a route active: loss of an

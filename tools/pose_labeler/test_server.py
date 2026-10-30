@@ -15,6 +15,18 @@ class LabelerTest(unittest.TestCase):
         with self.assertRaises(ValueError): server.validate({"x": 1, "source": "estimated"})
         with self.assertRaises(ValueError): server.validate({"heading_degrees": 360, "source": "measured"})
         with self.assertRaises(ValueError): server.validate({"source": "invented"})
+        value = server.validate({"x": 1, "y": 2, "heading_degrees": 90, "source": "estimated", "position_source": "measured", "heading_source": "estimated"})
+        self.assertEqual("measured", value["position_source"])
+        self.assertEqual("estimated", value["heading_source"])
+        legacy = server.validate({"x": 1, "y": 2, "heading_degrees": 90, "source": "measured"})
+        self.assertEqual("unknown", legacy["heading_source"])
+        with self.assertRaises(ValueError): server.validate({"source": "unknown", "heading_source": "measured"})
+        with self.assertRaises(ValueError): server.validate({"source": "unknown", "heading_degrees": 90, "heading_source": "unknown"})
+
+    def test_inventory_includes_unannotated_frames(self):
+        items = server.inventory()
+        self.assertTrue(any(p["id"].startswith("data_batch_1/frames/") and p["bbox"] is None for p in items))
+        self.assertEqual(len(items), len({p["id"] for p in items}))
 
     def test_http_save_and_reload_uses_separate_file(self):
         old = server.OUTPUT

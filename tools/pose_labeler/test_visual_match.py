@@ -17,7 +17,7 @@ class VisualMatchTest(unittest.TestCase):
                 refs = [p for p in server.inventory() if p['session'] == 'hydrant1']
                 self.assertGreaterEqual(len(refs), 2)
                 # Dummy coordinates are a private fixture, never a ground truth label.
-                label = {"x": 0, "y": 0, "heading_degrees": 0, "source": "measured", "notes": "synthetic test label"}
+                label = {"x": 0, "y": 0, "heading_degrees": 0, "source": "measured", "position_source": "measured", "heading_source": "measured", "notes": "synthetic test label"}
                 server.OUTPUT.write_text(json.dumps({"schema": "campusnav.photo-pose-labels.v1", "labels": {refs[0]['id']: label}}))
                 result = visual_match.search(server.DATASET / refs[1]['id'])
                 self.assertTrue(result['candidates'])

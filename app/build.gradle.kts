@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "3.5-voice-flow"
+        versionCode = 19
+        versionName = "3.6-bug-audit-fixes"
         ndk { abiFilters += "arm64-v8a" }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

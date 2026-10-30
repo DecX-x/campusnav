@@ -49,7 +49,10 @@ def search(query_path, excluded_session=None, include_estimated=False):
     candidates = []
     for item in server.inventory():
         label = labels.get(item["id"])
-        if not label or label.get("source") not in (("measured", "estimated") if include_estimated else ("measured",)):
+        accepted = ("measured", "estimated") if include_estimated else ("measured",)
+        # Old single-source labels cannot establish independent provenance for
+        # position and heading; require explicit confirmation of both fields.
+        if not label or label.get("position_source") not in accepted or label.get("heading_source") not in accepted:
             continue
         if excluded_session and item["session"] == excluded_session: continue
         if any(label.get(k) is None for k in ("x", "y", "heading_degrees")): continue

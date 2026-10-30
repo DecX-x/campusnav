@@ -42,7 +42,7 @@ internal fun CampusNavSettings(
     if (photoTest && map != null) {
         ObjectDepthTestScreen(map, depth.profiles, onBack = { if (startPhotoTest) onClose() else photoTest = false },
             initialLandmarkId = null, initialFov = depth.fovText, initialExperimental = true,
-            initialPhotoHeading = if (startPhotoTest) "0" else "", demoMode = startPhotoTest,
+            initialPhotoHeading = "", demoMode = startPhotoTest,
             autoOpenPicker = startPhotoTest && onApplyPhotoToHome != null,
             onApplyToHome = onApplyPhotoToHome)
         return

@@ -36,6 +36,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     private var lastFrameMs = 0L
     private var observationMs = 0L
     private var photoDemoActive = false
+    private var routeHeading: Double? = null
 
     var map by mutableStateOf<MetricMap?>(null)
         private set
@@ -120,8 +121,10 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         status = "Denah ${checked.name} dimuat (${if (checked.ready) "terkonfirmasi" else "DRAFT"}). Kalibrasikan arah kamera."
     }
     fun handleVoice(text: String): NavigationDecision {
-        val decision = navigator.handle(map, text, pose, SystemClock.elapsedRealtime(), heading.heading(), experimental)
+        val currentHeading = heading.heading()
+        val decision = navigator.handle(map, text, pose, SystemClock.elapsedRealtime(), currentHeading, experimental)
         route = decision.route; instruction = decision.message
+        routeHeading = if (route != null) currentHeading else null
         return decision
     }
     fun cameraError(message: String) { invalidate(); status = message; instruction = message }
@@ -138,7 +141,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         // Stale walking guidance must stop, but do not cut an unrelated response
         // such as "destination saved, waiting for position".
         if (route != null) tts.stop()
-        pose = null; route = null; observationMs = 0; inferredLandmarkId = null
+        pose = null; route = null; routeHeading = null; observationMs = 0; inferredLandmarkId = null
         instruction = "Pengamatan/konfigurasi berubah. Dapatkan posisi baru sebelum meminta arahan."
     }
     /** Pin a successful single-photo result on the normal Home UI for demo evidence. */
@@ -194,9 +197,25 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
                 if (!disposed.get() && enabled.get() && config.get() == snapshot) {
                     frame = detected; pose = result.pose; status = result.message; observationMs = now
                     if (match?.automatic == true && match.id != null) inferredLandmarkId = match.id
-                    if (result.pose == null && route != null) { tts.stop(); route = null; instruction = "Posisi belum tersedia. Arahan dihentikan sampai pengamatan baru." }
-                    val pending = navigator.onPose(metricMap, result.pose, SystemClock.elapsedRealtime(), heading.heading(), snapshot.experiment)
-                    if (pending != null) { route = pending.route; instruction = pending.message }
+                    val currentHeading = heading.heading()
+                    if (result.pose == null && route != null) { tts.stop(); route = null; routeHeading = null; instruction = "Posisi belum tersedia. Arahan dihentikan sampai pengamatan baru." }
+                    val active = route
+                    val fix = result.pose
+                    if (active != null && fix != null && metricMap != null &&
+                        (active.points.firstOrNull()?.distance(fix.position)?.let { it >= .5 } == true ||
+                            currentHeading == null || routeHeading == null ||
+                            abs(DepthMath.normalize(currentHeading - routeHeading!!)) >= 30)) {
+                        val refreshed = navigator.refreshActive(metricMap, fix, SystemClock.elapsedRealtime(), currentHeading, snapshot.experiment)
+                        if (refreshed != null) {
+                            // Never continue speaking an instruction based on an old pose.
+                            tts.stop()
+                            route = refreshed.route
+                            routeHeading = if (route != null) currentHeading else null
+                            instruction = if (route == null) refreshed.message else refreshed.message + " Ucapkan ulangi instruksi untuk mendengar rute terbaru."
+                        }
+                    }
+                    val pending = navigator.onPose(metricMap, fix, SystemClock.elapsedRealtime(), currentHeading, snapshot.experiment)
+                    if (pending != null) { route = pending.route; routeHeading = currentHeading; instruction = pending.message }
                 }
             }
         } catch (e: LinkageError) { publishError("Runtime YOLO gagal: ${e.message}") }

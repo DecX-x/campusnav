@@ -81,7 +81,7 @@ object AutomaticCorridorLocalization {
         val item=map.items.singleOrNull { it.id==match.id && it.position!=null }?:return fail("Landmark belum memiliki koordinat.")
         val label=item.detectorClass.ifBlank { item.id }
         val profile=profiles.singleOrNull { it.label==label }?:return fail("Fungsi jarak $label belum tersedia.")
-        val observations=boxes.filter { it.label==label && it.valid() && it.confidence>=.35f }
+        val observations=boxes.filter { it.fresh && it.label==label && it.valid() && it.confidence>=.35f }
         if(observations.size!=1)return fail("Objek sekelas ambigu atau belum terdeteksi; koordinat tidak ditebak.")
         val normalized=RangeImageNormalization.normalize(observations.single(),profile,width,height,focal35mm,digitalZoom)
             ?:return fail("Bbox terpotong atau metadata gambar tidak valid. Gunakan objek yang terlihat utuh.")

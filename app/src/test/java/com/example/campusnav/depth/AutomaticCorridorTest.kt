@@ -102,4 +102,24 @@ class AutomaticCorridorTest {
         assertEquals("corridor_centerline",fix.method)
         assertEquals(3.5,fix.position.y,1e-6)
     }
+    @Test fun `fast stable frames eventually span the confirmation interval`() {
+        val session=DepthSession(map(),listOf(profile()))
+        val times=listOf(1000L,1250L,1500L,1750L,2000L)
+        val results=times.map { session.update(listOf(box),"meja1",90.0,Double.NaN,it,true,width=720,height=1280,automaticGeometry=true) }
+        assertTrue(results.take(4).all { it.pose==null })
+        assertNotNull(results.last().pose)
+        assertNotNull(session.update(listOf(box),"meja1",90.0,Double.NaN,2250,true,width=720,height=1280,automaticGeometry=true).pose)
+    }
+    @Test fun `stale ghost of same class does not make a fresh detection ambiguous`() {
+        val ghost=box.copy(left=.1,right=.25,fresh=false)
+        val result=AutomaticCorridorLocalization.evaluate(map(),listOf(profile()),listOf(box,ghost),720,1280,"meja1",90.0,1000)
+        assertNotNull(result.pose)
+        val ambiguous=AutomaticCorridorLocalization.evaluate(map(),listOf(profile()),listOf(box,ghost.copy(fresh=true)),720,1280,"meja1",90.0,1000)
+        assertNull(ambiguous.pose)
+    }
+    @Test fun `slower frames can also confirm position without discarding the first sample`() {
+        val session=DepthSession(map(),listOf(profile()))
+        for(t in listOf(1000L,1700L)) assertNull(session.update(listOf(box),"meja1",90.0,Double.NaN,t,true,width=720,height=1280,automaticGeometry=true).pose)
+        assertNotNull(session.update(listOf(box),"meja1",90.0,Double.NaN,2400,true,width=720,height=1280,automaticGeometry=true).pose)
+    }
 }

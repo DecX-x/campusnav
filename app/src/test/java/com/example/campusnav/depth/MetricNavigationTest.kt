@@ -27,6 +27,18 @@ class MetricNavigationTest {
         assertEquals(.2,route.distanceM,1e-6)
         assertNull(map.route(MetricPoint(100.0,100.0),goal,allowDraft=true))
     }
+    @Test fun `off corridor start is included in simulation and rejected for live navigation`() {
+        val target=MetricItem("room","Ruangan","room","",MetricPoint(10.0,0.0),"B",true)
+        val map=MetricMap("fixture",true,emptyList(),.7,
+            listOf(MetricNode("A",MetricPoint(0.0,0.0)),MetricNode("B",MetricPoint(10.0,0.0))),
+            listOf(MetricEdge("hall","01","A","B",10.0)),listOf(target))
+        val start=MetricPoint(0.0,1.4)
+        assertNull(map.route(start,target))
+        val route=map.route(start,target,allowDraft=true)!!
+        assertEquals(start,route.points.first());assertEquals(11.4,route.distanceM,1e-6)
+        assertTrue(route.previewOnly)
+        assertTrue(route.firstInstruction(0.0,.7).contains("kanan"))
+    }
     @Test fun `real graph route follows corridor around corner and speaks turn from heading`() {
         val map=suppliedMap();val goal=map.items.first { it.id=="E" }
         val route=map.route(MetricPoint(31.0,2.0),goal,allowDraft=true)!!

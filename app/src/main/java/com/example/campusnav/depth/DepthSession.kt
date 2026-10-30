@@ -23,8 +23,12 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
         if(lastInstance!=estimate.landmarkId || samples.lastOrNull()?.let { timeMs<=it.timeMs || timeMs-it.timeMs>2000 }==true)samples.clear()
         lastInstance=estimate.landmarkId
         samples.addLast(estimate)
-        while(samples.size>3)samples.removeFirst()
-        if(samples.size<3 || samples.last().timeMs-samples.first().timeMs<800)return DepthResult(null,"Konfirmasi posisi: tahan kamera stabil (${samples.size}/3).")
+        // Keep at least three observations and a sample spanning 800 ms, at
+        // both fast and slow frame rates. Bound memory and very old samples.
+        while(samples.size>3 && timeMs-samples[1].timeMs>=800)samples.removeFirst()
+        while(samples.size>1 && timeMs-samples.first().timeMs>4000)samples.removeFirst()
+        while(samples.size>256)samples.removeFirst()
+        if(samples.size<3 || samples.last().timeMs-samples.first().timeMs<800)return DepthResult(null,"Konfirmasi posisi: tahan kamera stabil (${minOf(samples.size,3)}/3).")
         if(samples.any { it.position.distance(estimate.position)>.75 }) { samples.removeFirst();return DepthResult(null,"Posisi belum stabil; belum dipakai sebagai awal rute.") }
         return observed.copy(message=if(estimate.rangeExtrapolated)"EKSPERIMEN · jarak diekstrapolasi di luar rentang kalibrasi kelas ini; ketidakpastian lebih tinggi."
             else if(estimate.method=="corridor_centerline")"Estimasi di garis tengah koridor; bukan posisi 2D presisi terkalibrasi."

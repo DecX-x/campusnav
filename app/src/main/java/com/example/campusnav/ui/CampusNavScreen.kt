@@ -133,6 +133,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     }
     var liveEnvironment by remember { mutableStateOf(LiveEnvironmentSnapshot()) }
     var ttsReady by remember { mutableStateOf(false) }
+    var ttsError by remember { mutableStateOf<String?>(null) }
     val ttsEngine = remember(context) { AndroidTtsEngine(context, onReady = { ttsReady = it }) }
     val depth = remember(context, ttsEngine) { CampusYoloRuntime(context, ttsEngine) }
     val lifecycle = LocalLifecycleOwner.current
@@ -248,8 +249,12 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     }
 
     DisposableEffect(ttsEngine, asrEngine) {
-        ttsEngine.onPlaybackChanged = asrEngine::setSpeechPlayback
-        onDispose { ttsEngine.onPlaybackChanged = null }
+        ttsEngine.onPlaybackChanged = { playing ->
+            if (playing) ttsError = null
+            asrEngine.setSpeechPlayback(playing)
+        }
+        ttsEngine.onSpeechError = { ttsError = it }
+        onDispose { ttsEngine.onPlaybackChanged = null; ttsEngine.onSpeechError = null }
     }
 
     DisposableEffect(context) {
@@ -408,6 +413,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 transcript = asrState.transcript,
                 instruction = when {
                     asrState.errorMessage != null -> asrState.instruction
+                    ttsError != null -> ttsError!!
                     !ttsReady -> "Menyiapkan Text-to-Speech Bahasa Indonesia. Tunggu sebelum meminta arahan suara."
                     else -> depth.instruction
                 },

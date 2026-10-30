@@ -22,6 +22,7 @@ class AndroidTtsEngine(
     private var utteranceSerial = 0L
     private val pendingUtterances = mutableSetOf<String>()
     var onPlaybackChanged: ((Boolean) -> Unit)? = null
+    var onSpeechError: ((String) -> Unit)? = null
     /** Diagnostic callbacks carry only an opaque id and lifecycle, never spoken text. */
     var onUtteranceEvent: ((String, String) -> Unit)? = null
 
@@ -76,7 +77,11 @@ class AndroidTtsEngine(
                 private fun finish(id: String?, event: String) { mainHandler.post {
                     if (id != null) {
                         onUtteranceEvent?.invoke(id, event)
-                        if (pendingUtterances.remove(id)) playbackChanged()
+                        if (pendingUtterances.remove(id)) {
+                            if (event == "error") onSpeechError?.invoke("Pemutaran Text-to-Speech gagal. Periksa mesin dan bahasa suara.")
+                            if (pendingUtterances.isEmpty()) abandonFocus()
+                            playbackChanged()
+                        }
                     }
                 } }
             })
@@ -104,10 +109,16 @@ class AndroidTtsEngine(
     }
 
     override fun speak(text: String, interrupt: Boolean) {
-        val engine = tts ?: return
-        if (!ready) return
+        val engine = tts
+        if (engine == null || !ready) {
+            onSpeechError?.invoke("Text-to-Speech belum siap. Instruksi tidak dibacakan.")
+            return
+        }
 
-        if (!requestFocus()) return
+        if (!requestFocus()) {
+            onSpeechError?.invoke("Fokus audio ditolak. Instruksi tidak dibacakan.")
+            return
+        }
 
         val queueMode = if (interrupt) {
             TextToSpeech.QUEUE_FLUSH
@@ -121,6 +132,8 @@ class AndroidTtsEngine(
         playbackChanged()
         if (engine.speak(text, queueMode, null, id) != TextToSpeech.SUCCESS) {
             pendingUtterances.remove(id)
+            onSpeechError?.invoke("Text-to-Speech menolak instruksi.")
+            if (pendingUtterances.isEmpty()) abandonFocus()
             playbackChanged()
         }
     }
@@ -168,8 +181,6 @@ class AndroidTtsEngine(
 
     private fun abandonFocus() {
         val manager = audioManager ?: return
-        if (!focusGranted) return
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             focusRequest?.let { manager.abandonAudioFocusRequest(it) }
         } else {
