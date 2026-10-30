@@ -11,9 +11,10 @@ class CampusNavIntegrationTest {
     private fun map() = MetricMap.parse(file("app/src/main/assets/object_depth/map.json").readText())
     private class RecordingTts : TtsEngine {
         val spoken = mutableListOf<String>()
+        var playing = false
         override fun init(onReady: (Boolean) -> Unit) = onReady(true)
         override fun speak(text: String, interrupt: Boolean) { spoken += text }
-        override fun isSpeaking() = false
+        override fun isSpeaking() = playing
         override fun stop() = Unit
         override fun release() = Unit
     }
@@ -49,14 +50,68 @@ class CampusNavIntegrationTest {
         assertNull(navigator.handle(map, "ulangi instruksi", pose, 3000, 90.0, true).route)
         assertTrue(tts.spoken.last().contains("Belum ada tujuan"))
     }
+    @Test fun `destination survives missing pose and resumes once after fresh pose`() {
+        val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts); val map = map()
+        val waiting = navigator.handle(map, "ke ruangan A", null, 1000, null, true)
+        assertNull(waiting.route); assertEquals("A", navigator.destinationId)
+        assertTrue(waiting.message.contains("tersimpan"))
+        val pose = PoseEstimate(MetricPoint(31.0, 3.5), 1200, 90.0, 4.0, "meja1", true)
+        tts.playing = true
+        assertNull(navigator.onPose(map, pose, 1200, 90.0, true))
+        tts.playing = false
+        assertNotNull(navigator.onPose(map, pose, 1200, 90.0, true)?.route)
+        assertNull(navigator.onPose(map, pose, 1200, 90.0, true))
+        assertEquals(2, tts.spoken.size)
+    }
+    @Test fun `cancel prevents pending destination from starting`() {
+        val navigator = MetricVoiceNavigator(RecordingTts()); val map = map()
+        navigator.handle(map, "ke ruangan A", null, 1000, null, true)
+        navigator.handle(map, "batal", null, 1100, null, true)
+        val pose = PoseEstimate(MetricPoint(31.0, 3.5), 1200, 90.0, 4.0, "meja1", true)
+        assertNull(navigator.onPose(map, pose, 1200, 90.0, true))
+    }
+    @Test fun `repeat that finds route does not trigger duplicate automatic guidance`() {
+        val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts); val map = map()
+        navigator.handle(map, "ke ruangan A", null, 1000, null, true)
+        val pose = PoseEstimate(MetricPoint(31.0, 3.5), 1200, 90.0, 4.0, "meja1", true)
+        assertNotNull(navigator.handle(map, "ulangi instruksi", pose, 1200, 90.0, true).route)
+        assertNull(navigator.onPose(map, pose, 1200, 90.0, true))
+        assertEquals(2, tts.spoken.size)
+    }
     @Test fun `existing B508 B506 and ilkom voice aliases resolve to actual metric rooms`() {
         val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts)
         val pose = PoseEstimate(MetricPoint(31.0, 3.5), 1000, 90.0, 4.0, "meja1", true)
         val map = map()
-        for ((text, id) in listOf("bawa saya ke B508" to "A", "ke B506" to "C", "ke ilkom" to "B", "ke lab dkv" to "F")) {
+        for ((text, id) in listOf("bawa saya ke B508" to "A", "ke B506" to "C", "ke ilkom" to "B", "ke lab dkv" to "F",
+            "bawa saya ke web informatika" to "M", "antar saya ke lab informatika" to "A")) {
             val result = navigator.handle(map, text, pose, 1000, 90.0, true)
             assertNotNull(text, result.route); assertEquals(text, id, navigator.destinationId)
         }
         assertNull(navigator.handle(map, "jangan ke B508", pose, 1000, 90.0, true).route)
+    }
+    @Test fun `ambiguous lab question returns metric map choices rather than generic demo route`() {
+        val tts=RecordingTts();val navigator=MetricVoiceNavigator(tts)
+        val initial=PoseEstimate(MetricPoint(31.0,3.5),1000,90.0,4.0,"meja1",true)
+        val result=navigator.handle(map(),"lab informatika yang mana",initial,1000,90.0,true)
+        assertNull(result.route)
+        assertTrue(result.message.contains("Lab Komputer Informatika (A)"))
+        assertTrue(result.message.contains("Lab Robotika Informatika (C)"))
+    }
+    @Test fun `user supplied hydrant point matches YOLO class but remains explicitly unconfirmed`() {
+        val map=map();val profiles=DepthSession.profiles(file("app/src/main/assets/object_depth/range_profiles.json").readText())
+        val result=LandmarkAssociation.resolve(map,profiles,listOf(ObjectBox("hydrant",.88f,.2,.2,.4,.6)),null,true)
+        assertEquals("hydrant",result.id)
+        assertTrue(result.automatic)
+        val landmark=map.items.single{it.id=="hydrant"}
+        assertEquals(MetricPoint(38.0,26.0),landmark.position)
+        assertEquals("n25",landmark.waypointNodeId)
+        assertFalse(landmark.confirmed)
+    }
+    @Test fun `object class still absent from map reports how to add measured landmark`() {
+        val result=LandmarkAssociation.resolve(map(),DepthSession.profiles(file("app/src/main/assets/object_depth/range_profiles.json").readText()),
+            listOf(ObjectBox("fire_extinguisher",.88f,.2,.2,.4,.6)),null,true)
+        assertNull(result.id)
+        assertTrue(result.message.contains("YOLO mendeteksi fire_extinguisher"))
+        assertTrue(result.message.contains("Denah Studio"))
     }
 }

@@ -29,6 +29,19 @@ class AutomaticCorridorTest {
         assertEquals(31.0,fix.position.x,1e-6)
         assertNotNull(result.navigation.route)
     }
+    @Test fun `automatic photo keeps a bounded out of calibration estimate visibly marked`() {
+        val longRangeBox=box.copy(bottom=.3 + .8/13.0)
+        val fixture=MetricMap("fixture",false,emptyList(),.7,
+            listOf(MetricNode("near",MetricPoint(0.0,0.0)),MetricNode("far",MetricPoint(0.0,30.0))),
+            listOf(MetricEdge("hall","01","near","far",30.0)),
+            listOf(MetricItem("landmark","Test landmark","landmark","meja",MetricPoint(0.0,0.0),null,false)))
+        val result=AutomaticCorridorLocalization.evaluate(fixture,listOf(profile()),listOf(longRangeBox),720,1280,"landmark",-90.0,0)
+        val pose=result.pose!!
+        assertEquals(13.0,pose.empiricalDistanceM,1e-6)
+        assertTrue(pose.rangeExtrapolated)
+        assertTrue(result.message.contains("EKSPERIMEN"))
+        assertTrue(pose.assumptions.any { it.contains("diekstrapolasi") })
+    }
     @Test fun `photo crop normalization preserves height but scales width to reference canvas`() {
         val adapted=RangeImageNormalization.normalize(box,profile(),720,1280)!!
         assertEquals(.2,adapted.box.height,1e-9)

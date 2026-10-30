@@ -31,9 +31,11 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     private val navigator = MetricVoiceNavigator(tts)
     private var detector: YoloDetector? = null
     private var session: DepthSession? = null
+    private val objectTracker = DetectionTracker()
     private var processedConfig: CameraConfig? = null
     private var lastFrameMs = 0L
     private var observationMs = 0L
+    private var photoDemoActive = false
 
     var map by mutableStateOf<MetricMap?>(null)
         private set
@@ -62,6 +64,12 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         val p = profiles.find { it.label == item?.detectorClass || (item?.detectorClass.isNullOrBlank() && it.label == item?.id) }
         return if (p?.sourceAspectRatio?.let { abs(it - 9.0 / 16) < .02 } == true) AspectRatio.RATIO_16_9 else AspectRatio.RATIO_4_3
     }
+    val unmappedDetectionClasses: List<String> get() {
+        val mapped=map?.items?.filter { it.type=="landmark" && it.position!=null }?.mapNotNull { item ->
+            item.detectorClass.ifBlank { item.id.takeIf { id -> profiles.any { it.label==id } } }
+        }?.toSet().orEmpty()
+        return frame?.boxes?.filter { it.fresh }?.map { it.label }?.distinct()?.filter { it !in mapped }.orEmpty()
+    }
 
     init {
         runCatching {
@@ -76,10 +84,24 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         }
     }
 
-    fun resume(inSettings: Boolean = false) { if (!disposed.get()) { enabled.set(!inSettings); heading.start() } }
-    fun pause() { enabled.set(false); heading.close(); invalidate(); frame = null }
+    fun resume(inSettings: Boolean = false) {
+        if (!disposed.get()) {
+            val runCamera = !inSettings && !photoDemoActive
+            enabled.set(runCamera)
+            if (runCamera) heading.start() else heading.close()
+        }
+    }
+    fun pause() {
+        enabled.set(false); heading.close()
+        if (!photoDemoActive) { invalidate(); frame = null }
+    }
     fun openSettings() { enabled.set(false); invalidate(); frame = null }
-    fun closeSettings() { invalidate(); enabled.set(true); heading.start() }
+    fun closeSettings() {
+        invalidate()
+        val runCamera = !photoDemoActive
+        enabled.set(runCamera)
+        if (runCamera) heading.start() else heading.close()
+    }
     fun selectLandmark(id: String?) { landmarkId = id; preferences.edit().putString("landmark", id).apply(); invalidate() }
     fun setFov(text: String) { fovText = text; preferences.edit().putString("fov", text).apply(); invalidate() }
     fun updateExperimental(value: Boolean) { experimental = value; preferences.edit().putBoolean("experiment_accepted", value).apply(); invalidate() }
@@ -104,6 +126,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     fun cameraError(message: String) { invalidate(); status = message; instruction = message }
     fun tick() {
+        if (photoDemoActive) return
         if (observationMs > 0 && SystemClock.elapsedRealtime() - observationMs > 1800) {
             if (route != null) { tts.stop(); instruction = "Arahan kedaluwarsa. Dapatkan posisi baru lalu ucapkan ulangi instruksi." }
             pose = null; route = null; frame = null; observationMs = 0
@@ -112,21 +135,52 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     private fun invalidate() {
         config.set(CameraConfig(landmarkId, fovText.toDoubleOrNull() ?: Double.NaN, experimental, config.get().revision + 1))
-        pose = null; route = null; observationMs = 0; inferredLandmarkId = null; tts.stop()
+        // Stale walking guidance must stop, but do not cut an unrelated response
+        // such as "destination saved, waiting for position".
+        if (route != null) tts.stop()
+        pose = null; route = null; observationMs = 0; inferredLandmarkId = null
         instruction = "Pengamatan/konfigurasi berubah. Dapatkan posisi baru sebelum meminta arahan."
+    }
+    /** Pin a successful single-photo result on the normal Home UI for demo evidence. */
+    fun applyPhotoDemo(photoFrame: DetectionFrame, photoPose: PoseEstimate, photoRoute: MetricRoute?, spokenText: String) {
+        photoDemoActive = true
+        enabled.set(false); heading.close(); session?.reset(); navigator.reset()
+        frame = photoFrame; pose = photoPose; route = photoRoute
+        inferredLandmarkId = photoPose.landmarkId
+        status = "Foto input · estimasi satu foto · arah ${"%.1f".format(java.util.Locale.US, photoPose.headingDegrees)}°" +
+            if (photoPose.rangeExtrapolated) " · jarak diekstrapolasi" else ""
+        instruction = spokenText
+        observationMs = 0L
+        tts.stop()
+        tts.speak(spokenText)
+    }
+
+    fun clearPhotoDemo() {
+        if (!photoDemoActive) return
+        photoDemoActive = false
+        frame = null; pose = null; route = null; inferredLandmarkId = null; observationMs = 0L
+        session?.reset(); navigator.reset(); tts.stop()
+        status = "Kembali ke kamera live. Tunggu pengamatan baru."
+        instruction = "Kamera live aktif. Dapatkan posisi baru sebelum meminta arahan."
+        enabled.set(true); heading.start()
     }
     /** Called on the existing CameraX analysis executor. Caller closes the ImageProxy. */
     fun analyze(image: ImageProxy) {
         if (!enabled.get() || disposed.get()) return
         val now = SystemClock.elapsedRealtime()
-        if (now - lastFrameMs < 500) return
+        if (now - lastFrameMs < 250) return
         val engine = detector ?: return
         lastFrameMs = now
         val snapshot = config.get(); val metricMap = map
         try {
-            if (processedConfig != snapshot || session == null) { session = metricMap?.let { DepthSession(it, profiles) }; processedConfig = snapshot }
+            if (processedConfig != snapshot || session == null) {
+                session = metricMap?.let { DepthSession(it, profiles) }
+                objectTracker.reset()
+                processedConfig = snapshot
+            }
             val before = heading.heading()
-            val detected = engine.detect(image)
+            val raw = engine.detect(image)
+            val detected = raw.copy(boxes = objectTracker.update(raw.boxes, now))
             val after = heading.heading()
             val aligned = before?.takeIf { after != null && abs(DepthMath.normalize(after - it)) < 8 }
             // Automatic coordinate preview is separate from permission to speak
@@ -141,6 +195,8 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
                     frame = detected; pose = result.pose; status = result.message; observationMs = now
                     if (match?.automatic == true && match.id != null) inferredLandmarkId = match.id
                     if (result.pose == null && route != null) { tts.stop(); route = null; instruction = "Posisi belum tersedia. Arahan dihentikan sampai pengamatan baru." }
+                    val pending = navigator.onPose(metricMap, result.pose, SystemClock.elapsedRealtime(), heading.heading(), snapshot.experiment)
+                    if (pending != null) { route = pending.route; instruction = pending.message }
                 }
             }
         } catch (e: LinkageError) { publishError("Runtime YOLO gagal: ${e.message}") }
@@ -148,7 +204,10 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     private fun publishError(message: String) {
         session?.reset()
-        main.execute { if (!disposed.get()) { pose = null; route = null; status = message; instruction = message; tts.stop() } }
+        main.execute { if (!disposed.get()) {
+            if (route != null) tts.stop()
+            pose = null; route = null; status = message; instruction = message
+        } }
     }
     override fun close() {
         if (!disposed.compareAndSet(false, true)) return

@@ -8,30 +8,55 @@ data class MetricPoint(val x: Double, val y: Double) {
 }
 
 /** Bounding box in the original UPRIGHT camera image, not the letterboxed input. */
-data class ObjectBox(val label: String, val confidence: Float, val left: Double, val top: Double, val right: Double, val bottom: Double) {
+data class ObjectBox(val label: String, val confidence: Float, val left: Double, val top: Double, val right: Double, val bottom: Double,
+    val trackId: Long? = null, val fresh: Boolean = true) {
     val width get() = right - left
     val height get() = bottom - top
     val centerX get() = (left + right) / 2
+    val centerY get() = (top + bottom) / 2
     fun valid() = listOf(left, top, right, bottom).all { it.isFinite() && it in 0.0..1.0 } && width > 0 && height > 0 && confidence.isFinite() && confidence in 0f..1f
     fun clipped() = left <= .005 || top <= .005 || right >= .995 || bottom >= .995
 }
+
+data class RangeEstimate(val distanceM: Double, val extrapolated: Boolean)
 
 data class RangeProfile(val label: String, val feature: String, val coefficient: Double,
     val minFeature: Double, val maxFeature: Double, val minDistanceM: Double, val maxDistanceM: Double,
     val validated: Boolean = false, val sourceAspectRatio: Double = .75,
     val referenceFocal35mm: Double? = null) {
-    fun estimate(box: ObjectBox): Double? {
-        if (!box.valid() || box.clipped() || box.label != label || !coefficient.isFinite() || coefficient <= 0) return null
+    /** Returns bounded empirical extrapolations with a flag; this does not make them calibrated. */
+    fun estimateWithStatus(box: ObjectBox): RangeEstimate? {
+        if (!box.fresh || !box.valid() || box.clipped() || box.label != label ||
+            !coefficient.isFinite() || coefficient <= 0 ||
+            !minFeature.isFinite() || !maxFeature.isFinite() || minFeature <= 0 || maxFeature < minFeature ||
+            !minDistanceM.isFinite() || !maxDistanceM.isFinite() || minDistanceM <= 0 || maxDistanceM < minDistanceM) return null
         val value = when (feature) { "height" -> box.height; "width" -> box.width; "sqrt_area" -> sqrt(box.height * box.width); else -> return null }
-        // No extrapolation: object scale and measured range must both be covered.
-        if (value < minFeature || value > maxFeature) return null
-        return (coefficient / value).takeIf { it.isFinite() && it in minDistanceM..maxDistanceM }
+        if (!value.isFinite() || value <= 0) return null
+        val distance = coefficient / value
+        // Extrapolate only within a shared safety envelope: 0.5× the nearest
+        // measured distance through 2× the farthest. Beyond it, the estimate
+        // becomes too unconstrained to turn into a map coordinate.
+        if (!distance.isFinite() || distance !in minDistanceM * MIN_EXTRAPOLATION_FACTOR..maxDistanceM * MAX_EXTRAPOLATION_FACTOR) return null
+        val extrapolated = value !in minFeature..maxFeature || distance !in minDistanceM..maxDistanceM
+        return RangeEstimate(distance, extrapolated)
+    }
+
+    fun estimate(box: ObjectBox): Double? = estimateWithStatus(box)?.distanceM
+
+    companion object {
+        const val MIN_EXTRAPOLATION_FACTOR = .5
+        const val MAX_EXTRAPOLATION_FACTOR = 2.0
     }
 }
 
 object DepthMath {
     /** Degrees counter-clockwise from map +X. Pixel-right bearing is clockwise. */
     fun normalize(degrees: Double): Double = ((degrees + 180) % 360 + 360) % 360 - 180
+    /** User camera-yaw offset is right-positive; map heading is counter-clockwise. */
+    fun headingAfterCameraYaw(baseMapHeadingDegrees: Double, cameraYawRightPositiveDegrees: Double): Double? {
+        if (listOf(baseMapHeadingDegrees, cameraYawRightPositiveDegrees).any { !it.isFinite() }) return null
+        return normalize(baseMapHeadingDegrees - cameraYawRightPositiveDegrees)
+    }
     fun bearingDegrees(centerX: Double, horizontalFovDegrees: Double): Double? {
         if (!centerX.isFinite() || centerX !in 0.0..1.0 || !horizontalFovDegrees.isFinite() || horizontalFovDegrees !in 10.0..150.0) return null
         return Math.toDegrees(atan((centerX - .5) * 2 * tan(Math.toRadians(horizontalFovDegrees / 2))))

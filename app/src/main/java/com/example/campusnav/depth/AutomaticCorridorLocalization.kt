@@ -85,12 +85,20 @@ object AutomaticCorridorLocalization {
         if(observations.size!=1)return fail("Objek sekelas ambigu atau belum terdeteksi; koordinat tidak ditebak.")
         val normalized=RangeImageNormalization.normalize(observations.single(),profile,width,height,focal35mm,digitalZoom)
             ?:return fail("Bbox terpotong atau metadata gambar tidak valid. Gunakan objek yang terlihat utuh.")
-        val range=profile.estimate(normalized.box)?:return fail("Ukuran objek di luar rentang jarak data $label (${profile.minDistanceM}–${profile.maxDistanceM} m). Ambil foto lebih dekat/jauh tanpa zoom, atau tambah kalibrasi.")
+        val rangeEstimate=profile.estimateWithStatus(normalized.box)
+            ?:return fail("Ukuran objek terlalu jauh di luar rentang jarak data $label (${profile.minDistanceM}–${profile.maxDistanceM} m) dan batas ekstrapolasi aman. Ambil foto lebih dekat/jauh tanpa zoom, atau tambah kalibrasi.")
+        val range=rangeEstimate.distanceM
         val candidates=CorridorRangeSolver.candidates(map,item.position!!,range,heading)
         if(candidates.isEmpty())return fail("Tidak ada posisi di jalur yang cocok dengan jarak dan arah tersebut. Periksa arah foto/denah dan objek fisiknya.")
         if(candidates.size!=1)return fail("Ada ${candidates.size} posisi koridor yang sama-sama mungkin. Perlu landmark tambahan; app tidak memilih sembarang posisi.")
+        val extrapolationAssumption=if(rangeEstimate.extrapolated)
+            "Jarak diekstrapolasi di luar rentang empiris ${profile.minDistanceM}–${profile.maxDistanceM} m; hasil tidak tervalidasi untuk jarak tersebut." else ""
         val pose=PoseEstimate(candidates.single(),timeMs,heading,range,item.id,true,"corridor_centerline",
-            normalized.assumptions + match.message + "Posisi hanya unik di bawah asumsi garis tengah dan arah yang diberikan.")
-        return DepthResult(pose,"Estimasi otomatis pada garis tengah koridor; FOV manual tidak diperlukan. Bukan posisi 2D presisi terkalibrasi.")
+            normalized.assumptions + match.message + extrapolationAssumption + "Posisi hanya unik di bawah asumsi garis tengah dan arah yang diberikan.",
+            rangeExtrapolated=rangeEstimate.extrapolated)
+        val message=if(rangeEstimate.extrapolated)
+            "EKSPERIMEN · posisi garis tengah memakai ekstrapolasi jarak di luar rentang kalibrasi $label; ketidakpastian lebih tinggi."
+        else "Estimasi otomatis pada garis tengah koridor; FOV manual tidak diperlukan. Bukan posisi 2D presisi terkalibrasi."
+        return DepthResult(pose,message)
     }
 }

@@ -28,6 +28,12 @@ class DepthMathTest {
         val p=DepthMath.positionFromLandmark(MetricPoint(4.0,4.0),2.0,90.0,30.0)!!
         assertEquals(3.0,p.x,1e-9);assertEquals(4-Math.sqrt(3.0),p.y,1e-9)
     }
+    @Test fun `camera yaw right-positive converts to counter-clockwise map heading`() {
+        assertEquals(15.0, DepthMath.headingAfterCameraYaw(0.0, -15.0)!!, 1e-9)
+        assertEquals(0.0, DepthMath.headingAfterCameraYaw(0.0, 0.0)!!, 1e-9)
+        assertEquals(-15.0, DepthMath.headingAfterCameraYaw(0.0, 15.0)!!, 1e-9)
+        assertNull(DepthMath.headingAfterCameraYaw(Double.NaN, 0.0))
+    }
     @Test fun `reject nonfinite or negative coordinate inputs`() {
         assertNull(DepthMath.positionFromLandmark(MetricPoint(0.0,0.0),-1.0,0.0,0.0))
         assertNull(DepthMath.positionFromLandmark(MetricPoint(0.0,0.0),1.0,Double.NaN,0.0))
@@ -39,9 +45,23 @@ class DepthMathTest {
     @Test fun `empirical range uses normalized original image box without letterbox pixels`() {
         val profile=RangeProfile("printer","height",.6,.05,.4,2.0,11.0)
         assertEquals(3.0,profile.estimate(ObjectBox("printer",.9f,.3,.2,.5,.4))!!,1e-9)
+        assertFalse(profile.estimateWithStatus(ObjectBox("printer",.9f,.3,.2,.5,.4))!!.extrapolated)
         assertNull(profile.estimate(ObjectBox("printer",.9f,.3,.2,.5,.21)))
         assertNull(profile.estimate(ObjectBox("meja",.9f,.3,.2,.5,.4)))
         assertNull(profile.estimate(ObjectBox("printer",.9f,0.0,.2,.5,.4)))
+    }
+    @Test fun `every class supports bounded out of calibration estimates and marks them extrapolated`() {
+        for (label in listOf("hydrant", "kursi", "meja", "printer", "trashbin")) {
+            val profile=RangeProfile(label,"height",.8,.1,.5,1.0,8.0)
+            val outside=ObjectBox(label,.93f,.4,.3,.6,.38)
+            val estimate=profile.estimateWithStatus(outside)!!
+            assertEquals(label,10.0,estimate.distanceM,1e-9)
+            assertTrue("$label extrapolation should be disclosed",estimate.extrapolated)
+            assertEquals(estimate.distanceM,profile.estimate(outside)!!,1e-9)
+
+            val beyondSafetyEnvelope=outside.copy(bottom=.34)
+            assertNull("$label beyond the 2× bound must still be rejected",profile.estimateWithStatus(beyondSafetyEnvelope))
+        }
     }
     @Test fun `decoder undoes padding to original portrait and performs class-aware NMS`() {
         val values=floatArrayOf(320f,320f,320f, 320f,320f,320f, 160f,160f,160f, 320f,320f,320f,

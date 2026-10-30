@@ -32,6 +32,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,6 +74,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
@@ -89,6 +95,12 @@ import com.example.campusnav.sensors.LiveEnvironmentMonitor
 import com.example.campusnav.sensors.LiveEnvironmentSnapshot
 import com.example.campusnav.ui.theme.CampusNavTheme
 import com.example.campusnav.depth.DetectionFrame
+import com.example.campusnav.depth.MetricMap
+import com.example.campusnav.depth.MetricRoute
+import com.example.campusnav.depth.PoseEstimate
+import com.example.campusnav.depth.PhotoNavigationResult
+import com.example.campusnav.depth.PhotoRouteGuidance
+import com.example.campusnav.depth.TestImage
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
@@ -101,7 +113,9 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
     var isMenuOpen by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    val settingsVisible = rememberUpdatedState(showSettings)
+    var photoDemoRequest by remember { mutableStateOf(false) }
+    var homePhotoDemo by remember { mutableStateOf<TestImage?>(null) }
+    val settingsVisible = rememberUpdatedState(showSettings || homePhotoDemo != null)
     var asrState by remember { mutableStateOf(AsrUiState()) }
     var micLevel by remember { mutableStateOf(0f) }
     var resultHoldUntilMs by remember { mutableStateOf(0L) }
@@ -221,9 +235,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 }
             },
             onSpeechStart = {
-                if (ttsEngine.isSpeaking()) {
-                    ttsEngine.stop()
-                }
+                // Recognition is paused during our own speech; no acoustic barge-in.
             },
             onError = { error ->
                 asrState = asrState.copy(
@@ -233,6 +245,11 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 )
             }
         )
+    }
+
+    DisposableEffect(ttsEngine, asrEngine) {
+        ttsEngine.onPlaybackChanged = asrEngine::setSpeechPlayback
+        onDispose { ttsEngine.onPlaybackChanged = null }
     }
 
     DisposableEffect(context) {
@@ -270,8 +287,8 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(hasAudioPermission, showSettings) {
-        if (hasAudioPermission && !showSettings) {
+    LaunchedEffect(hasAudioPermission, showSettings, homePhotoDemo != null) {
+        if (hasAudioPermission && !showSettings && homePhotoDemo == null) {
             asrState = asrState.copy(
                 isListening = true,
                 instruction = "Memulai pengenal suara Android Bahasa Indonesia."
@@ -296,26 +313,60 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
             }
         }
         lifecycle.lifecycle.addObserver(observer)
-        if (lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) depth.resume(showSettings)
+        if (lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) depth.resume(settingsVisible.value)
         onDispose { lifecycle.lifecycle.removeObserver(observer); depth.close() }
     }
     LaunchedEffect(depth) { while (true) { delay(250); depth.tick() } }
 
-    fun openSettings() { isMenuOpen = false; micLevel = 0f; asrEngine.stop(); depth.openSettings(); showSettings = true }
+    fun clearPhotoDemo() {
+        homePhotoDemo?.bitmap?.takeUnless { it.isRecycled }?.recycle()
+        homePhotoDemo = null
+        depth.clearPhotoDemo()
+        asrState = asrState.copy(transcript = "Mendengarkan", isListening = true, errorMessage = null)
+    }
+    fun openSettings() {
+        if (homePhotoDemo != null) clearPhotoDemo()
+        isMenuOpen = false; micLevel = 0f; asrEngine.stop(); depth.openSettings(); showSettings = true
+    }
+    fun openPhotoDemo() {
+        if (homePhotoDemo != null) clearPhotoDemo()
+        photoDemoRequest = true
+        openSettings()
+    }
+    fun applyPhotoToHome(image: TestImage, frame: DetectionFrame, result: PhotoNavigationResult, spoken: String) {
+        val pose = result.observation.pose ?: return
+        homePhotoDemo?.bitmap?.takeUnless { it.isRecycled }?.recycle()
+        homePhotoDemo = image
+        depth.applyPhotoDemo(frame, pose, result.navigation.route, spoken)
+        asrEngine.stop(); micLevel = 0f
+        asrState = asrState.copy(transcript = "HASIL FOTO", instruction = spoken, isListening = false, errorMessage = null)
+        showSettings = false; photoDemoRequest = false; isMenuOpen = false
+    }
 
     if (showSettings) {
-        CampusNavSettings(depth, onClose = { showSettings = false; depth.closeSettings() })
+        CampusNavSettings(depth, onClose = {
+            showSettings = false; photoDemoRequest = false; depth.closeSettings()
+        }, startPhotoTest = photoDemoRequest, onApplyPhotoToHome = ::applyPhotoToHome)
     } else {
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(NavBlack)
         ) {
-        key(depth.captureAspect) {
-            CameraBackground(onFrame = depth::analyze, analysisExecutor = depth.executor, aspectRatio = depth.captureAspect, onCameraError = depth::cameraError)
+        if (homePhotoDemo == null) {
+            key(depth.captureAspect) {
+                CameraBackground(onFrame = depth::analyze, analysisExecutor = depth.executor, aspectRatio = depth.captureAspect, onCameraError = depth::cameraError)
+            }
+        } else {
+            Image(
+                bitmap = homePhotoDemo!!.bitmap.asImageBitmap(),
+                contentDescription = "Foto demo dengan hasil deteksi YOLO",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
         }
         YoloBoxOverlay(depth.frame)
-        CameraOverlay()
+        if (homePhotoDemo == null) CameraOverlay()
 
         TopControls(
             isMenuOpen = isMenuOpen,
@@ -336,31 +387,125 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                 .padding(start = 16.dp, top = 82.dp, end = 16.dp)
         )
 
-        LocationBadge(
-            depth = depth,
-            liveEnvironment = liveEnvironment,
+        if (homePhotoDemo == null) {
+            LocationBadge(
+                depth = depth,
+                liveEnvironment = liveEnvironment,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 96.dp)
+            )
+            depth.pose?.let { position -> depth.map?.let { map ->
+                Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).width(210.dp)) {
+                    MetricMapCanvas(map, position, depth.route, position.landmarkId, compact = true)
+                }
+            } }
+        }
+
+        if (homePhotoDemo == null) {
+            VoicePanel(
+                transcript = asrState.transcript,
+                instruction = when {
+                    asrState.errorMessage != null -> asrState.instruction
+                    !ttsReady -> "Menyiapkan Text-to-Speech Bahasa Indonesia. Tunggu sebelum meminta arahan suara."
+                    else -> depth.instruction
+                },
+                micLevel = micLevel,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        } else {
+            PhotoHomeResultPanel(
+                map = depth.map,
+                pose = depth.pose,
+                route = depth.route,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
+        Box(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 96.dp)
-        )
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 18.dp, bottom = 28.dp)
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = .72f))
+                .border(1.dp, Hairline, CircleShape)
+                .clickable { if (homePhotoDemo == null) openPhotoDemo() else clearPhotoDemo() }
+                .semantics { contentDescription = if (homePhotoDemo == null) "Upload foto untuk demo" else "Kembali ke kamera live" },
+            contentAlignment = Alignment.Center
+        ) {
+            Text(if (homePhotoDemo == null) "↑" else "↻", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        }
+        }
+    }
+}
 
-        depth.pose?.let { position -> depth.map?.let { map ->
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).width(210.dp)) {
-                MetricMapCanvas(map, position, depth.route, position.landmarkId, compact = true)
+@Composable
+private fun PhotoHomeResultPanel(
+    map: MetricMap?,
+    pose: PoseEstimate?,
+    route: MetricRoute?,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, bottom = 84.dp)
+    ) {
+        val panelMaxHeight = (maxHeight * .48f).coerceAtLeast(200.dp)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .heightIn(max = panelMaxHeight)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color.Black.copy(alpha = .88f))
+                .border(1.dp, Hairline, RoundedCornerShape(22.dp))
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Text("Foto input · estimasi", color = Color(0xffffc17a), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (pose == null) {
+                Text("Koordinat saat ini belum tersedia.", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Text("Koordinat saat ini", color = Color.White.copy(alpha = .76f), fontSize = 13.sp)
+                Text(
+                    "X ${"%.2f".format(java.util.Locale.US, pose.position.x)}   ·   Y ${"%.2f".format(java.util.Locale.US, pose.position.y)}",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "Acuan ${map?.items?.find { it.id == pose.landmarkId }?.name ?: pose.landmarkId}" +
+                        (map?.segmentIdAt(pose.position)?.let { " · Ruas $it" } ?: ""),
+                    color = Color.White.copy(alpha = .76f),
+                    fontSize = 13.sp,
+                )
             }
-        } }
-
-        VoicePanel(
-            transcript = asrState.transcript,
-            instruction = when {
-                asrState.errorMessage != null -> asrState.instruction
-                !ttsReady -> "Menyiapkan Text-to-Speech Bahasa Indonesia. Tunggu sebelum meminta arahan suara."
-                else -> depth.instruction
-            },
-            micLevel = micLevel,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+            if (route != null && map != null && pose != null) {
+                val directions = PhotoRouteGuidance.instructions(route, pose.headingDegrees, map.strideM)
+                val totalSteps = route.walkingLegs(map.strideM).sumOf { it.steps }
+                Text("Menuju ${route.destination.name}", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "$totalSteps langkah",
+                    color = Color.White.copy(alpha = .88f),
+                    fontSize = 14.sp,
+                )
+                directions.forEach { direction ->
+                    Text(direction, color = Color.White, fontSize = 16.sp, lineHeight = 21.sp)
+                }
+                Text("Estimasi dari satu foto, bukan posisi live.", color = Color.White.copy(alpha = .68f), fontSize = 12.sp, lineHeight = 16.sp)
+                if (pose.rangeExtrapolated) Text(
+                    "Jarak di luar rentang kalibrasi kelas; hasil diekstrapolasi dan lebih tidak pasti.",
+                    color = Color(0xffffc17a), fontSize = 12.sp, lineHeight = 16.sp,
+                )
+                Text("Panjang langkah belum dikalibrasi.", color = Color.White.copy(alpha = .68f), fontSize = 12.sp, lineHeight = 16.sp)
+            } else {
+                Text("Rute foto belum tersedia.", color = Color.White, fontSize = 15.sp)
+            }
         }
     }
 }
@@ -370,15 +515,17 @@ private fun YoloBoxOverlay(frame: DetectionFrame?) {
     Canvas(Modifier.fillMaxSize()) {
         val current = frame ?: return@Canvas
         if (current.width <= 0 || current.height <= 0) return@Canvas
-        val scale = minOf(size.width / current.width, size.height / current.height)
-        val ox = (size.width - current.width * scale) / 2
-        val oy = (size.height - current.height * scale) / 2
+        val transform = CameraPreviewTransform.fillCenter(current.width, current.height, size.width, size.height)
+            ?: return@Canvas
         val paint = Paint().apply { color = android.graphics.Color.GREEN; textSize = 28f; isAntiAlias = true }
         for (box in current.boxes) {
-            val x = ox + (box.left * current.width * scale).toFloat()
-            val y = oy + (box.top * current.height * scale).toFloat()
-            drawRect(Color.Green, Offset(x, y), androidx.compose.ui.geometry.Size((box.width * current.width * scale).toFloat(), (box.height * current.height * scale).toFloat()), style = Stroke(3f))
-            drawContext.canvas.nativeCanvas.drawText("${box.label} ${(box.confidence * 100).toInt()}%", x, y.coerceAtLeast(30f), paint)
+            val rect = transform.map(box)
+            val boxColor = if (box.fresh) Color.Green else Color(0xffffbd55)
+            paint.color = if (box.fresh) android.graphics.Color.GREEN else android.graphics.Color.rgb(255, 189, 85)
+            drawRect(boxColor, Offset(rect.left, rect.top), androidx.compose.ui.geometry.Size(rect.width, rect.height), style = Stroke(3f))
+            val track = box.trackId?.let { " #$it" }.orEmpty()
+            val stale = if (box.fresh) "" else " · track"
+            drawContext.canvas.nativeCanvas.drawText("${box.label} ${(box.confidence * 100).toInt()}%$track$stale", rect.left, rect.top.coerceAtLeast(30f), paint)
         }
     }
 }
@@ -407,6 +554,9 @@ private fun LocationBadge(
                 Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },
                     color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
             }
+            if (depth.unmappedDetectionClasses.isNotEmpty()) Text(
+                text = "Belum dipetakan: ${depth.unmappedDetectionClasses.joinToString()}. Tambahkan koordinat kelas ini di Denah Studio → import JSON.",
+                color = Color(0xffffd28b), fontSize = 10.sp)
             Text(
                 text = "Langkah sesi: ${liveEnvironment.steps} · ${liveEnvironment.stepSource}",
                 color = Color.White.copy(alpha = 0.78f),
@@ -504,7 +654,8 @@ private fun CameraPreview(
         modifier = modifier,
         factory = { viewContext ->
             PreviewView(viewContext).apply {
-                scaleType = PreviewView.ScaleType.FIT_CENTER
+                // Fill the phone viewport; the box overlay applies the same centered crop.
+                scaleType = PreviewView.ScaleType.FILL_CENTER
 
                 cameraProviderFuture.addListener(
                     {

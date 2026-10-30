@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.campusnav.ui.ObjectDepthTestScreen
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,5 +118,35 @@ class ImmediatePhotoDeviceTest {
             compose.onNodeWithTag("calculate_photo_steps").performScrollTo().performClick()
             compose.onNodeWithTag("photo_total_steps").performScrollTo().assertExists()
         } finally { photo.bitmap.recycle();temp.delete() }
+    }
+
+    @Test fun demoOffersThreeYawOffsetsAndAppliesSuccessfulPhotoResultToHomeCallback() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val original = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
+        val source = original.items.first { it.id == "meja1" }
+        val fixtureMap = original.copy(items = original.items + source.copy(id = "fixture_hydrant", detectorClass = "hydrant", name = "Fixture hydrant"))
+        val bitmap = instrumentation.context.assets.open("object_depth_smoke.jpg").use { BitmapFactory.decodeStream(it) }
+        val profile = RangeProfile("hydrant", "height", .55, .01, .9, .1, 20.0)
+        var applied = false
+        compose.setContent { MaterialTheme {
+            ObjectDepthTestScreen(fixtureMap, listOf(profile), onBack = {}, initialExperimental = true,
+                startingImage = TestImage(bitmap, "native-demo-fixture"), initialPhotoHeading = "90", demoMode = true,
+                onApplyToHome = { _, frame, result, speech ->
+                    applied = frame.boxes.any { it.label == "hydrant" } && result.observation.pose != null &&
+                        result.navigation.route != null && speech.contains("Estimasi posisi") && speech.contains("langkah")
+                })
+        } }
+        compose.onNodeWithText("Kiri · −15°").assertExists()
+        compose.onNodeWithText("Normal · 0°").assertExists()
+        compose.onNodeWithText("Kanan · +15°").assertExists()
+        compose.onNodeWithText("Tujuan ruangan: Pilih").performScrollTo().performClick()
+        compose.onNodeWithText("A · Lab Komputer Informatika").performClick()
+        compose.onNodeWithTag("detect_photo").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("apply_photo_home")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("photo_total_steps").performScrollTo().assertExists()
+        compose.onNodeWithText("Apply at Home").performScrollTo().assertExists()
+        compose.onNodeWithTag("apply_photo_home").performScrollTo().performClick()
+        assertTrue("Valid photo result should be handed to the existing Home callback", applied)
     }
 }

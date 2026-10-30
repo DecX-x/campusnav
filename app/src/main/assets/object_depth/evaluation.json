@@ -1,6 +1,8 @@
 {
-  "checkpoint": "/home/aezersx/files/University/ta-object-depth/app/src/main/assets/object_depth/detector.tflite",
-  "checkpointSha256": "757e788f36ffb0d32bb126c794f4382501317710cb5c9188d5fb2bd4ea0289de",
+  "schema": "campusnav.yolo-training-evaluation",
+  "schema_version": 1,
+  "checkpoint": "/home/aezersx/files/University/train/runs/detect/runs/detect/runs/key_objects/yolo26n_allclass_exploratory_20261026/weights/best.pt",
+  "checkpointSha256": "65bc64513cd73e16b26d82c40aa7254306a28e19e7612d753fb4a6d81257a39d",
   "classes": {
     "0": "hydrant",
     "1": "kursi",
@@ -12,83 +14,88 @@
   "letterboxInputSize": 640,
   "rectangularAutoPadding": false,
   "annotatedCount": 42,
-  "perClass": {
-    "hydrant": {
-      "train": {
-        "count": 8,
-        "matchedAtIoU50": 8,
-        "detectorRangeMaeM": 0.29419698062451993,
-        "detectorRangeRmseM": 0.3426510649334614,
-        "runtimeBoxRangeAccepted": 6,
-        "acceptedRangeMaeM": 0.20014833417397063,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": false,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
-      }
+  "trainingRun": {
+    "runName": "yolo26n_allclass_exploratory_20261026",
+    "checkpoint": "best.pt",
+    "initialWeights": "yolo26n.pt",
+    "epochsCompleted": 87,
+    "bestEpoch": 57,
+    "metrics": {
+      "precision": 0.95,
+      "recall": 0.9427,
+      "mAP50": 0.995,
+      "mAP50-95": 0.80817
     },
-    "kursi": {
-      "train": {
-        "count": 11,
-        "matchedAtIoU50": 11,
-        "detectorRangeMaeM": 0.4201834986744614,
-        "detectorRangeRmseM": 0.48865791501171624,
-        "runtimeBoxRangeAccepted": 9,
-        "acceptedRangeMaeM": 0.3756420789099948,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": false,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+    "validationImages": 12,
+    "validationInstances": 12,
+    "validationClasses": [
+      "hydrant",
+      "kursi",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "validationInstancesByClass": {
+      "hydrant": 2,
+      "kursi": 6,
+      "meja": 1,
+      "printer": 2,
+      "trashbin": 1
+    },
+    "perClassMetrics": {
+      "hydrant": {
+        "images": 2,
+        "instances": 2,
+        "precision": 0.935,
+        "recall": 1.0,
+        "mAP50": 0.995,
+        "mAP50_95": 0.895
       },
-      "val": {
-        "count": 6,
-        "matchedAtIoU50": 5,
-        "detectorRangeMaeM": 0.5335647552676374,
-        "detectorRangeRmseM": 0.6001226604381427,
-        "runtimeBoxRangeAccepted": 4,
-        "acceptedRangeMaeM": 0.5100924449057574,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": true,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
+      "kursi": {
+        "images": 6,
+        "instances": 6,
+        "precision": 1.0,
+        "recall": 0.713,
+        "mAP50": 0.995,
+        "mAP50_95": 0.758
+      },
+      "meja": {
+        "images": 1,
+        "instances": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "mAP50": 0.995,
+        "mAP50_95": 0.995
+      },
+      "printer": {
+        "images": 2,
+        "instances": 2,
+        "precision": 0.951,
+        "recall": 1.0,
+        "mAP50": 0.995,
+        "mAP50_95": 0.697
+      },
+      "trashbin": {
+        "images": 1,
+        "instances": 1,
+        "precision": 0.868,
+        "recall": 1.0,
+        "mAP50": 0.995,
+        "mAP50_95": 0.697
       }
     },
-    "meja": {
-      "train": {
-        "count": 4,
-        "matchedAtIoU50": 4,
-        "detectorRangeMaeM": 0.21271546890057136,
-        "detectorRangeRmseM": 0.2400557693096043,
-        "runtimeBoxRangeAccepted": 3,
-        "acceptedRangeMaeM": 0.2516253970679885,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": false,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
-      }
-    },
-    "printer": {
-      "train": {
-        "count": 10,
-        "matchedAtIoU50": 10,
-        "detectorRangeMaeM": 0.35861168651981956,
-        "detectorRangeRmseM": 0.4021080147417333,
-        "runtimeBoxRangeAccepted": 8,
-        "acceptedRangeMaeM": 0.3560133337332255,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": false,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
-      }
-    },
-    "trashbin": {
-      "train": {
-        "count": 3,
-        "matchedAtIoU50": 3,
-        "detectorRangeMaeM": 0.41255340776490196,
-        "detectorRangeRmseM": 0.41265070536444926,
-        "runtimeBoxRangeAccepted": 2,
-        "acceptedRangeMaeM": 0.4102801231126547,
-        "acceptanceNote": "Box/range gates only; camera calibration, identity, heading, map readiness and pose gates not included.",
-        "independentSession": false,
-        "warning": "No precision metric: incomplete object inventories/background coverage may omit other objects."
-      }
-    }
+    "sourceAnnotationCount": 42,
+    "validationSplitType": "exploratory_same_session_stratified_validation",
+    "independentSessionValidationClasses": [
+      "kursi"
+    ],
+    "sameSessionOverlapClasses": [
+      "hydrant",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "note": "All five classes are represented, but four validation classes share capture sessions with training. Only 12 validation instances total; per-class values from 1 to 6. These metrics are exploratory and are not independent generalization evidence."
   },
   "mapNavigationReady": false,
   "mapWarnings": [
@@ -111,9 +118,41 @@
     "krusi dekar ruang c: arah/jarak belum dikonfirmasi.",
     "trashbin toilet: arah/jarak belum dikonfirmasi.",
     "printer kantor: arah/jarak belum dikonfirmasi.",
-    "printer kantor: kelas YOLO belum diisi."
+    "printer kantor: kelas YOLO belum diisi.",
+    "hydrant dekat lab sif: arah/jarak dan offset garis tengah belum dikonfirmasi."
   ],
   "cameraXYGroundTruthAvailable": false,
   "localizationAccuracyM": null,
-  "conclusion": "No valid 100% or field-XY accuracy claim is possible from current data."
+  "rangeProfilesRefitForCheckpoint": false,
+  "rangeMetricsForCheckpointAvailable": false,
+  "conclusion": "Latest five-class detector integrated. All-class validation is exploratory and same-session for four classes; no independent all-class test, phone latency, or camera XY accuracy claim is available.",
+  "validationSplit": {
+    "dataset": "/home/aezersx/files/University/train/runs/key_objects/yolo_dataset_20261026_allclass_exploratory_aug",
+    "trainImages": 30,
+    "validationImages": 12,
+    "trainSourceBoxes": 30,
+    "validationInstances": 12,
+    "allFiveClassesPresent": true,
+    "independentSessionClasses": [
+      "kursi"
+    ],
+    "sameSessionOverlapClasses": [
+      "hydrant",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "syntheticYawImagesUsedForTrainingValidation": false,
+    "warning": "Validation images are unmodified photos. Four classes have image-level holdouts from sessions also represented in training; do not describe the score as independent all-class generalization."
+  },
+  "rangeExtrapolationPolicy": {
+    "appliesToAllClassProfiles": true,
+    "enabledForExperimentalEstimates": true,
+    "minDistanceFactorOfObservedRange": 0.5,
+    "maxDistanceFactorOfObservedRange": 2.0,
+    "outsideSafeEnvelope": "Rejected",
+    "nonExperimentalUse": "Rejected when outside the observed per-class range",
+    "poseFlag": "rangeExtrapolated",
+    "interpretation": "Software-limited extrapolation, not an enlarged calibration range or independent validation evidence."
+  }
 }

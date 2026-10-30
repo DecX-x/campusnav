@@ -60,7 +60,31 @@ class DetectorDeviceTest {
             val pose=result.pose
             assertNotNull("90 degrees means up on the map; this projects to the vertical lower wing: ${result.message}",pose)
             assertEquals("02",metric.segmentIdAt(pose!!.position))
-            assertEquals(6.84,pose.position.y,.15)
+            // The predicted range can change after detector retraining; assert
+            // the map geometry, not the previous checkpoint's hard-coded range.
+            assertEquals(0.0,pose.position.x,.05)
+            assertEquals(13.5-pose.empiricalDistanceM,pose.position.y,.05)
         } finally { image.recycle() }
     }
+
+    @Test fun mappedHydrantPhotoProjectsToUserAddedRuas12Landmark() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation();val context=instrumentation.targetContext
+        val metric=MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use{it.readText()})
+        val hydrant=metric.items.single { it.id=="hydrant" }
+        assertEquals(MetricPoint(38.0,26.0),hydrant.position)
+        assertEquals("12",metric.segmentIdAt(hydrant.position!!))
+        assertFalse("The user has not field-confirmed the new map item",hydrant.confirmed)
+        val profiles=DepthSession.profiles(context.assets.open("object_depth/range_profiles.json").bufferedReader().use{it.readText()})
+        val bitmap=instrumentation.context.assets.open("hydrant_ruas12.jpg").use{BitmapFactory.decodeStream(it)}
+        try {
+            val frame=YoloDetector(context).use{it.detect(bitmap)}
+            val result=AutomaticCorridorLocalization.evaluate(metric,profiles,frame.boxes,frame.width,frame.height,null,0.0,1000)
+            val pose=result.pose
+            assertNotNull("Mapped hydration class should resolve with the measured point: ${result.message}",pose)
+            assertEquals("hydrant",pose!!.landmarkId)
+            assertEquals("12",metric.segmentIdAt(pose.position))
+            assertEquals(26.0,pose.position.y,.05)
+        } finally { bitmap.recycle() }
+    }
+
 }

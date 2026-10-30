@@ -8,7 +8,7 @@ See [OBJECT_DEPTH.md](OBJECT_DEPTH.md) for mathematics, research
 references, data audit, experimental evidence and remaining calibration work.
 
 Branch: `feature/yolo-object-depth-localization`.
-Package: **`com.example.campusnav`**, app name **CampusNav**, version code 5.
+Package: **`com.example.campusnav`**, app name **CampusNav**, version code 17.
 ARM64 APK upgrades CampusNav in place with the same signing key; it is NOT a
 separate Object Depth application. Do not uninstall the existing app or erase
 its data to install this update. The earlier separate-package interpretation
@@ -32,12 +32,32 @@ camera alignment, FOV and test tools. The original voice panel still receives
 ASR transcripts and TTS responses. Existing B508/B506/lab aliases resolve only
 to matching rooms on the metric map, never the old placeholder routing graph.
 Select actual physical landmark, align camera to a known
-map axis (hold phone upright/level), and measure FOV for the camera mode. The
+map axis (hold phone upright/level), and measure FOV for calibrated mode. The
 bundled map/calibration are **not verified**. Normal mode deliberately rejects
 unobservable/unvalidated coordinates. Explicit experiment mode allows a labeled
 assumed-horizontal-range demonstration, not a claim of accurate navigation.
 Choose a mapped room or speak its full name; refresh directions after a fresh
 observation. No automatic arrival from estimated steps.
+
+For a photo demo, tap the small **↑** button at Home's lower-left corner. The
+photo picker opens, then the demo asks for a base map direction and camera-yaw
+offset (−15°, 0°, +15°). After YOLO returns a valid estimate, **Bacakan hasil &
+tampilkan di Home** speaks the coordinate/route and pins the uploaded photo,
+bounding boxes, coordinate and mini-map on the normal Home screen, with a small
+“Foto input · estimasi” source note. The Home icon changes to a return-to-live
+control while the snapshot is shown. It remains a single-photo estimate, not a
+live camera fix or three-observation result.
+
+The camera preview fills the portrait display using centered crop; YOLO still
+receives its fixed 640×640 letterbox tensor. Bounding-box drawing uses the same
+center-crop transform as the preview, while localization keeps the original
+normalized-image coordinates.
+
+The supplied map includes the user-provided hydrant at `(38, 26)` on endpoint
+node `n25` (point 2 + Ruas 12 + 7 m). It remains `confirmed=false`, with zero
+centerline offset assumed and the map still DRAFT. Experiment mode can associate
+a unique hydrant box with this point; do not describe it as exact surveyed
+placement until the physical side/offset is measured and confirmed.
 
 Use **Import / perbarui denah JSON** to load a newly exported metric map on the
 phone without rebuilding. Import validates structure/geometry and preserves its
@@ -116,22 +136,43 @@ Python NMS, all 64 mapped room-pair routes compared with a separate Floyd–Wars
 oracle, stale/future fixes, heading loss, draft/calibration gates and image-test
 success/failure cases. A **7 m printer dataset image** also checks that camera
 direction left/180° resolves to horizontal **Ruas 03**, while up/90° would resolve
-to vertical **Ruas 02**. The result card labels its chosen graph segment. See
-`BUILD_VERIFICATION.json` for the latest test run,
-including real native photo→coordinate→map→goal→steps UI coverage.
+to vertical **Ruas 02**. The result card labels its chosen graph segment. The
+recorded native photo→coordinate→map→goal→steps UI suite predates the active
+detector swap; see `BUILD_VERIFICATION_20261026.json` for the verification scope.
 
-Latest prior device run passed on the Galaxy A36 / Android 16. The current
-direction-specific printer test is compiled but ADB disconnected before it could
-run. The actual 7 m printer photo and denah geometry have a JVM regression: left/
-180° selects horizontal Ruas 03; up/90° selects vertical Ruas 02. Both are
-different valid results for different assumed camera headings. See
-`validation/device_printer_corridor_segment.txt` after reconnecting the phone.
-The latest host suite has **149 JVM tests passed**, debug/Android-test APKs built,
-and lint with no errors. The final direction-specific connected-device test remains
-pending: ADB disconnected. Use **← Kiri 180°** for a camera on horizontal Ruas 03
-facing the printer at its left junction; **↑ Atas 90°** points toward the vertical
-branch and can yield Ruas 02. Check `BUILD_VERIFICATION.json` for device-test status;
-no field XY accuracy is claimed.
+The active model is `yolo26n_allclass_exploratory_20261026`, exported to LiteRT
+with 640×640 input and five-class raw output. Training stopped at epoch 87;
+best epoch 57 reported mAP50–95 **0.808** on 12 validation images / 12 objects
+covering all five classes. This is exploratory only: four classes share capture
+sessions with training, and per-class validation has just 1–6 objects. It is not
+independent all-class generalization evidence. The new APK is version 17. The ↑ photo flow now collects the image, photo
+heading and destination before analysis; when a position and route are available,
+**Apply at Home** pins the photo, current coordinates, map route and every
+step/turn instruction on Home and reads the itinerary with TTS. The photo Home
+view hides the duplicate top coordinate badge and mini-map, omits distance-in-
+meters text, and keeps the uploaded image full-screen without stretching. This
+remains a photo-derived simulation, not a live fix. Empirical range profiles now
+permit bounded 0.5×–2× extrapolation for all classes in experimental mode; such
+estimates are flagged and warned, while out-of-bound values remain rejected.
+This does not expand the observed calibration range. **164 JVM tests passed**;
+device UI/model tests were not run for the range-policy change. Version 17 is
+installed in-place on the Galaxy A36; app data was preserved.
+
+The UI changes remain: portrait preview fills the display via center crop while
+YOLO stays at 640×640; bounding-box overlay uses the same crop transform. Live
+boxes use class-aware IoU/EMA tracking, with stale boxes display-only. No phone
+latency benchmark or independent field XY accuracy is claimed.
+
+The current exploratory all-class yaw/appearance dataset is at
+`../train/runs/key_objects/yolo_dataset_20261026_allclass_exploratory_aug/`: 360
+train images, 12 unchanged validation images, 24 synthetic yaw-validation views,
+and 144 synthetic stress-test views from 42 source photos. Synthetic views are
+correlated with their parents and do not add independent captures.
+The exploratory all-class research package is
+`/home/aezersx/files/University/CampusNav_research_allclass_exploratory_20261026_v2.zip`.
+It includes percentage figures, training curves, denominators, split audit, hashes,
+and reproducible scripts; values below 85% are reported unchanged. The older
+`CampusNav_research_artifacts_yaw_rich_test_v3.zip` predates the all-class run.
 
 The additional native UI workflow test runs real YOLO on a known image with a
 synthetic range/map fixture: it verifies coordinate/map display before a target

@@ -112,6 +112,27 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
             " $text ".contains(" ruang ${normalize(it.id)} ") || " $text ".contains(" ruangan ${normalize(it.id)} ") }
         return matches.singleOrNull() // no approximate guess of a destination
     }
+    /** Explicit ASR aliases map only onto rooms that actually exist on this floor plan. */
+    fun destinationForVoice(transcript: String): MetricItem? {
+        val text=normalize(transcript)
+            .replace(Regex("^(?:bawa saya ke|antar saya ke|tolong antar ke|tolong arahkan ke|arahkan saya ke|navigasi ke|mulai navigasi ke|pergi ke|tujuan saya ke|tujuan saya|tolong ke|mau ke|ingin ke|ke)\\s+"), "")
+            .trim()
+        if(text.isBlank() || Regex("(?:^| )(jangan|bukan|tidak|gak|nggak)(?: |$)").containsMatchIn(text))return null
+        destination(text)?.let{return it}
+        val aliases=mapOf(
+            "A" to listOf("lab informatika","laboratorium informatika","lab komputer","lab komputer informatika","b508","b 508","lab b 508"),
+            "B" to listOf("ilkom","ilmu komunikasi","lab ilmu komunikasi"),
+            "C" to listOf("b506","b 506","lab robotik","lab robotika","lab robotika informatika"),
+            "D" to listOf("sif","lab sif","sistem informasi","lab sistem informasi"),
+            "E" to listOf("lab psi","psi","psikologi","lab psikologi"),
+            "F" to listOf("dkv","lab dkv","desain komunikasi visual"),
+            "L" to listOf("kantor dp","ruang dp","dp"),
+            "M" to listOf("kantor informatika","ruang informatika","web informatika","web kantor informatika"),
+        )
+        return aliases.filterValues { entries->entries.any{normalize(it)==text} }.keys
+            .mapNotNull { id->items.singleOrNull{it.id==id && it.type=="room" && it.position!=null && it.waypointNodeId!=null} }
+            .singleOrNull()
+    }
     fun route(start: MetricPoint, destination: MetricItem, allowDraft: Boolean = false, maxSnapM: Double = 1.5): MetricRoute? {
         if (!start.finite() || (!ready && !allowDraft) || destination.waypointNodeId==null || !maxSnapM.isFinite() || maxSnapM<0) return null
         if(items.none { it==destination && it.type=="room" && it.position!=null })return null

@@ -13,12 +13,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.campusnav.depth.DetectionFrame
+import com.example.campusnav.depth.PhotoNavigationResult
+import com.example.campusnav.depth.TestImage
 
 /** Settings within CampusNav. ASR/TTS remain owned by CampusNavScreen. */
 @Composable
-internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
+internal fun CampusNavSettings(
+    depth: CampusYoloRuntime,
+    onClose: () -> Unit,
+    startPhotoTest: Boolean = false,
+    onApplyPhotoToHome: ((TestImage, DetectionFrame, PhotoNavigationResult, String) -> Unit)? = null,
+) {
     val context = LocalContext.current
-    var photoTest by remember { mutableStateOf(false) }
+    var photoTest by remember(startPhotoTest) { mutableStateOf(startPhotoTest) }
     var notice by remember { mutableStateOf("") }
     val importMap = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) try {
@@ -32,8 +40,11 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
     }
     val map = depth.map
     if (photoTest && map != null) {
-        ObjectDepthTestScreen(map, depth.profiles, onBack = { photoTest = false },
-            initialLandmarkId = null, initialFov = depth.fovText, initialExperimental = true)
+        ObjectDepthTestScreen(map, depth.profiles, onBack = { if (startPhotoTest) onClose() else photoTest = false },
+            initialLandmarkId = null, initialFov = depth.fovText, initialExperimental = true,
+            initialPhotoHeading = if (startPhotoTest) "0" else "", demoMode = startPhotoTest,
+            autoOpenPicker = startPhotoTest && onApplyPhotoToHome != null,
+            onApplyToHome = onApplyPhotoToHome)
         return
     }
     BackHandler(onBack = onClose)
@@ -49,6 +60,7 @@ internal fun CampusNavSettings(depth: CampusYoloRuntime, onClose: () -> Unit) {
         Card { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Landmark & kalibrasi", style = MaterialTheme.typography.titleMedium)
             Text("Pilih objek fisik yang benar-benar terlihat. Kelas meja/kursi saja belum membuktikan identitas landmark.")
+            if(depth.unmappedDetectionClasses.isNotEmpty()) Text("Belum ada koordinat untuk: ${depth.unmappedDetectionClasses.joinToString()}. Tambahkan kelas ini di Denah Studio beserta ruas dan offset, lalu import ekspor JSON di bawah.",color=MaterialTheme.colorScheme.error)
             OutlinedButton(onClick = { depth.selectLandmark(null) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == null) "✓ " else ""}Otomatis jika satu landmark cocok (eksperimen)") }
             map?.items?.filter { it.type == "landmark" && it.position != null }?.forEach { item ->
                 OutlinedButton(onClick = { depth.selectLandmark(item.id) }, modifier = Modifier.fillMaxWidth()) { Text("${if (depth.landmarkId == item.id) "✓ " else ""}${item.name}") }

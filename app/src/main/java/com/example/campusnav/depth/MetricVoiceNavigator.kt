@@ -1,15 +1,28 @@
 package com.example.campusnav.depth
 
 import com.example.campusnav.speech.TtsEngine
-import com.example.campusnav.asr.PoiMatcher
 import java.util.Locale
 
 /** Receives the existing ASR transcript and speaks through the existing TTS instance. */
 class MetricVoiceNavigator(private val tts: TtsEngine) {
     var destinationId: String? = null
         private set
+    private var waitingForPose = false
 
-    fun reset() { destinationId = null }
+    fun reset() { destinationId = null; waitingForPose = false }
+
+    /** Retry a saved destination only once a fresh usable pose actually arrives. */
+    fun onPose(map: MetricMap?, pose: PoseEstimate?, nowMs: Long, heading: Double?, experimental: Boolean): NavigationDecision? {
+        // Finish the waiting response before making a route active: loss of an
+        // active route must stop route guidance, not cut off that response.
+        if (!waitingForPose || map == null || pose == null || tts.isSpeaking()) return null
+        val target = map.items.find { it.id == destinationId } ?: return null
+        val decision = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+        if (decision.route == null) return null
+        waitingForPose = false
+        tts.speak(decision.message, interrupt = false)
+        return decision
+    }
 
     fun handle(map: MetricMap?, transcript: String, pose: PoseEstimate?, nowMs: Long,
         heading: Double?, experimental: Boolean): NavigationDecision {
@@ -25,16 +38,25 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
             Regex("\\b(ulangi|lanjut)\\b").containsMatchIn(text) -> {
                 val target = map.items.find { it.id == destinationId }
                 if (target == null) NavigationDecision(null, "Belum ada tujuan aktif. Sebutkan nama ruangan terlebih dahulu.")
-                else NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+                else NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental).also {
+                    waitingForPose = it.route == null
+                }
             }
             else -> {
-                val target = map.destination(transcript) ?: legacyAliasDestination(map, transcript)
+                val target = map.destinationForVoice(transcript)
                 if (target == null) {
                     reset()
-                    NavigationDecision(null, "Tujuan tidak cocok atau ambigu. Sebutkan nama ruangan pada denah, misalnya Lab Komputer Informatika atau ruangan A.")
+                    val hint=if("informatika" in text) "Pilihan Informatika pada denah: Lab Komputer Informatika (A), Lab Robotika Informatika (C), atau Kantor Informatika (M). Sebutkan salah satu nama lengkap."
+                        else "Sebutkan nama ruangan pada denah, misalnya Lab Komputer Informatika, Kantor Informatika, atau ruangan A."
+                    NavigationDecision(null, "Tujuan ‘$text’ tidak cocok atau ambigu. $hint")
                 } else {
                     destinationId = target.id
-                    NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+                    val planned = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+                    waitingForPose = planned.route == null
+                    val positionMissing = pose == null || nowMs < pose.timeMs || nowMs - pose.timeMs > 1800 || heading == null || !heading.isFinite()
+                    if (waitingForPose && positionMissing) NavigationDecision(null, "Tujuan ${target.name} tersimpan. Posisi atau arah belum tersedia. Arahkan kamera perlahan dan tunggu estimasi posisi.")
+                    else if (waitingForPose) NavigationDecision(null, "Tujuan ${target.name} tersimpan. ${planned.message}")
+                    else planned
                 }
             }
         }
@@ -42,15 +64,4 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
         return decision
     }
 
-    private fun legacyAliasDestination(map: MetricMap, text: String): MetricItem? {
-        val poi = PoiMatcher.match(text) ?: return null
-        // Retain old spoken room/lab aliases, but resolve ONLY into actual rooms
-        // in the new metric map. Never fall back to the legacy demo graph.
-        // Drop spoken suffix ", ruang B ...": its building letter must not be
-        // mistaken for metric-map room ID B when resolving a lab name.
-        val display = poi.displayName.substringBefore(',').trim()
-        val candidates = mutableListOf(display, "Lab $display", display.replace("Robotik", "Robotika"))
-        if (poi.id == "depan_lab_dkv") candidates += listOf("Lab DKV", "Lab Desain Komunikasi Visual")
-        return candidates.mapNotNull(map::destination).distinctBy { it.id }.singleOrNull()
-    }
 }

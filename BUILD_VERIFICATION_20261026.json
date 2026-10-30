@@ -1,0 +1,343 @@
+{
+  "verifiedDate": "2026-10-26",
+  "branch": "feature/yolo-object-depth-localization",
+  "baseCommit": "011df1c",
+  "workingTreeHasUncommittedChanges": true,
+  "applicationId": "com.example.campusnav",
+  "versionCode": 17,
+  "versionName": "3.4-range-extrapolation",
+  "apk": "app/build/outputs/apk/debug/app-debug.apk",
+  "apkBytes": 34813962,
+  "apkSha256": "b63f262bf6cb61aad1f0ae744673356ff1623a50ce0bae17fddfa42a36f8c9cf",
+  "latestModelSwapBuildTasksPassed": [
+    ":app:assembleDebug"
+  ],
+  "latestModelSwapTestsRun": false,
+  "latestModelSwapTestNote": "No test suite, numerical parity run, or on-device model test was run after this model swap; user will test the newly installed model.",
+  "photoDemo": {
+    "homeUploadShortcut": true,
+    "photoPicker": true,
+    "mapBaseHeadingInput": true,
+    "cameraYawOffsetsDegrees": [
+      -15,
+      0,
+      15
+    ],
+    "speaksPositionOrRouteOnApply": true,
+    "pinsPhotoBoxesPoseAndMiniMapOnHome": true,
+    "homeSourceNote": "Foto input · estimasi",
+    "snapshotIsNotLiveFix": true,
+    "androidUiTestCompiled": true,
+    "onDeviceFlowRun": false
+  },
+  "cameraDisplay": {
+    "previewScaleType": "FILL_CENTER",
+    "modelInputTensor": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "boxOverlayUsesSameCenterCropTransform": true,
+    "localizationUsesOriginalNormalizedImageBoxes": true,
+    "aspectRatioModeForCalibration": "unchanged; display-only mapping",
+    "pixelTransformUnitTests": 3
+  },
+  "activeDetector": {
+    "run": "yolo26n_allclass_exploratory_20261026",
+    "checkpoint": "/home/aezersx/files/University/train/runs/detect/runs/detect/runs/key_objects/yolo26n_allclass_exploratory_20261026/weights/best.pt",
+    "checkpointSha256": "65bc64513cd73e16b26d82c40aa7254306a28e19e7612d753fb4a6d81257a39d",
+    "tfliteSha256": "0a27ba9b5a3bdbea65a6e0db4483d5627016fc265e7db77d06fe64bac4d29455",
+    "initialWeights": "yolo26n.pt",
+    "classes": [
+      "hydrant",
+      "kursi",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "inputShape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "outputShape": [
+      1,
+      9,
+      8400
+    ],
+    "trainingValidation": {
+      "bestEpoch": 57,
+      "epochsCompleted": 87,
+      "precision": 0.95,
+      "recall": 0.9427,
+      "mAP50": 0.995,
+      "mAP50_95": 0.80817,
+      "images": 12,
+      "instances": 12,
+      "classes": [
+        "hydrant",
+        "kursi",
+        "meja",
+        "printer",
+        "trashbin"
+      ],
+      "perClass": {
+        "hydrant": {
+          "images": 2,
+          "instances": 2,
+          "precision": 0.935,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50_95": 0.895
+        },
+        "kursi": {
+          "images": 6,
+          "instances": 6,
+          "precision": 1.0,
+          "recall": 0.713,
+          "mAP50": 0.995,
+          "mAP50_95": 0.758
+        },
+        "meja": {
+          "images": 1,
+          "instances": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50_95": 0.995
+        },
+        "printer": {
+          "images": 2,
+          "instances": 2,
+          "precision": 0.951,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50_95": 0.697
+        },
+        "trashbin": {
+          "images": 1,
+          "instances": 1,
+          "precision": 0.868,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50_95": 0.697
+        }
+      },
+      "independentSessionClasses": [
+        "kursi"
+      ],
+      "sameSessionOverlapClasses": [
+        "hydrant",
+        "meja",
+        "printer",
+        "trashbin"
+      ],
+      "warning": "Exploratory same-session validation for four classes; only 12 total validation instances. Not independent all-class generalization."
+    },
+    "numericalParityRunForThisCheckpoint": false,
+    "trainingRunIntegrated": true
+  },
+  "objectTracking": {
+    "association": "class-aware IoU and normalized center distance",
+    "smoothing": "EMA alpha 0.55",
+    "visualHoldMs": 650,
+    "inferenceMinimumIntervalMs": 250,
+    "staleBoxesUsedForLocalization": false,
+    "unitTestsIncluded": 4,
+    "liveCameraTrackingBenchmark": false
+  },
+  "cameraYawTrainingAugmentation": {
+    "dataset": "/home/aezersx/files/University/train/runs/key_objects/yolo_dataset_20261018_printer_yaw_aug_full",
+    "method": "pure-rotation pinhole homography around the optical center",
+    "yawAnglesDegrees": [
+      -15,
+      15
+    ],
+    "horizontalFovAssumptionDegrees": 60,
+    "originalViewsRepresentDegrees": 0,
+    "trainImages": 432,
+    "validationImages": 6,
+    "syntheticYawValidationImages": 12,
+    "syntheticStressTestImages": 72,
+    "totalDatasetFiles": 522,
+    "uniqueOriginalPhotos": 42,
+    "trainAppearancePresets": [
+      "normal",
+      "dim_warm",
+      "bright_cool",
+      "lowcontrast_noisy"
+    ],
+    "testAppearancePresets": [
+      "normal",
+      "dim_warm",
+      "bright_cool",
+      "lowcontrast_noisy"
+    ],
+    "validationModified": false,
+    "syntheticTestIndependent": false,
+    "syntheticTestSourceGroups": 6,
+    "outputDataset": "/home/aezersx/files/University/train/runs/key_objects/yolo_dataset_20261018_printer_yaw_aug_full",
+    "syntheticViewsArePhysicalCaptures": false,
+    "trainingRunAfterAugmentation": false
+  },
+  "previousDeviceSmokeTests": {
+    "device": "Galaxy A36 / Android 16",
+    "detectorPhotoAndMapProjectionTestsPassed": 4,
+    "theseTestsPredatePhotoDemoAndYawTrackingChanges": true
+  },
+  "currentDeviceDeployment": {
+    "adbDeviceConnectedDuringFinalInstall": true,
+    "device": "SM-A366B (Galaxy A36)",
+    "versionCode17Built": true,
+    "versionCode17InstalledInPlace": true,
+    "appDataReset": false,
+    "rangePolicyTestsRunOnDevice": false,
+    "note": "Installed with adb install -r; dumpsys package reports versionCode 17 and versionName 3.4-range-extrapolation."
+  },
+  "baselineEvaluation": {
+    "annotatedTargets": 42,
+    "trainTargets": 36,
+    "heldOutTargets": 6,
+    "heldOutClasses": [
+      "kursi"
+    ],
+    "heldOutMatchedAtIoU50": 5,
+    "heldOutConditionalRangeMaeM": 0.5335647552676374,
+    "heldOutConditionalRangeRmseM": 0.6001226604381427,
+    "runtimeBoxRangeGateAccepted": 4,
+    "cameraXYMaeM": null,
+    "cameraXYRmseM": null,
+    "completePrecisionOrAllClassConfusionValid": false,
+    "note": "The user reports that displayed coordinate results were checked and looked OK; no per-position surveyed XY series is currently archived for numerical error metrics."
+  },
+  "syntheticYawValidation": {
+    "images": 12,
+    "matchedAtIoU50": 10,
+    "annotatedTargetRecall": 0.8333333333333334,
+    "sourcePhotos": 6,
+    "independentValidation": false,
+    "note": "Two synthetic yaw views per validation parent; same six kursi photos, not a new independent validation set."
+  },
+  "syntheticYawStressTest": {
+    "images": 72,
+    "matchedAtIoU50": 59,
+    "annotatedTargetRecall": 0.8194444444444444,
+    "sourcePhotos": 6,
+    "independentTest": false,
+    "note": "Condition sensitivity on correlated synthetic variants, not a 72-capture test set."
+  },
+  "researchArtifactsZip": "/home/aezersx/files/University/CampusNav_research_artifacts_yaw_rich_test_v3.zip",
+  "researchArtifactsFiles": 38,
+  "researchArtifactsZipBytes": 1957039,
+  "researchArtifactsZipIntegrity": "passed",
+  "researchArtifactsCheckpoint": "pre-all-class-training baseline; does not evaluate active checkpoint",
+  "researchArtifactsEvaluateActiveCheckpoint": false,
+  "previousFullHostTestsBeforeThisModelSwap": {
+    "tests": 160,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "activeTrainingDataset": {
+    "path": "/home/aezersx/files/University/train/runs/key_objects/yolo_dataset_20261026_allclass_exploratory_aug",
+    "uniqueOriginalPhotos": 42,
+    "sourceAnnotations": 42,
+    "trainImagesIncludingVariants": 360,
+    "cleanValidationImages": 12,
+    "cleanTrainBoxes": 30,
+    "validationInstances": 12,
+    "syntheticValidationYawImages": 24,
+    "syntheticStressImages": 144,
+    "validationClasses": [
+      "hydrant",
+      "kursi",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "sameSessionOverlapClasses": [
+      "hydrant",
+      "meja",
+      "printer",
+      "trashbin"
+    ],
+    "independentSessionClasses": [
+      "kursi"
+    ],
+    "syntheticViewsUsedAsIndependentEvidence": false
+  },
+  "latestPhotoFlowBuildTasksPassed": [
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "latestPhotoFlowHostTests": {
+    "tests": 162,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "latestPhotoFlowAndroidTestApkCompiled": true,
+  "latestPhotoFlowAndroidUiTestsRun": false,
+  "photoFlowUpdate": {
+    "inputOrder": [
+      "photo",
+      "photo heading",
+      "destination",
+      "YOLO analysis"
+    ],
+    "routeCalculatedAutomaticallyInPhotoDemo": true,
+    "applyAtHomeButtonAtBottom": true,
+    "applyRequiresPhotoPoseAndDestinationRoute": true,
+    "buttonLabel": "Apply at Home",
+    "homeUsesInputPhotoInsteadOfCamera": true,
+    "uploadedPhotoFillsScreenWithoutStretching": true,
+    "photoOverlayUsesSameCenterCropTransform": true,
+    "hideTopLocationBadgeInPhotoDemo": true,
+    "hideMetricMiniMapInPhotoDemo": true,
+    "cameraVignetteDisabledInPhotoDemo": true,
+    "homeCoordinateAndRouteOmitMeterUnits": true,
+    "homeShowsEveryWalkingLegAndTurn": true,
+    "ttsSpeaksCoordinateAndFullItinerary": true,
+    "photoSourceDisclosure": "Foto input · estimasi satu foto",
+    "onDeviceUiFlowRun": false
+  },
+  "latestRangePolicyBuildTasksPassed": [
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "latestRangePolicyHostTests": {
+    "tests": 164,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "rangeExtrapolationPolicy": {
+    "appliesToAllFiveClassProfiles": true,
+    "observedProfileBoundsRemainUnchanged": true,
+    "experimentalOnly": true,
+    "minimumFactor": 0.5,
+    "maximumFactor": 2.0,
+    "estimatedValueFlag": "PoseEstimate.rangeExtrapolated",
+    "warningShownInPhotoAndLiveStatus": true,
+    "outsideSafeEnvelopeRejected": true,
+    "doesNotCountAsAdditionalCalibrationEvidence": true
+  },
+  "paperResearchPackage": {
+    "zip": "/home/aezersx/files/University/CampusNav_research_allclass_exploratory_20261026_v2.zip",
+    "files": 34,
+    "zipBytes": 1630787,
+    "integrity": "passed",
+    "aggregatePercentMetricsUnchanged": true,
+    "classesBelow85Map50_95": [
+      "kursi",
+      "printer",
+      "trashbin"
+    ],
+    "supportCountsIncludedForReproducibility": true,
+    "rawPhotosAndWeightsIncluded": false
+  }
+}

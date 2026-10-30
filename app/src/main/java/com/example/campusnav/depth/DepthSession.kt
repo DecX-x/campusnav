@@ -5,7 +5,8 @@ import kotlin.math.abs
 
 data class PoseEstimate(val position: MetricPoint, val timeMs: Long, val headingDegrees: Double,
     val empiricalDistanceM: Double, val landmarkId: String, val experimental: Boolean,
-    val method: String = "range_bearing", val assumptions: List<String> = emptyList())
+    val method: String = "range_bearing", val assumptions: List<String> = emptyList(),
+    val rangeExtrapolated: Boolean = false)
 data class DepthResult(val pose: PoseEstimate?, val message: String)
 
 /** No unobservable single-range position, no nearest-landmark identity guessing. */
@@ -25,7 +26,8 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
         while(samples.size>3)samples.removeFirst()
         if(samples.size<3 || samples.last().timeMs-samples.first().timeMs<800)return DepthResult(null,"Konfirmasi posisi: tahan kamera stabil (${samples.size}/3).")
         if(samples.any { it.position.distance(estimate.position)>.75 }) { samples.removeFirst();return DepthResult(null,"Posisi belum stabil; belum dipakai sebagai awal rute.") }
-        return observed.copy(message=if(estimate.method=="corridor_centerline")"Estimasi di garis tengah koridor; bukan posisi 2D presisi terkalibrasi."
+        return observed.copy(message=if(estimate.rangeExtrapolated)"EKSPERIMEN · jarak diekstrapolasi di luar rentang kalibrasi kelas ini; ketidakpastian lebih tinggi."
+            else if(estimate.method=="corridor_centerline")"Estimasi di garis tengah koridor; bukan posisi 2D presisi terkalibrasi."
             else if(experimental)"ESTIMASI EKSPERIMEN · asumsi jarak horizontal, FOV dan identitas manual; bukan akurasi lapangan." else "Estimasi lokasi tersedia.")
     }
     /** Single-image diagnostic: no temporal confirmation is claimed or synthesized. */
@@ -48,17 +50,21 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
         val profile=profiles.singleOrNull { it.label==detectorClass }?:return fail("Fungsi jarak kelas $detectorClass belum tersedia.")
         if(width<=0 || height<=0 || !profile.sourceAspectRatio.isFinite() || abs(width.toDouble()/height-profile.sourceAspectRatio)>.02)
             return fail("Rasio kamera berbeda dari dataset kelas $detectorClass (${profile.sourceAspectRatio}). Pilih mode kamera yang sesuai dan kalibrasi FOV.")
-        val matches=boxes.filter { it.label==detectorClass && it.valid() && it.confidence>=.35f }
+        val matches=boxes.filter { it.fresh && it.label==detectorClass && it.valid() && it.confidence>=.35f }
         if(matches.size!=1)return fail(if(matches.isEmpty())"Objek $detectorClass belum terdeteksi dengan yakin." else "Lebih dari satu $detectorClass terlihat. Identitas landmark ambigu.")
         val box=matches.single()
         if(box.clipped())return fail("Objek terpotong di tepi gambar; jarak ditolak.")
         if(!experimental && !profile.validated)return fail("Fungsi jarak belum lulus validasi untuk lokalisasi.")
-        val range=profile.estimate(box)?:return fail("Ukuran bbox di luar rentang kalibrasi. Mendekat/menjauh tanpa zoom.")
+        val rangeEstimate=profile.estimateWithStatus(box)?:return fail("Ukuran bbox terlalu jauh di luar rentang kalibrasi kelas $detectorClass (${profile.minDistanceM}–${profile.maxDistanceM} m). Batas ekstrapolasi eksperimen juga terlampaui; mendekat/menjauh tanpa zoom.")
+        if(rangeEstimate.extrapolated && !experimental)return fail("Ukuran bbox di luar rentang kalibrasi; ekstrapolasi hanya tersedia dalam mode eksperimen.")
+        val range=rangeEstimate.distanceM
         val bearing=DepthMath.bearingDegrees(box.centerX,horizontalFovDegrees)?:return fail("FOV tidak valid.")
         val point=DepthMath.positionFromLandmark(landmark.position!!,range,headingDegrees,bearing)?:return fail("Koordinat tidak dapat dihitung.")
         if(map.corridorDistance(point)>1.5)return fail("Estimasi di luar jalur (>1,5 m). Periksa arah kamera, objek fisik, dan fungsi jarak.")
-        val estimate=PoseEstimate(point,timeMs,headingDegrees,range,landmark.id,experimental)
-        return DepthResult(estimate,"Diagnostik satu gambar; belum membuktikan kestabilan live atau akurasi lapangan.")
+        val estimate=PoseEstimate(point,timeMs,headingDegrees,range,landmark.id,experimental,
+            rangeExtrapolated=rangeEstimate.extrapolated)
+        val note=if(rangeEstimate.extrapolated)" Jarak diekstrapolasi di luar rentang empiris; estimasi lebih tidak pasti." else ""
+        return DepthResult(estimate,"Diagnostik satu gambar;$note belum membuktikan kestabilan live atau akurasi lapangan.")
     }
     companion object {
         fun profiles(text:String):List<RangeProfile> {

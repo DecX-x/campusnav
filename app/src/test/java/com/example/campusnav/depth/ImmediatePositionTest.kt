@@ -43,7 +43,7 @@ class ImmediatePositionTest {
         assertNull(LandmarkAssociation.resolve(source, listOf(profile), boxes + boxes, null, true).id)
     }
     @Test fun `unmapped detection never inherits another object's coordinates`() {
-        val input = listOf(ObjectBox("hydrant", .9f, .4, .3, .6, .5))
+        val input = listOf(ObjectBox("fire_extinguisher", .9f, .4, .3, .6, .5))
         assertNull(LandmarkAssociation.resolve(map(), listOf(profile), input, null, true).id)
     }
     @Test fun `walking plan merges collinear POI edges and handles already-at-goal without artificial steps`() {

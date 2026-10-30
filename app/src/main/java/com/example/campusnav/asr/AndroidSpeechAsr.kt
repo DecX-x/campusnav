@@ -28,6 +28,16 @@ class AndroidSpeechAsr(
     private var listening = false
     private var retries = 0
     private var onDevice = false
+    private var speechPlayback = false
+
+    /** Half duplex: never restart recognition while the app is speaking. */
+    fun setSpeechPlayback(playing: Boolean) = onMain {
+        speechPlayback = playing
+        if (playing) {
+            handler.removeCallbacksAndMessages(null)
+            if (listening) { listening = false; recognizer?.cancel() }
+        } else if (active) scheduleRestart(350L)
+    }
 
     // The Android platform, rather than this app, supplies the language model.
     private val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -77,7 +87,7 @@ class AndroidSpeechAsr(
     }
 
     private fun listen() {
-        if (!active || listening) return
+        if (!active || listening || speechPlayback) return
         val service = recognizer ?: return
         try {
             listening = true
@@ -104,7 +114,7 @@ class AndroidSpeechAsr(
         }
         override fun onResults(results: Bundle?) {
             listening = false
-            if (!active) return
+            if (!active || speechPlayback) return
             retries = 0
             results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull()?.takeIf { it.isNotBlank() }?.let(onFinal)
@@ -112,7 +122,7 @@ class AndroidSpeechAsr(
         }
         override fun onError(error: Int) {
             listening = false
-            if (!active) return
+            if (!active || speechPlayback) return
             if (onDevice && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
                     error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)) {
                 onDevice = false

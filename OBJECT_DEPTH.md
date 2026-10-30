@@ -2,7 +2,7 @@
 
 Branch: `feature/yolo-object-depth-localization`, based on `3d3b27c`.
 Worktree: `/home/aezersx/files/University/ta-object-depth`.
-App name: **CampusNav**. Package: **`com.example.campusnav`**, version code 5.
+App name: **CampusNav**. Package: **`com.example.campusnav`**, current working build version code 17.
 It updates the existing CampusNav installation rather than creating another app.
 ARM64 build targets the Snapdragon 6 Gen 3 phone. The original dirty `ta`
 worktree is untouched; the branch/worktree folder is not a separate app identity.
@@ -17,11 +17,16 @@ worktree is untouched; the branch/worktree folder is not a separate app identity
   for comparison, while old model/sample/ASR assets are excluded from this APK.
 - Actual trained five-class YOLO26n checkpoint, exported to FLOAT32 LiteRT.
   CameraX backpressure keeps only the latest image; one inference worker owns
-  the interpreter. Inference is throttled to at most two frames/second initially
-  to preserve preview/thermals. This is not a measured phone throughput claim.
+  the interpreter. Current code permits inference at 250 ms minimum intervals
+  (up to four per second when device inference is faster); this is a sampling
+  limit, not a measured phone throughput claim.
 - Upright portrait YUV→RGB, 114-gray letterbox to 640, RGB /255, NCHW packing,
   normalized xywh decoding, padding removal, class-aware NMS. Runtime checks
   input/output shape and datatype, instead of assuming classifier contracts.
+- The UI preview now fills the portrait viewport with `FILL_CENTER`; the overlay
+  applies the same center-crop pixel transform. This display transform does not
+  alter the original normalized boxes used by range/position calculations or the
+  model's fixed 640×640 inference input.
 - Calibration images are not all the same camera aspect: printer images are
   720×1280 (9:16), other classes 3060×4080 (3:4). Profiles record source aspect;
   live capture requests the matching ratio. Photo experiment normalizes a different
@@ -42,7 +47,9 @@ worktree is untouched; the branch/worktree folder is not a separate app identity
 - Rear-camera optical-axis heading is aligned by the user to a known map
   direction with Android rotation-vector updates. No assumption that drawing
   +Y equals magnetic/geographic north. Tilt, unreliable/stale sensor samples,
-  differing aspect ratio, cut-off boxes and out-of-calibration sizes are rejected.
+  differing aspect ratio and cut-off boxes are rejected. Out-of-calibration
+  ranges can only produce bounded, flagged experimental extrapolations (0.5×–2×);
+  this does not add calibration evidence and remains blocked outside experiment mode.
 - Three fresh, stable observations before displaying an XY estimate. Expired,
   lost, ambiguous observations clear position; stale position cannot start routes.
 - Dijkstra routes from projection onto an existing edge, with partial edge costs.
@@ -54,6 +61,12 @@ worktree is untouched; the branch/worktree folder is not a separate app identity
 - Real navigation is blocked for draft map/calibration. Explicit **EKSPERIMEN**
   mode permits an assumed-horizontal-range demonstration, labeled on screen
   and in TTS. This does not validate the map or upgrade profiles to production.
+- Latest working changes add class-aware IoU/center tracking with EMA box
+  smoothing. A short visual hold is display-only; stale boxes are not valid range
+  observations. The Home upload shortcut opens a photo demo with map-axis and
+  camera-yaw inputs (−15°, 0°, +15°); a successful result can be spoken and pinned
+  as a clearly labeled photo snapshot on the normal Home screen. This snapshot is
+  not three live observations or proof of live tracking accuracy.
 
 ## Data audit — why 100% cannot be promised
 
@@ -68,6 +81,12 @@ unconfirmed junction offsets, unconfirmed placed items, five unplaced sketch
 rooms G/H/I/J/K, and printer `detectorClass=""`. The app does not rewrite these.
 Experiment mode can propose class `printer` for ID `printer`, explicitly an
 unverified association. Confirm class and geometry in the map editor and re-export.
+The user subsequently supplied a hydrant annotation: ID `hydrant`, label
+`hydrant dekat lab sif`, point 2 + Ruas 12 + 7 m, `(38,26)`. This landmark is now
+in the source and bundled map, attached to existing endpoint node `n25`; it stays
+unconfirmed with zero centerline offset assumed. YOLO hydrant can now match this
+mapped class, but its physical placement must be checked in Map Studio before it
+is treated as verified navigation input.
 
 No data currently provides independent **camera x/y**, map-aligned heading,
 calibrated intrinsics, physical target-center height, or well-defined distinction

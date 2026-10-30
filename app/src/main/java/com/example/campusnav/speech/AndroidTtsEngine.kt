@@ -19,6 +19,13 @@ class AndroidTtsEngine(
     private var tts: TextToSpeech? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var ready = false
+    private var utteranceSerial = 0L
+    private val pendingUtterances = mutableSetOf<String>()
+    var onPlaybackChanged: ((Boolean) -> Unit)? = null
+    /** Diagnostic callbacks carry only an opaque id and lifecycle, never spoken text. */
+    var onUtteranceEvent: ((String, String) -> Unit)? = null
+
+    private fun playbackChanged() = onPlaybackChanged?.invoke(pendingUtterances.isNotEmpty())
 
     private val audioManager: AudioManager?
         get() = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -57,6 +64,22 @@ class AndroidTtsEngine(
         ready = status == TextToSpeech.SUCCESS
         if (ready) {
             val engine = tts ?: return
+            engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) { mainHandler.post {
+                    if (utteranceId != null) onUtteranceEvent?.invoke(utteranceId, "started")
+                } }
+                override fun onDone(utteranceId: String?) = finish(utteranceId, "done")
+                @Deprecated("Deprecated in Android")
+                override fun onError(utteranceId: String?) = finish(utteranceId, "error")
+                override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, "error")
+                override fun onStop(utteranceId: String?, interrupted: Boolean) = finish(utteranceId, "stopped")
+                private fun finish(id: String?, event: String) { mainHandler.post {
+                    if (id != null) {
+                        onUtteranceEvent?.invoke(id, event)
+                        if (pendingUtterances.remove(id)) playbackChanged()
+                    }
+                } }
+            })
             engine.language = Locale.forLanguageTag("id-ID")
 
             val voice = engine.voices
@@ -92,13 +115,22 @@ class AndroidTtsEngine(
             TextToSpeech.QUEUE_ADD
         }
 
-        engine.speak(text, queueMode, null, "campusnav-tts")
+        if (interrupt) pendingUtterances.clear()
+        val id = "campusnav-${++utteranceSerial}"
+        pendingUtterances.add(id)
+        playbackChanged()
+        if (engine.speak(text, queueMode, null, id) != TextToSpeech.SUCCESS) {
+            pendingUtterances.remove(id)
+            playbackChanged()
+        }
     }
 
-    override fun isSpeaking(): Boolean = tts?.isSpeaking ?: false
+    override fun isSpeaking(): Boolean = pendingUtterances.isNotEmpty() || tts?.isSpeaking == true
 
     override fun stop() {
         tts?.stop()
+        pendingUtterances.clear()
+        playbackChanged()
         abandonFocus()
     }
 

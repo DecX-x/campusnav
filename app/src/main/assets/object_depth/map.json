@@ -33,7 +33,8 @@
       "krusi dekar ruang c: arah/jarak belum dikonfirmasi.",
       "trashbin toilet: arah/jarak belum dikonfirmasi.",
       "printer kantor: arah/jarak belum dikonfirmasi.",
-      "printer kantor: kelas YOLO belum diisi."
+      "printer kantor: kelas YOLO belum diisi.",
+      "hydrant dekat lab sif: arah/jarak dan offset garis tengah belum dikonfirmasi."
     ]
   },
   "stepLengthM": 0.7,
@@ -930,6 +931,29 @@
         "y": 13.5
       },
       "waypointNodeId": "n12"
+    },
+    {
+      "id": "hydrant",
+      "name": "hydrant dekat lab sif",
+      "type": "landmark",
+      "detectorClass": "hydrant",
+      "reference": "2",
+      "segment": "12",
+      "direction": 1,
+      "distanceM": 7,
+      "side": "left",
+      "offsetM": 0,
+      "confirmed": false,
+      "note": "Ditambahkan dari pengukuran pengguna. Titik 2 + Ruas 12, 7 m; offset 0 diasumsikan garis tengah. Verifikasi arah/sisi dan posisi fisik di lapangan.",
+      "waypoint": {
+        "x": 38,
+        "y": 26
+      },
+      "position": {
+        "x": 38,
+        "y": 26
+      },
+      "waypointNodeId": "n25"
     }
   ],
   "source": "panjang-garis-denah CSV",
