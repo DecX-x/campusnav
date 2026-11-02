@@ -77,7 +77,8 @@ class DepthSession(private val map: MetricMap, private val profiles: List<RangeP
                 RangeProfile(o.getString("label"),o.getString("feature"),o.getDouble("coefficient"),
                     o.getDouble("minFeature"),o.getDouble("maxFeature"),o.getDouble("minDistanceM"),o.getDouble("maxDistanceM"),o.optBoolean("validatedForLocalization"),
                     o.optJSONArray("sourceAspectRatios")?.let { if(it.length()==1)it.getDouble(0) else Double.NaN }?:Double.NaN,
-                    if(o.has("referenceFocal35mm") && !o.isNull("referenceFocal35mm"))o.getDouble("referenceFocal35mm") else null) }
+                    if(o.has("referenceFocal35mm") && !o.isNull("referenceFocal35mm"))o.getDouble("referenceFocal35mm") else null,
+                    o.optJSONObject("featureSelectionLooMaeM")?.optDouble(o.getString("feature"))?.takeIf { it.isFinite() && it > 0 }) }
         }
     }
 }

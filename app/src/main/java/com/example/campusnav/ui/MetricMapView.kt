@@ -34,12 +34,14 @@ import kotlin.math.min
             pose?.let {
                 val camera = p(it.position)
                 drawCircle(Color(0xff3286d7), 11f, camera); drawCircle(Color.White, 4f, camera)
-                val theta = Math.toRadians(it.headingDegrees)
-                drawLine(Color(0xff3286d7), camera, Offset(camera.x + kotlin.math.cos(theta).toFloat() * 24, camera.y - kotlin.math.sin(theta).toFloat() * 24), 4f)
+                if (it.method != "visual_reference") {
+                    val theta = Math.toRadians(it.headingDegrees)
+                    drawLine(Color(0xff3286d7), camera, Offset(camera.x + kotlin.math.cos(theta).toFloat() * 24, camera.y - kotlin.math.sin(theta).toFloat() * 24), 4f)
+                }
                 paint.color = android.graphics.Color.rgb(30, 100, 190)
                 drawContext.canvas.nativeCanvas.drawText("Kamera", camera.x + 12, camera.y + 25, paint)
             }
         }
-        Text(if (pose == null) "Belum ada posisi kamera yang valid. Titik ruangan/landmark bukan posisi Anda." else "Biru: kamera · hijau: landmark · oranye: rute · X kanan/Y atas", style = MaterialTheme.typography.bodySmall)
+        Text(if (pose == null) "Belum ada posisi kamera yang valid. Titik ruangan/landmark bukan posisi Anda." else if (pose.method == "visual_reference") "Biru: hipotesis kamera · oranye: simulasi · arah kamera tidak terukur" else "Biru: kamera · hijau: landmark · oranye: rute · X kanan/Y atas", style = MaterialTheme.typography.bodySmall)
     } }
 }

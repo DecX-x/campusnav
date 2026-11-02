@@ -1,0 +1,128 @@
+package com.example.campusnav.depth
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.util.Base64
+import org.json.JSONObject
+import org.opencv.android.OpenCVLoader
+import org.opencv.android.Utils
+import org.opencv.calib3d.Calib3d
+import org.opencv.core.*
+import org.opencv.features2d.BFMatcher
+import org.opencv.features2d.ORB
+import org.opencv.imgproc.Imgproc
+import java.io.Closeable
+import kotlin.math.roundToInt
+
+data class VisualDirection(val heading: Double?, val message: String)
+
+/** Reference heading is a hypothesis, not a measured query orientation or position. */
+class VisualReferenceLocalizer(context: Context) : Closeable {
+    private data class Reference(val id: String, val heading: Double, val points: List<Point>, val descriptors: Mat)
+    private val orb: ORB
+    private val refs: List<Reference>
+    private val referenceMap = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
+
+    init {
+        check(OpenCVLoader.initLocal()) { "OpenCV tidak tersedia pada perangkat ini" }
+        orb = ORB.create(1800)
+        // Android's asset packager expands .gz assets and removes the suffix.
+        val json = context.assets.open("object_depth/visual_references.json")
+            .bufferedReader().use { JSONObject(it.readText()) }
+        val array = json.getJSONArray("references")
+        refs = (0 until array.length()).map { index ->
+            val entry = array.getJSONObject(index)
+            val points = entry.getJSONArray("points")
+            val bytes = Base64.decode(entry.getString("descriptors"), Base64.DEFAULT)
+            require(points.length() >= 2 && bytes.size == points.length() * 32)
+            val descriptors = Mat(points.length(), 32, CvType.CV_8U).apply { put(0, 0, bytes) }
+            Reference(entry.getString("id"), entry.getDouble("heading"), (0 until points.length()).map { i ->
+                val point = points.getJSONArray(i); Point(point.getDouble(0), point.getDouble(1))
+            }, descriptors)
+        }
+    }
+
+    fun match(bitmap: Bitmap, map: MetricMap): VisualDirection {
+        if (map != referenceMap) return VisualDirection(null, "Referensi visual hanya berlaku untuk denah draft bawaan, bukan denah yang diimpor.")
+        val rgba = Mat(); val gray = Mat(); val scaled = Mat(); val keypoints = MatOfKeyPoint(); val descriptors = Mat(); val empty = Mat()
+        try {
+            Utils.bitmapToMat(bitmap, rgba)
+            Imgproc.cvtColor(rgba, gray, Imgproc.COLOR_RGBA2GRAY)
+            val scale = minOf(1.0, 1024.0 / maxOf(bitmap.width, bitmap.height))
+            if (scale < 1.0) Imgproc.resize(gray, scaled, Size((bitmap.width * scale).roundToInt().toDouble(), (bitmap.height * scale).roundToInt().toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+            else gray.copyTo(scaled)
+            orb.detectAndCompute(scaled, empty, keypoints, descriptors)
+            if (descriptors.rows() < 2) return VisualDirection(null, "Fitur visual tidak cukup.")
+            val queryPoints = keypoints.toArray()
+            val matcher = BFMatcher.create(Core.NORM_HAMMING, false)
+            data class Hit(val ref: Reference, val count: Int)
+            val hits = mutableListOf<Hit>()
+            try {
+                for (ref in refs) {
+                    val pairs = mutableListOf<MatOfDMatch>()
+                    try {
+                        matcher.knnMatch(descriptors, ref.descriptors, pairs, 2)
+                        val good = pairs.mapNotNull { pair -> pair.toArray().let { m -> if (m.size == 2 && m[0].distance < .75 * m[1].distance) m[0] else null } }
+                        if (good.size < 20) continue
+                        val a = MatOfPoint2f(*good.map { queryPoints[it.queryIdx].pt }.toTypedArray())
+                        val b = MatOfPoint2f(*good.map { ref.points[it.trainIdx] }.toTypedArray())
+                        val mask = Mat()
+                        try {
+                            val homography = Calib3d.findHomography(a, b, Calib3d.RANSAC, 4.0, mask)
+                            val inliers = if (mask.empty()) 0 else Core.countNonZero(mask)
+                            homography.release()
+                            if (inliers >= 20 && inliers.toDouble() / good.size >= .4) hits.add(Hit(ref, inliers))
+                        } finally { a.release(); b.release(); mask.release() }
+                    } finally { pairs.forEach { it.release() } }
+                }
+            } finally { matcher.clear() }
+            val best = hits.maxByOrNull { it.count } ?: return VisualDirection(null, "Tidak ada foto referensi yang cukup cocok.")
+            if (hits.any { it.ref.heading != best.ref.heading && it.count >= .6 * best.count })
+                return VisualDirection(null, "Referensi dengan arah berbeda sama-sama cocok.")
+            return VisualDirection(best.ref.heading, "Referensi ${best.ref.id}: ${best.count} kecocokan; arah hanya asumsi, bukan sensor atau arah terukur.")
+        } finally { rgba.release(); gray.release(); scaled.release(); keypoints.release(); descriptors.release(); empty.release() }
+    }
+
+    override fun close() { refs.forEach { it.descriptors.release() }; orb.clear() }
+}
+
+/** Same heuristic range perturbation screen used by the website; not a confidence interval. */
+object VisualPoseGate {
+    fun apply(result: DepthResult, map: MetricMap, profiles: List<RangeProfile>, direction: VisualDirection): DepthResult {
+        if (direction.heading == null) return DepthResult(null, direction.message)
+        val pose = result.pose ?: return result
+        val item = map.items.singleOrNull { it.id == pose.landmarkId } ?: return DepthResult(null, "Landmark tidak tersedia.")
+        val profile = profiles.singleOrNull { it.label == item.detectorClass.ifBlank { item.id } }
+        val error = profile?.sensitivityErrorM
+        if (error != null && item.position != null) {
+            for (radius in listOf(pose.empiricalDistanceM - error, pose.empiricalDistanceM + error)) {
+                val candidates = CorridorRangeSolver.candidates(map, item.position, radius, pose.headingDegrees)
+                if (candidates.size != 1 || candidates[0].distance(pose.position) > 1.0)
+                    return DepthResult(null, "Posisi terlalu sensitif terhadap perkiraan jarak.")
+            }
+        }
+        return DepthResult(pose.copy(method = "visual_reference", assumptions = pose.assumptions + direction.message),
+            "EKSPERIMEN tanpa sensor · ${direction.message} Posisi belum tervalidasi; bukan panduan berjalan.")
+    }
+}
+
+data class LiveVisualResult(val observation: DepthResult, val landmarkId: String?)
+
+/** Shared by live CameraX and JVM replay tests. Detector and ORB run before this stage. */
+object LiveVisualPipeline {
+    fun evaluate(session: DepthSession, map: MetricMap, profiles: List<RangeProfile>, frame: DetectionFrame,
+        direction: VisualDirection, timeMs: Long): LiveVisualResult {
+        if (direction.heading == null) {
+            session.reset()
+            return LiveVisualResult(DepthResult(null, direction.message), null)
+        }
+        val match = LandmarkAssociation.resolve(map, profiles, frame.boxes, null, true)
+        if (match.id == null) {
+            session.reset()
+            return LiveVisualResult(DepthResult(null, match.message), null)
+        }
+        val observed = session.update(frame.boxes, match.id, direction.heading, Double.NaN, timeMs, true,
+            width = frame.width, height = frame.height, automaticGeometry = true)
+        return LiveVisualResult(VisualPoseGate.apply(observed, map, profiles, direction), match.id)
+    }
+}

@@ -16,10 +16,10 @@
     "warnings": [
       "Posisi titik 3 dan cabang 06/07 masih sementara; konfirmasi hasil pengukuran.",
       "Sambungan/arah denah mengikuti sketsa dan belum dikonfirmasi.",
-      "Lab Komputer Informatika: arah/jarak belum dikonfirmasi.",
-      "Lab Ilmu Komunikasi: arah/jarak belum dikonfirmasi.",
-      "Lab Robotika Informatika: arah/jarak belum dikonfirmasi.",
-      "Lab Sistem Informasi: arah/jarak belum dikonfirmasi.",
+      "Ruangan B508: arah/jarak belum dikonfirmasi.",
+      "Lab Broadcasting: arah/jarak belum dikonfirmasi.",
+      "Ruangan B506: arah/jarak belum dikonfirmasi.",
+      "Ruangan B504: arah/jarak belum dikonfirmasi.",
       "Lab Psikologi: arah/jarak belum dikonfirmasi.",
       "Lab DKV: arah/jarak belum dikonfirmasi.",
       "Kantor DP: arah/jarak belum dikonfirmasi.",
@@ -573,7 +573,7 @@
   "items": [
     {
       "id": "A",
-      "name": "Lab Komputer Informatika",
+      "name": "Ruangan B508",
       "type": "room",
       "detectorClass": "",
       "reference": "1",
@@ -596,7 +596,7 @@
     },
     {
       "id": "B",
-      "name": "Lab Ilmu Komunikasi",
+      "name": "Lab Broadcasting",
       "type": "room",
       "detectorClass": "",
       "reference": "1",
@@ -619,7 +619,7 @@
     },
     {
       "id": "C",
-      "name": "Lab Robotika Informatika",
+      "name": "Ruangan B506",
       "type": "room",
       "detectorClass": "",
       "reference": "1",
@@ -642,7 +642,7 @@
     },
     {
       "id": "D",
-      "name": "Lab Sistem Informasi",
+      "name": "Ruangan B504",
       "type": "room",
       "detectorClass": "",
       "reference": "2",

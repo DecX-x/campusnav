@@ -16,7 +16,7 @@ class NavigationRegressionTest {
         val result=PhotoNavigationTest.evaluate(map(),listOf(profile()),boxes(),480,640,"meja1","A",90.0,60.0,true)
         assertNotNull(result.observation.pose);assertNotNull(result.navigation.route)
         assertEquals(3.5,result.navigation.route!!.distanceM,1e-8)
-        assertTrue(result.navigation.message.startsWith("SIMULASI"));assertNull(result.groundTruthPositionErrorM)
+        assertTrue(result.navigation.message.startsWith("Perkiraan"));assertNull(result.groundTruthPositionErrorM)
     }
     @Test fun `photo known XY ground truth yields numeric error only for that image`() {
         val result=PhotoNavigationTest.evaluate(map(),listOf(profile()),boxes(),480,640,"meja1","A",90.0,60.0,true,MetricPoint(31.0,3.0))

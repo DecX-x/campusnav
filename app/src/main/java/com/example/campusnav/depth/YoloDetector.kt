@@ -40,12 +40,15 @@ class YoloDetector(context: Context) : Closeable {
         anchors=shape[2];floats=FloatArray(shape.reduce(Int::times))
     }
     fun detect(image: ImageProxy): DetectionFrame {
+        return withUprightBitmap(image) { detect(it) }
+    }
+    fun <T> withUprightBitmap(image: ImageProxy, block: (Bitmap) -> T): T {
         val source=image.toBitmap()
         val crop=image.cropRect
         val cropped=Bitmap.createBitmap(source,crop.left,crop.top,crop.width(),crop.height())
         val matrix=Matrix().apply { postRotate(image.imageInfo.rotationDegrees.toFloat()) }
         val upright=Bitmap.createBitmap(cropped,0,0,cropped.width,cropped.height,matrix,true)
-        try { return detect(upright) }
+        try { return block(upright) }
         finally {
             if(upright!==cropped && upright!==source)upright.recycle()
             if(cropped!==source)cropped.recycle()

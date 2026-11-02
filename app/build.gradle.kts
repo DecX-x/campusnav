@@ -15,9 +15,15 @@ android {
         applicationId = "com.example.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 19
-        versionName = "3.6-bug-audit-fixes"
-        ndk { abiFilters += "arm64-v8a" }
+        versionCode = 20
+        versionName = "3.7-visual-position-experiment"
+        // Default phone build stays arm64; opt in to a native Waydroid test APK.
+        ndk { abiFilters += if (providers.gradleProperty("waydroidX86").orNull == "true") "x86_64" else "arm64-v8a" }
+        val testCameraId = providers.gradleProperty("testCameraId").orNull.orEmpty()
+        require(testCameraId.isEmpty() || (providers.gradleProperty("waydroidX86").orNull == "true" && testCameraId.all(Char::isDigit))) {
+            "testCameraId must be numeric and requires waydroidX86=true"
+        }
+        buildConfigField("String", "TEST_CAMERA_ID", "\"$testCameraId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -37,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     // TfliteLocationRecognizer maps the model through AssetManager.openFd().
     // Keep the trained classifier uncompressed in the APK for mmap loading.
@@ -62,6 +69,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("com.google.ai.edge.litert:litert:2.2.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("org.opencv:opencv:4.10.0")
     testImplementation(libs.junit)
     testImplementation("org.json:json:20250517")
     androidTestImplementation(platform(libs.androidx.compose.bom))

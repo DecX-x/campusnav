@@ -117,21 +117,40 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
         val text=normalize(transcript)
             .replace(Regex("^(?:bawa saya ke|antar saya ke|tolong antar ke|tolong arahkan ke|arahkan saya ke|navigasi ke|mulai navigasi ke|pergi ke|tujuan saya ke|tujuan saya|tolong ke|mau ke|ingin ke|ke)\\s+"), "")
             .trim()
-        if(text.isBlank() || Regex("(?:^| )(jangan|bukan|tidak|gak|nggak)(?: |$)").containsMatchIn(text))return null
-        destination(text)?.let{return it}
+        if(text.isBlank() || Regex("(?:^| )(jangan|bukan|tidak|gak|nggak|atau|maupun)(?: |$)").containsMatchIn(text))return null
+        // Observed ASR omission: "B58" for B508. Do not override a real B58
+        // room, and only use the correction on a map that actually names B508.
+        if (Regex("^(?:(?:ruang|ruangan|lab) )?b\\s*58$").matches(text)) {
+            val realB58 = items.filter { it.type == "room" &&
+                (normalize(it.id).replace(" ", "") == "b58" ||
+                    normalize(it.name).replace(" ", "") in setOf("b58", "ruangb58", "ruanganb58", "labb58")) }
+            if (realB58.isNotEmpty()) return realB58.singleOrNull()?.takeIf { it.position != null && it.waypointNodeId != null }
+            return items.singleOrNull { it.id == "A" && it.type == "room" && normalize(it.name) == "ruangan b508" && it.position != null && it.waypointNodeId != null }
+        }
+        // Some Indonesian ASR services transcribe the spoken letter B as "beri".
+        // Only correct a complete, known room-number expression; never fuzzy-match
+        // an arbitrary number or a sentence containing multiple destinations.
+        val spokenRoom = Regex("^(?:(?:ruang|ruangan|lab) )?(?:b|be|beri)\\s*(508|506|504)$").matchEntire(text)
+        if (spokenRoom != null) {
+            val id = when (spokenRoom.groupValues[1]) { "508" -> "A"; "506" -> "C"; else -> "D" }
+            return items.singleOrNull { it.id == id && it.type == "room" && it.position != null && it.waypointNodeId != null }
+        }
         val aliases=mapOf(
-            "A" to listOf("lab informatika","laboratorium informatika","lab komputer","lab komputer informatika","b508","b 508","lab b 508"),
-            "B" to listOf("ilkom","ilmu komunikasi","lab ilmu komunikasi"),
-            "C" to listOf("b506","b 506","lab robotik","lab robotika","lab robotika informatika"),
-            "D" to listOf("sif","lab sif","sistem informasi","lab sistem informasi"),
+            "A" to listOf("lab informatika","laboratorium informatika","lab komputer","lab komputer informatika","b508","b 508","lab b 508", "ruang b508", "ruang b 508", "ruangan b 508", "b 5 0 8", "ruangan b 5 0 8", "b lima nol delapan", "be lima nol delapan", "ruangan b lima nol delapan", "ruangan be lima nol delapan"),
+            "B" to listOf("ilkom","ilmu komunikasi","lab ilmu komunikasi", "broadcasting", "lab broadcasting"),
+            "C" to listOf("b506","b 506","lab robotik","lab robotika","lab robotika informatika", "ruang b506", "ruang b 506", "ruangan b 506", "b 5 0 6", "ruangan b 5 0 6", "b lima nol enam", "be lima nol enam", "ruangan b lima nol enam", "ruangan be lima nol enam"),
+            "D" to listOf("sif","lab sif","sistem informasi","lab sistem informasi", "b504", "b 504", "ruang b504", "ruang b 504", "ruangan b 504", "b 5 0 4", "ruangan b 5 0 4", "b lima nol empat", "be lima nol empat", "ruangan b lima nol empat", "ruangan be lima nol empat"),
             "E" to listOf("lab psi","psi","psikologi","lab psikologi"),
             "F" to listOf("dkv","lab dkv","desain komunikasi visual"),
             "L" to listOf("kantor dp","ruang dp","dp"),
             "M" to listOf("kantor informatika","ruang informatika","web informatika","web kantor informatika"),
         )
-        return aliases.filterValues { entries->entries.any{normalize(it)==text} }.keys
+        val aliasMatches = aliases.filterValues { entries->entries.any{normalize(it)==text} }.keys
             .mapNotNull { id->items.singleOrNull{it.id==id && it.type=="room" && it.position!=null && it.waypointNodeId!=null} }
-            .singleOrNull()
+        if (aliasMatches.isNotEmpty()) return aliasMatches.singleOrNull()
+        // An unknown spaced B-room number must not be mistaken for map ID B.
+        if (Regex("(?:^| )(?:ruang|ruangan) (?:b|be) (?:[0-9]+|nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|ratus)(?: |$)").containsMatchIn(text)) return null
+        return destination(text)
     }
     fun route(start: MetricPoint, destination: MetricItem, allowDraft: Boolean = false, maxSnapM: Double = 1.5): MetricRoute? {
         if (!start.finite() || (!ready && !allowDraft) || destination.waypointNodeId==null || !maxSnapM.isFinite() || maxSnapM<0) return null

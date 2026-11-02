@@ -23,7 +23,7 @@ data class RangeEstimate(val distanceM: Double, val extrapolated: Boolean)
 data class RangeProfile(val label: String, val feature: String, val coefficient: Double,
     val minFeature: Double, val maxFeature: Double, val minDistanceM: Double, val maxDistanceM: Double,
     val validated: Boolean = false, val sourceAspectRatio: Double = .75,
-    val referenceFocal35mm: Double? = null) {
+    val referenceFocal35mm: Double? = null, val sensitivityErrorM: Double? = null) {
     /** Returns bounded empirical extrapolations with a flag; this does not make them calibrated. */
     fun estimateWithStatus(box: ObjectBox): RangeEstimate? {
         if (!box.fresh || !box.valid() || box.clipped() || box.label != label ||

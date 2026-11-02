@@ -13,6 +13,38 @@ import java.util.concurrent.TimeUnit
 /** Real device TTS and planner. A transcript is injected: this is not a microphone-ASR test. */
 @RunWith(AndroidJUnit4::class)
 class VoiceHandoffDeviceTest {
+    @Test fun pacedSpeechKeepsPlaybackActiveAcrossSilence() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val initialized = CountDownLatch(1)
+        val finished = CountDownLatch(1)
+        val playback = Collections.synchronizedList(mutableListOf<Boolean>())
+        val utterances = Collections.synchronizedList(mutableListOf<String>())
+        lateinit var engine: AndroidTtsEngine
+        instrumentation.runOnMainSync {
+            engine = AndroidTtsEngine(instrumentation.targetContext) { if (it) initialized.countDown() }
+            engine.onUtteranceEvent = { _, event -> utterances.add(event) }
+            engine.onPlaybackChanged = { playing -> playback.add(playing); if (!playing) finished.countDown() }
+            engine.init { }
+        }
+        try {
+            assertTrue("Android TTS did not initialize", initialized.await(30, TimeUnit.SECONDS))
+            val start = android.os.SystemClock.elapsedRealtime()
+            instrumentation.runOnMainSync {
+                engine.speakPaced("Putar balik, lalu maju satu langkah.")
+                assertTrue(engine.isSpeaking())
+            }
+            assertTrue("Paced TTS did not finish", finished.await(60, TimeUnit.SECONDS))
+            assertTrue("Expected an actual silent pause", android.os.SystemClock.elapsedRealtime() - start >= 750)
+            assertTrue("Playback should remain active until the end: $playback",
+                playback.firstOrNull() == true && playback.lastOrNull() == false &&
+                    playback.dropLast(1).all { it })
+            assertTrue("Expected two speech segments and one pause: $utterances", utterances.count { it == "done" } >= 3)
+            assertFalse("TTS failed: $utterances", utterances.contains("error"))
+        } finally {
+            instrumentation.runOnMainSync { engine.release() }
+        }
+    }
+
     @Test fun missingPoseSpeechCompletesBeforeSavedDestinationCanStart() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext

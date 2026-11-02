@@ -27,12 +27,13 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
         val decision = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
         if (decision.route == null) return null
         waitingForPose = false
-        tts.speak(decision.message, interrupt = false)
+        if (decision.pacedSpeech) tts.speakPaced(decision.message, interrupt = false)
+        else tts.speak(decision.message, interrupt = false)
         return decision
     }
 
     fun handle(map: MetricMap?, transcript: String, pose: PoseEstimate?, nowMs: Long,
-        heading: Double?, experimental: Boolean): NavigationDecision {
+        heading: Double?, experimental: Boolean, lockedPosition: LockedPosition? = null): NavigationDecision {
         val text = transcript.lowercase(Locale.ROOT).trim()
         val decision = when {
             Regex("\\b(batal|batalkan|berhenti|stop)\\b").containsMatchIn(text) -> {
@@ -45,30 +46,45 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
             Regex("\\b(ulangi|lanjut)\\b").containsMatchIn(text) -> {
                 val target = map.items.find { it.id == destinationId }
                 if (target == null) NavigationDecision(null, "Belum ada tujuan aktif. Sebutkan nama ruangan terlebih dahulu.")
-                else NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental).also {
-                    waitingForPose = it.route == null
-                }
+                else voiceDecision(map, target, pose, nowMs, heading, experimental, lockedPosition)
             }
             else -> {
                 val target = map.destinationForVoice(transcript)
                 if (target == null) {
                     reset()
-                    val hint=if("informatika" in text) "Pilihan Informatika pada denah: Lab Komputer Informatika (A), Lab Robotika Informatika (C), atau Kantor Informatika (M). Sebutkan salah satu nama lengkap."
-                        else "Sebutkan nama ruangan pada denah, misalnya Lab Komputer Informatika, Kantor Informatika, atau ruangan A."
+                    val hint=if("informatika" in text) "Pilihan Informatika pada denah: Ruangan B508 (A), Ruangan B506 (C), atau Kantor Informatika (M). Sebutkan salah satu nama lengkap."
+                        else "Sebutkan nama ruangan pada denah, misalnya Ruangan B508, Lab Broadcasting, atau Kantor Informatika."
                     NavigationDecision(null, "Tujuan ‘$text’ tidak cocok atau ambigu. $hint")
                 } else {
                     destinationId = target.id
-                    val planned = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
-                    waitingForPose = planned.route == null
-                    val positionMissing = pose == null || nowMs < pose.timeMs || nowMs - pose.timeMs > 1800 || heading == null || !heading.isFinite()
-                    if (waitingForPose && positionMissing) NavigationDecision(null, "Tujuan ${target.name} tersimpan. Posisi atau arah belum tersedia. Arahkan kamera perlahan dan tunggu estimasi posisi.")
-                    else if (waitingForPose) NavigationDecision(null, "Tujuan ${target.name} tersimpan. ${planned.message}")
-                    else planned
+                    voiceDecision(map, target, pose, nowMs, heading, experimental, lockedPosition)
                 }
             }
         }
-        tts.speak(decision.message)
+        if (decision.pacedSpeech) tts.speakPaced(decision.message)
+        else tts.speak(decision.message)
         return decision
+    }
+
+    private fun voiceDecision(map: MetricMap, target: MetricItem, pose: PoseEstimate?, nowMs: Long,
+        heading: Double?, experimental: Boolean, lockedPosition: LockedPosition?): NavigationDecision {
+        val planned = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+        waitingForPose = planned.route == null
+        if (!waitingForPose) return planned
+        val positionMissing = pose == null || nowMs < pose.timeMs || nowMs - pose.timeMs > 1800 ||
+            (pose.method != "visual_reference" && (heading == null || !heading.isFinite()))
+        if (positionMissing && lockedPosition != null && nowMs >= lockedPosition.timeMs && lockedPosition.position.finite()) {
+            val preview = map.route(lockedPosition.position, target, allowDraft = true)
+            if (preview != null) {
+                // The requested preview has been answered. Do not start a second
+                // automatic response when a later live observation arrives.
+                waitingForPose = false
+                // Never expose the historic route as active walking guidance.
+                return NavigationDecision(null, ReferenceRoutePreview.message(preview, map.strideM, lockedPosition.referenceHeadingDegrees, stored = true), pacedSpeech = true)
+            }
+        }
+        return if (positionMissing) NavigationDecision(null, "Tujuan ${target.name} tersimpan. Posisi atau arah belum tersedia. Arahkan kamera perlahan dan tunggu estimasi posisi.")
+        else NavigationDecision(null, "Tujuan ${target.name} tersimpan. ${planned.message}")
     }
 
 }

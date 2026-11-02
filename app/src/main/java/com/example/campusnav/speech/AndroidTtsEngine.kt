@@ -93,7 +93,7 @@ class AndroidTtsEngine(
                 engine.voice = voice
             }
 
-            engine.setSpeechRate(0.95f)
+            engine.setSpeechRate(0.85f)
             engine.setPitch(1.0f)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -135,6 +135,44 @@ class AndroidTtsEngine(
             onSpeechError?.invoke("Text-to-Speech menolak instruksi.")
             if (pendingUtterances.isEmpty()) abandonFocus()
             playbackChanged()
+        }
+    }
+
+    override fun speakPaced(text: String, interrupt: Boolean) {
+        val segments = SpeechPacer.segments(text)
+        if (segments.isEmpty()) return
+        val engine = tts
+        if (engine == null || !ready) {
+            onSpeechError?.invoke("Text-to-Speech belum siap. Instruksi tidak dibacakan.")
+            return
+        }
+        if (!requestFocus()) {
+            onSpeechError?.invoke("Fokus audio ditolak. Instruksi tidak dibacakan.")
+            return
+        }
+        data class Part(val id: String, val text: String?, val silenceMs: Long)
+        val parts = segments.flatMap { segment ->
+            buildList {
+                add(Part("campusnav-${++utteranceSerial}", segment.text, 0))
+                if (segment.pauseAfterMs > 0) add(Part("campusnav-${++utteranceSerial}", null, segment.pauseAfterMs))
+            }
+        }
+        // Register the entire sequence first, so ASR stays paused through silence.
+        if (interrupt) pendingUtterances.clear()
+        pendingUtterances.addAll(parts.map { it.id })
+        playbackChanged()
+        for ((index, part) in parts.withIndex()) {
+            val queueMode = if (interrupt && index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            val result = if (part.text != null) engine.speak(part.text, queueMode, null, part.id)
+                else engine.playSilentUtterance(part.silenceMs, queueMode, part.id)
+            if (result != TextToSpeech.SUCCESS) {
+                engine.stop()
+                pendingUtterances.clear()
+                onSpeechError?.invoke("Text-to-Speech menolak instruksi.")
+                abandonFocus()
+                playbackChanged()
+                return
+            }
         }
     }
 

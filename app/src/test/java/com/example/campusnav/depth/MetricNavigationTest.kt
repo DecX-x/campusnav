@@ -48,7 +48,8 @@ class MetricNavigationTest {
     }
     @Test fun `voice destination matches actual renamed rooms without generic POI fallback`() {
         val map=suppliedMap()
-        assertEquals("A",map.destination("bawa saya ke Lab Komputer Informatika")!!.id)
+        assertEquals("A",map.destination("bawa saya ke Ruangan B508")!!.id)
+        assertEquals("A",map.destinationForVoice("bawa saya ke Lab Komputer Informatika")!!.id)
         assertEquals("M",map.destination("ke Kantor Informatika")!!.id)
         assertEquals("A",map.destination("ke ruangan A")!!.id)
         assertNull(map.destination("ke ruangan G"))

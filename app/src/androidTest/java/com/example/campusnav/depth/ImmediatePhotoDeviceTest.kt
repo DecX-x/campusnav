@@ -49,7 +49,7 @@ class ImmediatePhotoDeviceTest {
         compose.onNodeWithText("X — · Y — (belum dapat dihitung)").assertDoesNotExist()
         compose.onNodeWithText("Menghitung…").assertDoesNotExist()
         compose.onNodeWithText("Tujuan ruangan: Pilih").performScrollTo().performClick()
-        compose.onNodeWithText("A · Lab Komputer Informatika").performClick()
+        compose.onNodeWithText("A · Ruangan B508").performClick()
         compose.onNodeWithTag("calculate_photo_steps").performScrollTo().performClick()
         compose.onNodeWithTag("photo_total_steps").performScrollTo().assertExists()
     }
@@ -115,7 +115,7 @@ class ImmediatePhotoDeviceTest {
             compose.onNodeWithText("Arah kamera saat FOTO diambil · sesuai sumbu DENAH",substring=true).assertExists()
             compose.onNodeWithText("← Kiri",substring=true).assertExists()
             compose.onNodeWithText("Tujuan ruangan: Pilih").performScrollTo().performClick()
-            compose.onNodeWithText("A · Lab Komputer Informatika").performClick()
+            compose.onNodeWithText("A · Ruangan B508").performClick()
             compose.onNodeWithTag("calculate_photo_steps").performScrollTo().performClick()
             compose.onNodeWithTag("photo_total_steps").performScrollTo().assertExists()
         } finally { photo.bitmap.recycle();temp.delete() }
@@ -142,7 +142,7 @@ class ImmediatePhotoDeviceTest {
         compose.onNodeWithText("Normal · 0°").assertExists()
         compose.onNodeWithText("Kanan · +15°").assertExists()
         compose.onNodeWithText("Tujuan ruangan: Pilih").performScrollTo().performClick()
-        compose.onNodeWithText("A · Lab Komputer Informatika").performClick()
+            compose.onNodeWithText("A · Ruangan B508").performClick()
         compose.onNodeWithTag("detect_photo").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("apply_photo_home")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("photo_total_steps").performScrollTo().assertExists()

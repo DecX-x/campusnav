@@ -9,6 +9,9 @@ import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
+import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
+import com.example.campusnav.BuildConfig
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.AspectRatio
@@ -401,11 +404,6 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
                     .statusBarsPadding()
                     .padding(top = 96.dp)
             )
-            depth.pose?.let { position -> depth.map?.let { map ->
-                Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).width(210.dp)) {
-                    MetricMapCanvas(map, position, depth.route, position.landmarkId, compact = true)
-                }
-            } }
         }
 
         if (homePhotoDemo == null) {
@@ -492,7 +490,7 @@ private fun PhotoHomeResultPanel(
                 )
             }
             if (route != null && map != null && pose != null) {
-                val directions = PhotoRouteGuidance.instructions(route, pose.headingDegrees, map.strideM)
+                val directions = if (pose.method == "visual_reference") listOf("Arah kamera tidak terukur; instruksi belok tidak tersedia.") else PhotoRouteGuidance.instructions(route, pose.headingDegrees, map.strideM)
                 val totalSteps = route.walkingLegs(map.strideM).sumOf { it.steps }
                 Text("Menuju ${route.destination.name}", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(
@@ -555,7 +553,30 @@ private fun LocationBadge(
             Text(text = depth.pose?.let { "X ${"%.2f".format(it.position.x)} m · Y ${"%.2f".format(it.position.y)} m" }
                 ?: "X — · Y — · menunggu posisi yang valid", color = Color.White, fontSize = 13.sp)
             if (depth.pose?.method == "corridor_centerline") Text("Garis tengah · Ruas ${depth.map?.segmentIdAt(depth.pose!!.position) ?: "?"} · arah foto menentukan ruas", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
+            if (depth.pose?.method == "visual_reference") Text("Foto + referensi · tanpa sensor untuk posisi · belum tervalidasi", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
             Text(text = depth.status, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 3)
+            depth.lockedDetection?.let { locked ->
+                Text(
+                    text = "TERKUNCI: ${locked.label} ${(locked.confidence * 100).toInt()}% · hasil sebelumnya, bukan posisi live",
+                    color = Color(0xffffd28b), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+            depth.lockedPosition?.let { locked ->
+                Text(
+                    text = "POSISI TERKUNCI TERAKHIR: X ${"%.2f".format(java.util.Locale.US, locked.position.x)} m · Y ${"%.2f".format(java.util.Locale.US, locked.position.y)} m",
+                    color = Color(0xffffd28b), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                )
+                Text("Snapshot eksperimen, bukan posisi live. Hanya untuk simulasi, bukan panduan berjalan.", color = Color(0xffffd28b), fontSize = 10.sp)
+            }
+            if (depth.lockedDetection != null || depth.lockedPosition != null) {
+                Text(
+                    text = "Deteksi ulang",
+                    modifier = Modifier.clickable { depth.clearDetectionAndPositionLocks() }
+                        .semantics { contentDescription = "Lepas kunci dan deteksi ulang" }
+                        .padding(vertical = 6.dp),
+                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                )
+            }
             depth.frame?.let { frame ->
                 Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },
                     color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
@@ -630,6 +651,7 @@ private fun CameraBackground(
 }
 
 @Composable
+@androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
 private fun CameraPreview(
     onFrame: (ImageProxy) -> Unit,
     analysisExecutor: java.util.concurrent.Executor,
@@ -696,9 +718,19 @@ private fun CameraPreview(
                                 }
                             }
 
+                        // Prefer the phone's rear camera. Some Android environments,
+                        // including Waydroid, expose only an external camera with no
+                        // BACK lens facing; keep that camera usable rather than fail.
+                        val useTestCamera = Build.PRODUCT.contains("waydroid", ignoreCase = true) && BuildConfig.TEST_CAMERA_ID.isNotEmpty()
+                        // Fail closed if the explicitly requested camera is missing; do not
+                        // silently treat frames from the physical webcam as test images.
+                        val selector = if (useTestCamera) CameraSelector.Builder()
+                            .addCameraFilter { cameras -> cameras.filter { Camera2CameraInfo.from(it).cameraId == BuildConfig.TEST_CAMERA_ID } }.build()
+                            else if (cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA
+                            else CameraSelector.Builder().addCameraFilter { cameras -> cameras.take(1) }.build()
                         cameraProvider.bindToLifecycle(
                             lifecycleOwner,
-                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            selector,
                             preview,
                             imageAnalysis
                         )

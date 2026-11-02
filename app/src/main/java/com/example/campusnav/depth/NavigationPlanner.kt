@@ -1,6 +1,9 @@
 package com.example.campusnav.depth
 
-data class NavigationDecision(val route: MetricRoute?, val message: String)
+data class NavigationDecision(val route: MetricRoute?, val message: String, val pacedSpeech: Boolean = false)
+
+/** Preview routes must never be treated as active turn-by-turn guidance. */
+fun NavigationDecision.activeWalkingRoute(): MetricRoute? = route?.takeUnless { it.previewOnly }
 
 /** Shared live and photo-test route gates. Do not replay stale speech without rechecking. */
 object NavigationPlanner {
@@ -9,13 +12,18 @@ object NavigationPlanner {
         if(destination==null)return NavigationDecision(null,"Pilih tujuan ruangan yang ada pada denah.")
         if(pose==null || nowMs<pose.timeMs || nowMs-pose.timeMs>1800)
             return NavigationDecision(null,"Posisi awal belum tersedia atau sudah kedaluwarsa. Dapatkan pengamatan baru.")
+        if (pose.method == "visual_reference") {
+            val route = map.route(pose.position, destination, allowDraft = true)
+                ?: return NavigationDecision(null, "Perkiraan rute belum tersedia: posisi atau tujuan tidak terhubung pada denah draft.")
+            return NavigationDecision(route, ReferenceRoutePreview.message(route, map.strideM, pose.headingDegrees, stored = false), pacedSpeech = true)
+        }
         if(headingDegrees==null || !headingDegrees.isFinite())
             return NavigationDecision(null,"Arah hadap belum dikalibrasi atau sensor tidak siap. Arahan berjalan ditolak.")
         if(pose.experimental && !allowDraft)return NavigationDecision(null,"Posisi eksperimen tidak boleh dipakai sebagai posisi navigasi tervalidasi.")
         val route=map.route(pose.position,destination,allowDraft=allowDraft)
             ?:return NavigationDecision(null,"Rute ditolak: denah belum terverifikasi, posisi di luar jalur, atau tujuan belum dipetakan.")
-        val prefix=if(allowDraft || pose.experimental || route.previewOnly)"SIMULASI EKSPERIMEN, bukan panduan berjalan tervalidasi. " else ""
-        return NavigationDecision(route,prefix+route.firstInstruction(headingDegrees,map.strideM))
+        val prefix=if(allowDraft || pose.experimental || route.previewOnly)"Perkiraan eksperimen, bukan panduan berjalan tervalidasi. " else ""
+        return NavigationDecision(route,prefix+route.firstInstruction(headingDegrees,map.strideM), pacedSpeech = prefix.isNotEmpty())
     }
 }
 

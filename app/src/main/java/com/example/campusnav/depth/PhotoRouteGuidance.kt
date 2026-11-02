@@ -26,7 +26,7 @@ object PhotoRouteGuidance {
 
     fun narration(map: MetricMap, pose: PoseEstimate, route: MetricRoute): String {
         val totalSteps = route.walkingLegs(map.strideM).sumOf { it.steps }
-        val steps = instructions(route, pose.headingDegrees, map.strideM).joinToString(" ")
+        val steps = if (pose.method == "visual_reference") "Arah kamera tidak terukur; instruksi belok tidak tersedia." else instructions(route, pose.headingDegrees, map.strideM).joinToString(" ")
         val extrapolation = if (pose.rangeExtrapolated) "Jarak diekstrapolasi di luar rentang kalibrasi kelas; hasil lebih tidak pasti. " else ""
         return "Estimasi posisi dari foto: X ${meters(pose.position.x)}, Y ${meters(pose.position.y)}. " +
             "Menuju ${route.destination.name}, sekitar $totalSteps langkah. " +
