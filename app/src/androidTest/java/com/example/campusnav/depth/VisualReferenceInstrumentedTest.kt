@@ -10,6 +10,23 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class VisualReferenceInstrumentedTest {
+    @Test fun tableReferenceTimingAndDirection() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val map = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
+        val image = instrumentation.context.assets.open("visual_reference_meja.jpg").use { BitmapFactory.decodeStream(it) }
+        try {
+            val start = android.os.SystemClock.elapsedRealtime()
+            VisualReferenceLocalizer(context).use { matcher ->
+                val loaded = android.os.SystemClock.elapsedRealtime()
+                val known = matcher.match(image, map)
+                val elapsed = android.os.SystemClock.elapsedRealtime() - loaded
+                println("Meja reference: init=${loaded - start}ms, match=${elapsed}ms, result=${known.message}")
+                assertEquals(90.0, known.heading!!, 0.0)
+            }
+        } finally { image.recycle() }
+    }
+
     @Test fun blankAndKnownReferenceAreHandledWithoutSensor() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val map = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })

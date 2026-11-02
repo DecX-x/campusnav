@@ -102,6 +102,7 @@ class LivePhotoVoiceReplayTest {
             val ref = VisualDirection(references.getValue(name), "Uji: arah referensi yang sama")
             val observation = listOf(1000L, 1500L, 2000L).map { runFrame(session, frame, it, ref) }.last()
             val pose = observation.pose
+            println("Replay $name: ${if (pose == null) observation.message else "posisi eksperimen tersedia"}")
             if (pose == null) { reasons[observation.message] = (reasons[observation.message] ?: 0) + 1; continue }
             positions++
             assertEquals(name, "visual_reference", pose.method)

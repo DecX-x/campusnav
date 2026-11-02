@@ -62,6 +62,8 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         private set
     var route by mutableStateOf<MetricRoute?>(null)
         private set
+    var destination by mutableStateOf<MetricItem?>(null)
+        private set
     var status by mutableStateOf("Memuat model YOLO…")
         private set
     var instruction by mutableStateOf("Ucapkan tujuan. YOLO akan mendeteksi landmark; atur denah dan kalibrasi melalui Pengaturan.")
@@ -98,6 +100,14 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
             catch (e: LinkageError) { publishError("Runtime YOLO tidak kompatibel: ${e.message}") }
             catch (e: Exception) { publishError("Model YOLO gagal dimuat: ${e.message}") }
         }
+        // Load references independently of the first camera observation. A single
+        // worker owns the localizer and closes it after any queued work completes.
+        visualExecutor.execute {
+            visualInitAttempted = true
+            try { visualLocalizer = VisualReferenceLocalizer(context) }
+            catch (e: LinkageError) { visualInitError = e.message }
+            catch (e: Exception) { visualInitError = e.message }
+        }
     }
 
     fun resume(inSettings: Boolean = false) {
@@ -132,7 +142,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         File(context.filesDir, "object_depth_map.json").writeText(text)
         enabled.set(false)
         clearDetectionAndPositionLocks()
-        map = checked; landmarkId = null; navigator.reset(); heading.close(); heading.start(); invalidate()
+        map = checked; landmarkId = null; navigator.reset(); destination = null; heading.close(); heading.start(); invalidate()
         preferences.edit().remove("landmark").apply()
         executor.execute { session = null; processedConfig = null }
         status = "Denah ${checked.name} dimuat (${if (checked.ready) "terkonfirmasi" else "DRAFT"}). Kalibrasikan arah kamera."
@@ -140,6 +150,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     fun handleVoice(text: String): NavigationDecision {
         val currentHeading: Double? = null // The reference heading is never a measured walking direction.
         val decision = navigator.handle(map, text, pose, SystemClock.elapsedRealtime(), currentHeading, experimental, lockedPosition)
+        destination = map?.items?.singleOrNull { it.id == navigator.destinationId && it.type == "room" }
         route = decision.activeWalkingRoute(); instruction = decision.message
         routeHeading = if (route != null) currentHeading else null
         return decision
@@ -176,7 +187,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     fun applyPhotoDemo(photoFrame: DetectionFrame, photoPose: PoseEstimate, photoRoute: MetricRoute?, spokenText: String) {
         photoDemoActive = true
         visualGate.invalidate()
-        enabled.set(false); heading.close(); session?.reset(); navigator.reset()
+        enabled.set(false); heading.close(); session?.reset(); navigator.reset(); destination = null
         frame = photoFrame; pose = photoPose; route = photoRoute
         inferredLandmarkId = photoPose.landmarkId
         status = (if (photoPose.method == "visual_reference") "Foto input · posisi eksperimen tanpa sensor · arah referensi adalah asumsi" else "Foto input · estimasi satu foto · arah ${"%.1f".format(java.util.Locale.US, photoPose.headingDegrees)}°") +
@@ -191,7 +202,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         if (!photoDemoActive) return
         photoDemoActive = false
         frame = null; pose = null; route = null; inferredLandmarkId = null; observationMs = 0L
-        session?.reset(); navigator.reset(); tts.stop()
+        session?.reset(); navigator.reset(); destination = null; tts.stop()
         status = "Kembali ke kamera live. Tunggu pengamatan baru."
         instruction = "Kamera live aktif. Dapatkan posisi baru sebelum meminta arahan."
         enabled.set(true); heading.start()
@@ -283,8 +294,11 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
                 if (!disposed.get() && enabled.get() && config.get() == snapshot &&
                     (token == null || visualGate.isCurrent(token))) {
                     // Never publish a pose after its source frame expires on the main queue.
-                    val freshResult = if (SystemClock.elapsedRealtime() - now <= 1800) result else DepthResult(null, "Pengamatan visual kedaluwarsa.")
-                    pose = freshResult.pose; status = freshResult.message; observationMs = now
+                    val freshResult = freshVisualResult(result, now, SystemClock.elapsedRealtime())
+                    pose = freshResult.pose; status = freshResult.message
+                    // Failure messages are diagnostic, not expiring observations.
+                    // Keep the actual reason visible until a newer result arrives.
+                    observationMs = if (freshResult.pose != null) now else 0L
                     lockedPosition = positionLock.observe(freshResult.pose, SystemClock.elapsedRealtime())
                     inferredLandmarkId = live.landmarkId
                     val currentHeading: Double? = null // A reference direction is never walking guidance.

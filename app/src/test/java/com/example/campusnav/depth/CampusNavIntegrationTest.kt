@@ -122,6 +122,24 @@ class CampusNavIntegrationTest {
         assertEquals("actual-b58", map.copy(items = map.items + real).destinationForVoice("ke b58")?.id)
         assertNull(map.copy(items = map.items + real.copy(position = null)).destinationForVoice("ke b58"))
     }
+    @Test fun `voice destination supplies target and signed coordinate difference until cancelled`() {
+        val map = map()
+        val navigator = MetricVoiceNavigator(RecordingTts())
+        val origin = MetricPoint(31.0, 26.0)
+        val locked = LockedPosition(origin, "hydrant", 1000, 0.0)
+        assertNull(navigator.destinationId)
+
+        navigator.handle(map, "bawa saya ke b58", null, 10000, null, true, locked)
+        val destination = map.items.single { it.id == navigator.destinationId }
+        assertEquals("Ruangan B508", destination.name)
+        assertEquals(MetricPoint(31.0, 7.0), destination.position)
+        assertEquals(MetricPoint(0.0, -19.0), coordinateTranslation(origin, destination.position))
+
+        navigator.handle(map, "batalkan navigasi", null, 11000, null, true, locked)
+        assertNull(navigator.destinationId)
+        navigator.handle(map, "ke b59", null, 12000, null, true, locked)
+        assertNull(navigator.destinationId)
+    }
     @Test fun `historic locked position gives spoken simulation not an active route`() {
         val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts)
         val map = map(); val old = LockedPosition(MetricPoint(31.89, 26.0), "hydrant", 1000)

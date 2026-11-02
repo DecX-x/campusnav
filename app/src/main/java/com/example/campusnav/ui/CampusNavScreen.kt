@@ -99,7 +99,9 @@ import com.example.campusnav.sensors.LiveEnvironmentSnapshot
 import com.example.campusnav.ui.theme.CampusNavTheme
 import com.example.campusnav.depth.DetectionFrame
 import com.example.campusnav.depth.MetricMap
+import com.example.campusnav.depth.MetricPoint
 import com.example.campusnav.depth.MetricRoute
+import com.example.campusnav.depth.coordinateTranslation
 import com.example.campusnav.depth.PoseEstimate
 import com.example.campusnav.depth.PhotoNavigationResult
 import com.example.campusnav.depth.PhotoRouteGuidance
@@ -398,7 +400,6 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         if (homePhotoDemo == null) {
             LocationBadge(
                 depth = depth,
-                liveEnvironment = liveEnvironment,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
@@ -537,7 +538,6 @@ private fun YoloBoxOverlay(frame: DetectionFrame?) {
 @Composable
 private fun LocationBadge(
     depth: CampusYoloRuntime,
-    liveEnvironment: LiveEnvironmentSnapshot,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -547,26 +547,29 @@ private fun LocationBadge(
             .border(1.dp, Hairline, RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = "Koordinat kamera · ${if (depth.pose?.experimental == true) "eksperimen" else "YOLO"}",
-                color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(text = depth.pose?.let { "X ${"%.2f".format(it.position.x)} m · Y ${"%.2f".format(it.position.y)} m" }
-                ?: "X — · Y — · menunggu posisi yang valid", color = Color.White, fontSize = 13.sp)
-            if (depth.pose?.method == "corridor_centerline") Text("Garis tengah · Ruas ${depth.map?.segmentIdAt(depth.pose!!.position) ?: "?"} · arah foto menentukan ruas", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
-            if (depth.pose?.method == "visual_reference") Text("Foto + referensi · tanpa sensor untuk posisi · belum tervalidasi", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
-            Text(text = depth.status, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 3)
-            depth.lockedDetection?.let { locked ->
-                Text(
-                    text = "TERKUNCI: ${locked.label} ${(locked.confidence * 100).toInt()}% · hasil sebelumnya, bukan posisi live",
-                    color = Color(0xffffd28b), fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val live = depth.pose?.position
+            fun displayed(point: MetricPoint?) = point?.takeIf { it.finite() }?.let {
+                fun round(value: Double) = java.math.BigDecimal.valueOf(value).setScale(2, java.math.RoundingMode.HALF_UP).toDouble()
+                MetricPoint(round(it.x), round(it.y))
             }
-            depth.lockedPosition?.let { locked ->
-                Text(
-                    text = "POSISI TERKUNCI TERAKHIR: X ${"%.2f".format(java.util.Locale.US, locked.position.x)} m · Y ${"%.2f".format(java.util.Locale.US, locked.position.y)} m",
-                    color = Color(0xffffd28b), fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                )
-                Text("Snapshot eksperimen, bukan posisi live. Hanya untuk simulasi, bukan panduan berjalan.", color = Color(0xffffd28b), fontSize = 10.sp)
+            val origin = displayed(live ?: depth.lockedPosition?.position)
+            val destination = depth.destination
+            val destinationPoint = displayed(destination?.position)
+            fun pointText(point: MetricPoint?) = point?.let {
+                "(${"%.2f".format(java.util.Locale.US, it.x)}, ${"%.2f".format(java.util.Locale.US, it.y)}) m"
+            } ?: "(—, —)"
+            Text("Koordinat asal (x₁, y₁)", color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
+            Text(pointText(origin), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            if (origin != null) Text(if (live != null) "Estimasi visual" else "Posisi tersimpan · bukan live",
+                color = Color(0xffffd28b), fontSize = 12.sp)
+            else Text(depth.status, color = Color.White.copy(alpha = .8f), fontSize = 12.sp, maxLines = 3)
+            if (destination != null) {
+                Text("Tujuan · ${destination.name} (x₂, y₂)", color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
+                Text(pointText(destinationPoint), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Translasi (x₂−x₁, y₂−y₁)", color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
+                Text(pointText(coordinateTranslation(origin, destinationPoint)), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Selisih koordinat, bukan jarak rute", color = Color.White.copy(alpha = .75f), fontSize = 12.sp)
             }
             if (depth.lockedDetection != null || depth.lockedPosition != null) {
                 Text(
@@ -575,34 +578,6 @@ private fun LocationBadge(
                         .semantics { contentDescription = "Lepas kunci dan deteksi ulang" }
                         .padding(vertical = 6.dp),
                     color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                )
-            }
-            depth.frame?.let { frame ->
-                Text(text = frame.boxes.take(4).joinToString(" · ") { "${it.label} ${(it.confidence * 100).toInt()}%" }.ifBlank { "Belum ada objek yang terdeteksi" },
-                    color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
-            }
-            if (depth.unmappedDetectionClasses.isNotEmpty()) Text(
-                text = "Belum dipetakan: ${depth.unmappedDetectionClasses.joinToString()}. Tambahkan koordinat kelas ini di Denah Studio → import JSON.",
-                color = Color(0xffffd28b), fontSize = 10.sp)
-            Text(
-                text = "Langkah sesi: ${liveEnvironment.steps} · ${liveEnvironment.stepSource}",
-                color = Color.White.copy(alpha = 0.78f),
-                fontSize = 10.sp,
-            )
-            liveEnvironment.location?.let { fix ->
-                val accuracy = if (fix.accuracyMeters.isFinite()) "±${fix.accuracyMeters.toInt()} m" else "akurasi n/a"
-                Text(
-                    text = "${fix.provider}: ${"%.5f".format(fix.latitude)}, ${"%.5f".format(fix.longitude)} · $accuracy",
-                    color = Color.White.copy(alpha = 0.78f),
-                    fontSize = 10.sp,
-                )
-            }
-            val registeredCount = liveEnvironment.sensors.count { it.registered }
-            if (liveEnvironment.sensors.isNotEmpty()) {
-                Text(
-                    text = "Sensor live: $registeredCount/${liveEnvironment.sensors.size} terdaftar${liveEnvironment.message.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()}",
-                    color = Color.White.copy(alpha = 0.68f),
-                    fontSize = 9.sp,
                 )
             }
         }
