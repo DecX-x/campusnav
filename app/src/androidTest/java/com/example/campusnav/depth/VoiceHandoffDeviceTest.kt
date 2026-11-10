@@ -13,6 +13,44 @@ import java.util.concurrent.TimeUnit
 /** Real device TTS and planner. A transcript is injected: this is not a microphone-ASR test. */
 @RunWith(AndroidJUnit4::class)
 class VoiceHandoffDeviceTest {
+    @Test fun b508LabelPreviewRunsThroughDeviceTtsForInjectedPosition() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val mapText = context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() }
+        val labelText = context.assets.open("object_depth/room_side_labels.json").bufferedReader().use { it.readText() }
+        val map = MetricMap.parse(mapText)
+        val labels = RoomSideLabels.parse(labelText, mapText)
+        val initialized = CountDownLatch(1)
+        val finished = CountDownLatch(1)
+        val utterances = Collections.synchronizedList(mutableListOf<String>())
+        lateinit var engine: AndroidTtsEngine
+        lateinit var navigator: MetricVoiceNavigator
+        instrumentation.runOnMainSync {
+            engine = AndroidTtsEngine(context) { if (it) initialized.countDown() }
+            engine.onUtteranceEvent = { _, event -> utterances.add(event) }
+            engine.onPlaybackChanged = { playing -> if (!playing) finished.countDown() }
+            navigator = MetricVoiceNavigator(engine, labels)
+            engine.init { }
+        }
+        try {
+            assertTrue("TTS initialization failed", initialized.await(30, TimeUnit.SECONDS))
+            instrumentation.runOnMainSync {
+                val lock = LockedPosition(MetricPoint(31.0, 6.0), "hydrant", 1000, 90.0)
+                val decision = navigator.handle(map, "ke b508", null, 10000, null, true, lock)
+                assertEquals("A", navigator.destinationId)
+                assertTrue(decision.message, decision.message.contains("Perkiraan"))
+                assertTrue(decision.message, decision.message.contains("pintu Ruangan B508 di kanan"))
+                assertNull(decision.activeWalkingRoute())
+                assertTrue(engine.isSpeaking())
+            }
+            assertTrue("B508 speech did not finish", finished.await(90, TimeUnit.SECONDS))
+            assertTrue("No TTS completion: $utterances", utterances.contains("done"))
+            assertFalse("TTS error: $utterances", utterances.contains("error"))
+        } finally {
+            instrumentation.runOnMainSync { engine.release() }
+        }
+    }
+
     @Test fun pacedSpeechKeepsPlaybackActiveAcrossSilence() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val initialized = CountDownLatch(1)

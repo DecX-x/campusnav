@@ -118,6 +118,13 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
             .replace(Regex("^(?:bawa saya ke|antar saya ke|tolong antar ke|tolong arahkan ke|arahkan saya ke|navigasi ke|mulai navigasi ke|pergi ke|tujuan saya ke|tujuan saya|tolong ke|mau ke|ingin ke|ke)\\s+"), "")
             .trim()
         if(text.isBlank() || Regex("(?:^| )(jangan|bukan|tidak|gak|nggak|atau|maupun)(?: |$)").containsMatchIn(text))return null
+        // Resolve aliases by the room's actual name, never by a reusable map ID.
+        // Include unplaced duplicates when checking ambiguity, then reject them.
+        fun namedRoom(name: String): MetricItem? = items
+            .filter { it.type == "room" && normalize(it.name) == name }
+            .singleOrNull()?.takeIf { it.position != null && it.waypointNodeId != null }
+        val exactRooms = items.filter { it.type == "room" && normalize(it.name) == text }
+        if (exactRooms.isNotEmpty()) return exactRooms.singleOrNull()?.takeIf { it.position != null && it.waypointNodeId != null }
         // Observed ASR omission: "B58" for B508. Do not override a real B58
         // room, and only use the correction on a map that actually names B508.
         if (Regex("^(?:(?:ruang|ruangan|lab) )?b\\s*58$").matches(text)) {
@@ -125,15 +132,14 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
                 (normalize(it.id).replace(" ", "") == "b58" ||
                     normalize(it.name).replace(" ", "") in setOf("b58", "ruangb58", "ruanganb58", "labb58")) }
             if (realB58.isNotEmpty()) return realB58.singleOrNull()?.takeIf { it.position != null && it.waypointNodeId != null }
-            return items.singleOrNull { it.id == "A" && it.type == "room" && normalize(it.name) == "ruangan b508" && it.position != null && it.waypointNodeId != null }
+            return namedRoom("ruangan b508")
         }
         // Some Indonesian ASR services transcribe the spoken letter B as "beri".
         // Only correct a complete, known room-number expression; never fuzzy-match
         // an arbitrary number or a sentence containing multiple destinations.
         val spokenRoom = Regex("^(?:(?:ruang|ruangan|lab) )?(?:b|be|beri)\\s*(508|506|504)$").matchEntire(text)
         if (spokenRoom != null) {
-            val id = when (spokenRoom.groupValues[1]) { "508" -> "A"; "506" -> "C"; else -> "D" }
-            return items.singleOrNull { it.id == id && it.type == "room" && it.position != null && it.waypointNodeId != null }
+            return namedRoom("ruangan b${spokenRoom.groupValues[1]}")
         }
         val aliases=mapOf(
             "A" to listOf("lab informatika","laboratorium informatika","lab komputer","lab komputer informatika","b508","b 508","lab b 508", "ruang b508", "ruang b 508", "ruangan b 508", "b 5 0 8", "ruangan b 5 0 8", "b lima nol delapan", "be lima nol delapan", "ruangan b lima nol delapan", "ruangan be lima nol delapan"),
@@ -145,14 +151,19 @@ data class MetricMap(val name: String, val ready: Boolean, val warnings: List<St
             "L" to listOf("kantor dp","ruang dp","dp"),
             "M" to listOf("kantor informatika","ruang informatika","web informatika","web kantor informatika"),
         )
+        val canonicalNames = mapOf("A" to "ruangan b508", "B" to "lab broadcasting", "C" to "ruangan b506",
+            "D" to "ruangan b504", "E" to "lab psikologi", "F" to "lab dkv", "L" to "kantor dp", "M" to "kantor informatika")
         val aliasMatches = aliases.filterValues { entries->entries.any{normalize(it)==text} }.keys
-            .mapNotNull { id->items.singleOrNull{it.id==id && it.type=="room" && it.position!=null && it.waypointNodeId!=null} }
+            .mapNotNull { id -> namedRoom(canonicalNames.getValue(id)) }
         if (aliasMatches.isNotEmpty()) return aliasMatches.singleOrNull()
         // An unknown spaced B-room number must not be mistaken for map ID B.
         if (Regex("(?:^| )(?:ruang|ruangan) (?:b|be) (?:[0-9]+|nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|ratus)(?: |$)").containsMatchIn(text)) return null
         return destination(text)
     }
     fun route(start: MetricPoint, destination: MetricItem, allowDraft: Boolean = false, maxSnapM: Double = 1.5): MetricRoute? {
+        // V2 is a visual-review build: neither the old graph nor the new sketch
+        // has been validated for walking. Block every caller, including imports.
+        if (BuildConfigV2.reviewOnly) return null
         if (!start.finite() || (!ready && !allowDraft) || destination.waypointNodeId==null || !maxSnapM.isFinite() || maxSnapM<0) return null
         if(items.none { it==destination && it.type=="room" && it.position!=null })return null
         val nodeMap=nodes.associate { it.id to it.point }.toMutableMap()

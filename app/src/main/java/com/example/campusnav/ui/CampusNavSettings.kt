@@ -27,6 +27,7 @@ internal fun CampusNavSettings(
 ) {
     val context = LocalContext.current
     var photoTest by remember(startPhotoTest) { mutableStateOf(startPhotoTest) }
+    var reviewB5 by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
     val importMap = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) try {
@@ -39,6 +40,10 @@ internal fun CampusNavSettings(
         } catch (e: Exception) { notice = "Import ditolak: ${e.message}" }
     }
     val map = depth.map
+    if (reviewB5) {
+        B5ReviewScreen(onBack = { reviewB5 = false }, preview = depth.b5Preview)
+        return
+    }
     if (photoTest && map != null) {
         ObjectDepthTestScreen(map, depth.profiles, onBack = { if (startPhotoTest) onClose() else photoTest = false },
             initialLandmarkId = null, initialFov = depth.fovText, initialExperimental = true,
@@ -50,7 +55,9 @@ internal fun CampusNavSettings(
     BackHandler(onBack = onClose)
     Column(Modifier.fillMaxSize().background(Color(0xfff0f6f3)).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = onClose) { Text("← Kembali ke CampusNav") }
-        Text("Pengaturan CampusNav", style = MaterialTheme.typography.headlineSmall)
+        Text("Pengaturan CampusNav v2", style = MaterialTheme.typography.headlineSmall)
+        Text("DRAFT: ORB dan objek B5 dipakai untuk estimasi eksperimen. Rute hanya simulasi visual; navigasi dan arahan berjalan belum tersedia. Jika pernah mengimpor peta, periksa nama peta aktif di bawah.", color = MaterialTheme.colorScheme.error)
+        Button(onClick = { reviewB5 = true }) { Text("Lihat denah B5 & titik pilihan") }
         Text("ASR Android & TTS tetap aktif pada alur utama. Visi: YOLO26n + denah metrik.")
         Button(enabled = map != null, onClick = { photoTest = true }) { Text("Uji gambar & tujuan") }
         OutlinedButton(onClick = { importMap.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("Import / perbarui denah JSON") }
@@ -74,7 +81,7 @@ internal fun CampusNavSettings(
             Text("Contoh Ruas 03: jika berdiri di garis mendatar dan printer di denah berada di kiri, arah kamera = Kiri 180°. Atas 90° menunjuk ruas vertikal, sehingga solver dapat memilih Ruas 02.", style = MaterialTheme.typography.bodySmall)
             Text(depth.status)
             Text("Koordinat koridor dihitung otomatis setelah arah dikalibrasi. FOV manual tidak diperlukan; hasil merupakan perkiraan di garis tengah jalur.")
-            Row { Checkbox(checked = depth.experimental, onCheckedChange = depth::updateExperimental); Text("Izinkan arahan suara SIMULASI dari estimasi koridor. Bukan navigasi lapangan tervalidasi; identitas fisik, crop/lensa dan jarak horizontal masih berupa asumsi.", Modifier.padding(top = 10.dp)) }
+            Text("Mode navigasi suara tidak aktif pada build ini; hasil visual adalah eksperimen.")
         } }
         Card { Column(Modifier.padding(14.dp)) {
             Text("Ruangan pada denah", style = MaterialTheme.typography.titleMedium)

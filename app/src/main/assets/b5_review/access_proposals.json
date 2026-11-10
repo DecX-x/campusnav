@@ -1,0 +1,466 @@
+{
+  "schema": "campusnav.b5.access-proposals",
+  "version": 1,
+  "warning": "Usulan garis terdekat di gambar; bukan akses terverifikasi atau instruksi navigasi.",
+  "sourceSketch": "b5-jalur-revisi-06.json",
+  "sourceDestinations": "campusnav-b5-destinasi-draft (3).json",
+  "proposals": [
+    {
+      "id": "A",
+      "name": "Ruangan B508",
+      "door": {
+        "x": 538,
+        "y": 368.6
+      },
+      "corridor": {
+        "x": 524.0,
+        "y": 368.6
+      },
+      "distancePx": 14.0,
+      "lineId": "route-1794139195185-3rmys",
+      "tiedLineIds": [
+        "route-1794139195185-3rmys"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "B",
+      "name": "Lab Broadcasting",
+      "door": {
+        "x": 538.4,
+        "y": 359.5
+      },
+      "corridor": {
+        "x": 524.0,
+        "y": 359.5
+      },
+      "distancePx": 14.399999999999977,
+      "lineId": "route-1794139195185-3rmys",
+      "tiedLineIds": [
+        "route-1794139195185-3rmys"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "C",
+      "name": "Ruangan B506",
+      "door": {
+        "x": 537.9,
+        "y": 291.2
+      },
+      "corridor": {
+        "x": 524.0,
+        "y": 291.2
+      },
+      "distancePx": 13.899999999999977,
+      "lineId": "route-1794139195185-3rmys",
+      "tiedLineIds": [
+        "route-1794139195185-3rmys"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "D",
+      "name": "Ruangan B504",
+      "door": {
+        "x": 565.5,
+        "y": 176.4
+      },
+      "corridor": {
+        "x": 565.5,
+        "y": 205.0
+      },
+      "distancePx": 28.599999999999994,
+      "lineId": "draft-visual-rev05-15",
+      "tiedLineIds": [
+        "draft-visual-rev05-15"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "E",
+      "name": "Lab Psikologi",
+      "door": {
+        "x": 474.3,
+        "y": 316.6
+      },
+      "corridor": {
+        "x": 474.3,
+        "y": 321.0
+      },
+      "distancePx": 4.399999999999977,
+      "lineId": "draft-visual-rev05-10",
+      "tiedLineIds": [
+        "draft-visual-rev05-10"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "F",
+      "name": "Lab DKV",
+      "door": {
+        "x": 409.6,
+        "y": 316.1
+      },
+      "corridor": {
+        "x": 409.6,
+        "y": 321.0
+      },
+      "distancePx": 4.899999999999977,
+      "lineId": "draft-visual-rev05-10",
+      "tiedLineIds": [
+        "draft-visual-rev05-10"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-room-center-right",
+      "name": "B503",
+      "door": {
+        "x": 580.4,
+        "y": 177
+      },
+      "corridor": {
+        "x": 580.0,
+        "y": 205.0
+      },
+      "distancePx": 28.00285699709942,
+      "lineId": "draft-visual-rev05-15",
+      "tiedLineIds": [
+        "draft-visual-rev05-15"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right1",
+      "name": "Musholla",
+      "door": {
+        "x": 474.9,
+        "y": 344
+      },
+      "corridor": {
+        "x": 481.0,
+        "y": 344.0
+      },
+      "distancePx": 6.100000000000023,
+      "lineId": "draft-visual-rev05-11",
+      "tiedLineIds": [
+        "draft-visual-rev05-11"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right2",
+      "name": "Toilet Pria",
+      "door": {
+        "x": 441.5,
+        "y": 378.5
+      },
+      "corridor": {
+        "x": 441.5,
+        "y": 370.0
+      },
+      "distancePx": 8.5,
+      "lineId": "draft-visual-rev05-12",
+      "tiedLineIds": [
+        "draft-visual-rev05-12"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right3",
+      "name": "Toilet Wanita",
+      "door": {
+        "x": 502.9,
+        "y": 377.8
+      },
+      "corridor": {
+        "x": 502.9,
+        "y": 370.0
+      },
+      "distancePx": 7.800000000000011,
+      "lineId": "draft-visual-rev05-13",
+      "tiedLineIds": [
+        "draft-visual-rev05-13"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794134332285-queyr",
+      "name": "Ruang Sekretariat FTD",
+      "door": {
+        "x": 209.1,
+        "y": 277.7
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 277.7
+      },
+      "distancePx": 19.099999999999994,
+      "lineId": "draft-visual-rev05-00",
+      "tiedLineIds": [
+        "draft-visual-rev05-00"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794134347867-xx52g",
+      "name": "Ruang Rapat FTD",
+      "door": {
+        "x": 200.5,
+        "y": 245.4
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 245.4
+      },
+      "distancePx": 10.5,
+      "lineId": "draft-visual-rev05-00",
+      "tiedLineIds": [
+        "draft-visual-rev05-00"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794134352990-qc4rb",
+      "name": "Ruang Dekan",
+      "door": {
+        "x": 200.4,
+        "y": 189.7
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 189.7
+      },
+      "distancePx": 10.400000000000006,
+      "lineId": "draft-visual-rev05-00",
+      "tiedLineIds": [
+        "draft-visual-rev05-00"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794134377943-i2eha",
+      "name": "Ruang Rapat",
+      "door": {
+        "x": 267,
+        "y": 325.3
+      },
+      "corridor": {
+        "x": 267.0,
+        "y": 313.0
+      },
+      "distancePx": 12.300000000000011,
+      "lineId": "draft-visual-rev05-06",
+      "tiedLineIds": [
+        "draft-visual-rev05-06"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794134387454-p4bob",
+      "name": "Prodi DKV",
+      "door": {
+        "x": 282.4,
+        "y": 324.4
+      },
+      "corridor": {
+        "x": 282.4,
+        "y": 313.0
+      },
+      "distancePx": 11.399999999999977,
+      "lineId": "draft-visual-rev05-06",
+      "tiedLineIds": [
+        "draft-visual-rev05-06"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181729818-9v93g",
+      "name": "Prodi Teknik Sipil",
+      "door": {
+        "x": 278.4,
+        "y": 300.7
+      },
+      "corridor": {
+        "x": 278.4,
+        "y": 313.0
+      },
+      "distancePx": 12.300000000000011,
+      "lineId": "draft-visual-rev05-06",
+      "tiedLineIds": [
+        "draft-visual-rev05-06"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181752798-n5abl",
+      "name": "Pantry",
+      "door": {
+        "x": 321.9,
+        "y": 338
+      },
+      "corridor": {
+        "x": 323.0,
+        "y": 321.0
+      },
+      "distancePx": 17.035551062410633,
+      "lineId": "draft-visual-rev05-07",
+      "tiedLineIds": [
+        "draft-visual-rev05-07",
+        "draft-visual-rev05-08"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181784374-7gznm",
+      "name": "Prodi Desain Produk",
+      "door": {
+        "x": 181.4,
+        "y": 397.1
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 397.1
+      },
+      "distancePx": 8.599999999999994,
+      "lineId": "draft-visual-rev05-05",
+      "tiedLineIds": [
+        "draft-visual-rev05-05"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181792802-acwdu",
+      "name": "Prodi Sistem informasi",
+      "door": {
+        "x": 181.5,
+        "y": 332.4
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 332.4
+      },
+      "distancePx": 8.5,
+      "lineId": "draft-visual-rev05-05",
+      "tiedLineIds": [
+        "draft-visual-rev05-05"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181799189-arbli",
+      "name": "Ruang Kantor",
+      "door": {
+        "x": 181.7,
+        "y": 268
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 268.0
+      },
+      "distancePx": 8.300000000000011,
+      "lineId": "draft-visual-rev05-00",
+      "tiedLineIds": [
+        "draft-visual-rev05-00"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181804161-qpeb4",
+      "name": "Prodi Informatika",
+      "door": {
+        "x": 181.6,
+        "y": 198
+      },
+      "corridor": {
+        "x": 190.0,
+        "y": 198.0
+      },
+      "distancePx": 8.400000000000006,
+      "lineId": "draft-visual-rev05-00",
+      "tiedLineIds": [
+        "draft-visual-rev05-00"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181845228-4jf12",
+      "name": "Prodi PPAR",
+      "door": {
+        "x": 174.1,
+        "y": 111.2
+      },
+      "corridor": {
+        "x": 180.0,
+        "y": 116.0
+      },
+      "distancePx": 7.60591874792257,
+      "lineId": "draft-visual-rev05-02",
+      "tiedLineIds": [
+        "draft-visual-rev05-02"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794181849671-hnn42",
+      "name": "Prodi Arsitektur",
+      "door": {
+        "x": 213.3,
+        "y": 112.4
+      },
+      "corridor": {
+        "x": 210.0,
+        "y": 116.0
+      },
+      "distancePx": 4.883646178829915,
+      "lineId": "draft-visual-rev05-04",
+      "tiedLineIds": [
+        "draft-visual-rev05-04"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    },
+    {
+      "id": "custom-sketch-user-1794182565094-7onud",
+      "name": "Ruang Wakil Dekan",
+      "door": {
+        "x": 216.4,
+        "y": 139
+      },
+      "corridor": {
+        "x": 210.0,
+        "y": 139.0
+      },
+      "distancePx": 6.400000000000006,
+      "lineId": "draft-visual-rev05-04",
+      "tiedLineIds": [
+        "draft-visual-rev05-04"
+      ],
+      "sourceAccess": null,
+      "status": "usulan-belum-diperiksa"
+    }
+  ]
+}

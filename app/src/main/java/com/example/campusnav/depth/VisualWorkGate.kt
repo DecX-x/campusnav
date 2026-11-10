@@ -2,9 +2,9 @@ package com.example.campusnav.depth
 
 /** Expiry blocks old positions, but must not hide the reason a match failed. */
 fun freshVisualResult(result: DepthResult, frameTimeMs: Long, nowMs: Long): DepthResult {
-    if (result.pose == null) return result
-    return if (nowMs >= frameTimeMs && nowMs - frameTimeMs <= 1800) result
-    else DepthResult(null, "Pengamatan visual kedaluwarsa.")
+    if (nowMs >= frameTimeMs && nowMs - frameTimeMs <= 1800) return result
+    if (result.pose == null) return result.copy(candidates = emptyList())
+    return DepthResult(null, "Pengamatan visual kedaluwarsa.")
 }
 
 /** One bounded, rate-limited visual match; invalidated work must never publish. */

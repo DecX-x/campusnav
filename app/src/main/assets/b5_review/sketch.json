@@ -1,0 +1,696 @@
+{
+  "schema": "campusnav.reference-b5",
+  "version": 1,
+  "features": [
+    {
+      "id": "room-b506",
+      "name": "B506",
+      "kind": "room",
+      "rect": {
+        "x": 538,
+        "y": 224,
+        "width": 100,
+        "height": 74
+      },
+      "note": "Nama dikonfirmasi pengguna."
+    },
+    {
+      "id": "room-broadcast",
+      "name": "Lab Broadcasting",
+      "kind": "room",
+      "rect": {
+        "x": 538,
+        "y": 299,
+        "width": 100,
+        "height": 65
+      },
+      "note": "Nama dikonfirmasi pengguna."
+    },
+    {
+      "id": "room-b508",
+      "name": "B508",
+      "kind": "room",
+      "rect": {
+        "x": 538,
+        "y": 364,
+        "width": 100,
+        "height": 65
+      },
+      "note": "Nama dikonfirmasi pengguna."
+    },
+    {
+      "id": "room-center-left",
+      "name": "Lab Animasi",
+      "kind": "room",
+      "rect": {
+        "x": 361,
+        "y": 232,
+        "width": 82,
+        "height": 83
+      },
+      "note": "Batas dan identitas masih perlu dicek."
+    },
+    {
+      "id": "room-center-right",
+      "name": "B503",
+      "kind": "room",
+      "rect": {
+        "x": 443,
+        "y": 232,
+        "width": 65,
+        "height": 84
+      },
+      "note": "Batas dan identitas masih perlu dicek."
+    },
+    {
+      "id": "room-bottom-right1",
+      "name": "Musholla",
+      "kind": "room",
+      "rect": {
+        "x": 438,
+        "y": 338,
+        "width": 35,
+        "height": 28
+      },
+      "note": "Kandidat kasar; fungsi dan batas belum dipastikan."
+    },
+    {
+      "id": "room-bottom-right2",
+      "name": "Toilet Pria",
+      "kind": "room",
+      "rect": {
+        "x": 439,
+        "y": 376,
+        "width": 34,
+        "height": 53
+      },
+      "note": "Kandidat kasar; fungsi dan batas belum dipastikan."
+    },
+    {
+      "id": "room-bottom-right3",
+      "name": "Toilet Wanita",
+      "kind": "room",
+      "rect": {
+        "x": 474,
+        "y": 376,
+        "width": 34,
+        "height": 53
+      },
+      "note": "Kandidat kasar; fungsi dan batas belum dipastikan."
+    },
+    {
+      "id": "court",
+      "name": "Taman",
+      "kind": "area",
+      "rect": {
+        "x": 245,
+        "y": 103,
+        "width": 262,
+        "height": 129
+      },
+      "note": "Bidang biru pada gambar; fungsi balkon/halaman belum dipastikan."
+    },
+    {
+      "id": "stair-left",
+      "name": "Tangga kiri",
+      "kind": "stair",
+      "rect": {
+        "x": 115,
+        "y": 121,
+        "width": 35,
+        "height": 29
+      },
+      "note": "Simbol tangga pada gambar; akses belum diverifikasi."
+    },
+    {
+      "id": "stair-right",
+      "name": "Tangga kanan",
+      "kind": "stair",
+      "rect": {
+        "x": 601,
+        "y": 183,
+        "width": 36,
+        "height": 29
+      },
+      "note": "Simbol tangga pada gambar; akses belum diverifikasi."
+    },
+    {
+      "id": "stair-bottom",
+      "name": "Tangga bawah",
+      "kind": "stair",
+      "rect": {
+        "x": 357,
+        "y": 404,
+        "width": 42,
+        "height": 43
+      },
+      "note": "Simbol tangga pada gambar; akses belum diverifikasi."
+    },
+    {
+      "id": "user-1794134332285-queyr",
+      "name": "Ruang Sekretariat FTD",
+      "kind": "room",
+      "rect": {
+        "x": 209,
+        "y": 273,
+        "width": 37,
+        "height": 26
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794134340936-zd788",
+      "name": "Unknown",
+      "kind": "room",
+      "rect": {
+        "x": 202,
+        "y": 246,
+        "width": 44,
+        "height": 25
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794134347867-xx52g",
+      "name": "Ruang Rapat FTD",
+      "kind": "room",
+      "rect": {
+        "x": 202,
+        "y": 197,
+        "width": 42,
+        "height": 48
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794134352990-qc4rb",
+      "name": "Ruang Dekan",
+      "kind": "room",
+      "rect": {
+        "x": 202,
+        "y": 159,
+        "width": 41,
+        "height": 37
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794134377943-i2eha",
+      "name": "Ruang Rapat",
+      "kind": "room",
+      "rect": {
+        "x": 241,
+        "y": 324,
+        "width": 34,
+        "height": 29
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794134387454-p4bob",
+      "name": "Prodi DKV",
+      "kind": "room",
+      "rect": {
+        "x": 276,
+        "y": 327,
+        "width": 33,
+        "height": 100
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181722679-a9b4l",
+      "name": "Prodi Teknik Sipil",
+      "kind": "room",
+      "rect": {
+        "x": 311,
+        "y": 231,
+        "width": 50,
+        "height": 65
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181729818-9v93g",
+      "name": "Prodi Teknik Sipil",
+      "kind": "room",
+      "rect": {
+        "x": 245,
+        "y": 231,
+        "width": 65,
+        "height": 68
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181752798-n5abl",
+      "name": "Pantry",
+      "kind": "room",
+      "rect": {
+        "x": 310,
+        "y": 339,
+        "width": 17,
+        "height": 52
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181784374-7gznm",
+      "name": "Prodi Desain Produk",
+      "kind": "room",
+      "rect": {
+        "x": 117,
+        "y": 364,
+        "width": 63,
+        "height": 63
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181792802-acwdu",
+      "name": "Prodi Sistem informasi",
+      "kind": "room",
+      "rect": {
+        "x": 116,
+        "y": 300,
+        "width": 63,
+        "height": 63
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181799189-arbli",
+      "name": "Ruang Kantor",
+      "kind": "room",
+      "rect": {
+        "x": 115,
+        "y": 230,
+        "width": 64,
+        "height": 69
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181804161-qpeb4",
+      "name": "Prodi Informatika",
+      "kind": "room",
+      "rect": {
+        "x": 115,
+        "y": 165,
+        "width": 64,
+        "height": 65
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181845228-4jf12",
+      "name": "Prodi PPAR",
+      "kind": "room",
+      "rect": {
+        "x": 117,
+        "y": 37,
+        "width": 61,
+        "height": 71
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181849671-hnn42",
+      "name": "Prodi Arsitektur",
+      "kind": "room",
+      "rect": {
+        "x": 177,
+        "y": 37,
+        "width": 67,
+        "height": 71
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181916166-uxa2d",
+      "name": "B504",
+      "kind": "room",
+      "rect": {
+        "x": 509,
+        "y": 105,
+        "width": 62,
+        "height": 69
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181925908-veoeo",
+      "name": "B505",
+      "kind": "room",
+      "rect": {
+        "x": 573,
+        "y": 105,
+        "width": 63,
+        "height": 68
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181956926-fclwi",
+      "name": "Undiscovered",
+      "kind": "area",
+      "rect": {
+        "x": 197,
+        "y": 354,
+        "width": 76,
+        "height": 72
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181965605-lmlgd",
+      "name": "Undiscovered",
+      "kind": "area",
+      "rect": {
+        "x": 399,
+        "y": 338,
+        "width": 39,
+        "height": 92
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181976930-x5zm9",
+      "name": "Undiscovered",
+      "kind": "area",
+      "rect": {
+        "x": 480,
+        "y": 338,
+        "width": 28,
+        "height": 28
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794181987378-01q26",
+      "name": "Undiscovered",
+      "kind": "area",
+      "rect": {
+        "x": 312,
+        "y": 392,
+        "width": 43,
+        "height": 36
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794182565094-7onud",
+      "name": "Ruang Wakil Dekan",
+      "kind": "room",
+      "rect": {
+        "x": 218,
+        "y": 136,
+        "width": 26,
+        "height": 22
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794183155757-in9ri",
+      "name": "unknown",
+      "kind": "room",
+      "rect": {
+        "x": 202,
+        "y": 146,
+        "width": 15,
+        "height": 11
+      },
+      "note": "Kandidat dari gambar; belum dikalibrasi atau diverifikasi."
+    },
+    {
+      "id": "user-1794186036178-2v5jjvh",
+      "name": "Undiscovered",
+      "kind": "room",
+      "rect": {
+        "x": 328,
+        "y": 340,
+        "width": 29,
+        "height": 52
+      },
+      "note": "Area diarsir buatan pengguna; belum diverifikasi sebagai tembok atau jalur."
+    },
+    {
+      "id": "user-1794186043489-n0p4k75",
+      "name": "Undiscovered",
+      "kind": "room",
+      "rect": {
+        "x": 502,
+        "y": 367,
+        "width": 6,
+        "height": 8
+      },
+      "note": "Area diarsir buatan pengguna; belum diverifikasi sebagai tembok atau jalur."
+    }
+  ],
+  "anchors": [
+    {
+      "x": 524,
+      "y": 414
+    },
+    {
+      "x": 524,
+      "y": 205
+    }
+  ],
+  "mapPoints": [
+    {
+      "x": 31,
+      "y": 0
+    },
+    {
+      "x": 31,
+      "y": 26
+    }
+  ],
+  "routeLines": [
+    {
+      "id": "route-1794139195185-3rmys",
+      "name": "Jalur 1",
+      "start": {
+        "x": 524,
+        "y": 414
+      },
+      "end": {
+        "x": 524,
+        "y": 205
+      }
+    },
+    {
+      "id": "draft-visual-rev05-00",
+      "name": "DRAFT 01 - cek lapangan",
+      "start": {
+        "x": 190,
+        "y": 313
+      },
+      "end": {
+        "x": 190,
+        "y": 145
+      }
+    },
+    {
+      "id": "draft-visual-rev05-01",
+      "name": "DRAFT U kiri bawah - cek lapangan",
+      "start": {
+        "x": 190,
+        "y": 145
+      },
+      "end": {
+        "x": 180,
+        "y": 145
+      }
+    },
+    {
+      "id": "draft-visual-rev05-02",
+      "name": "DRAFT U kiri - cek lapangan",
+      "start": {
+        "x": 180,
+        "y": 145
+      },
+      "end": {
+        "x": 180,
+        "y": 116
+      }
+    },
+    {
+      "id": "draft-visual-rev05-03",
+      "name": "DRAFT U kanan bawah - cek lapangan",
+      "start": {
+        "x": 190,
+        "y": 145
+      },
+      "end": {
+        "x": 210,
+        "y": 145
+      }
+    },
+    {
+      "id": "draft-visual-rev05-04",
+      "name": "DRAFT U kanan - cek lapangan",
+      "start": {
+        "x": 210,
+        "y": 145
+      },
+      "end": {
+        "x": 210,
+        "y": 116
+      }
+    },
+    {
+      "id": "draft-visual-rev05-05",
+      "name": "DRAFT 02 - cek lapangan",
+      "start": {
+        "x": 190,
+        "y": 313
+      },
+      "end": {
+        "x": 190,
+        "y": 414
+      }
+    },
+    {
+      "id": "draft-visual-rev05-06",
+      "name": "DRAFT 03 - cek lapangan",
+      "start": {
+        "x": 190,
+        "y": 313
+      },
+      "end": {
+        "x": 323,
+        "y": 313
+      }
+    },
+    {
+      "id": "draft-visual-rev05-07",
+      "name": "DRAFT 05 siku tunggal - cek lapangan",
+      "start": {
+        "x": 323,
+        "y": 313
+      },
+      "end": {
+        "x": 323,
+        "y": 321
+      }
+    },
+    {
+      "id": "draft-visual-rev05-08",
+      "name": "DRAFT 04 kiri - cek lapangan",
+      "start": {
+        "x": 323,
+        "y": 321
+      },
+      "end": {
+        "x": 395,
+        "y": 321
+      }
+    },
+    {
+      "id": "draft-visual-rev05-09",
+      "name": "DRAFT 06 - cek lapangan",
+      "start": {
+        "x": 395,
+        "y": 321
+      },
+      "end": {
+        "x": 395,
+        "y": 329
+      }
+    },
+    {
+      "id": "draft-visual-rev05-10",
+      "name": "DRAFT 04 tengah - cek lapangan",
+      "start": {
+        "x": 395,
+        "y": 321
+      },
+      "end": {
+        "x": 481,
+        "y": 321
+      }
+    },
+    {
+      "id": "draft-visual-rev05-11",
+      "name": "DRAFT 07 - cek lapangan",
+      "start": {
+        "x": 481,
+        "y": 321
+      },
+      "end": {
+        "x": 481,
+        "y": 370
+      }
+    },
+    {
+      "id": "draft-visual-rev05-12",
+      "name": "DRAFT 08 - cek lapangan",
+      "start": {
+        "x": 481,
+        "y": 370
+      },
+      "end": {
+        "x": 433,
+        "y": 370
+      }
+    },
+    {
+      "id": "draft-visual-rev05-13",
+      "name": "DRAFT 10 - cek lapangan",
+      "start": {
+        "x": 481,
+        "y": 370
+      },
+      "end": {
+        "x": 503,
+        "y": 370
+      }
+    },
+    {
+      "id": "draft-visual-rev05-14",
+      "name": "DRAFT 04 kanan - cek lapangan",
+      "start": {
+        "x": 481,
+        "y": 321
+      },
+      "end": {
+        "x": 524,
+        "y": 321
+      }
+    },
+    {
+      "id": "draft-visual-rev05-15",
+      "name": "DRAFT 12 - cek lapangan",
+      "start": {
+        "x": 524,
+        "y": 205
+      },
+      "end": {
+        "x": 580,
+        "y": 205
+      }
+    }
+  ],
+  "calibrationSource": {
+    "type": "right-line",
+    "lineId": "route-1794139195185-3rmys",
+    "start": {
+      "x": 524,
+      "y": 414
+    },
+    "end": {
+      "x": 524,
+      "y": 205
+    }
+  },
+  "draftReview": {
+    "status": "unverified-visual-proposal-not-navigation",
+    "sourceSketchSha256": "47d493fc10a350653e857f4fa6f72e8caed19ced317ceede7f05e5bcc8028fc0",
+    "sourceMapSha256": "3b321a717869a0de290d3a57f0962caacd59a36aa07f46b596d792ba341af996",
+    "userCorrection": "Revisi 06: 04 diturunkan 3 px; siku 05 dan sambungan 06/07 disesuaikan, acuan 11 tidak berubah.",
+    "limitations": "Letak pintu, dinding, clearance, serta kesetaraan nomor dan panjang lama belum diverifikasi. Garis yang bersilangan tidak otomatis menjadi node.",
+    "warning": "Draft visual, bukan graph navigasi. Titik dan jarak belum diverifikasi."
+  }
+}

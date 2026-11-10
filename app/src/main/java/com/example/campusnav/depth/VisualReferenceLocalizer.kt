@@ -14,7 +14,27 @@ import org.opencv.imgproc.Imgproc
 import java.io.Closeable
 import kotlin.math.roundToInt
 
-data class VisualDirection(val heading: Double?, val message: String)
+data class VisualDirection(val heading: Double?, val message: String, val referenceId: String? = null)
+
+/** Explicit session-to-landmark binding; the separate kursib session stays unbound. */
+object B5OrbReferenceBindings {
+    fun landmarkId(referenceId: String?): String? = when (referenceId?.substringBefore('/')) {
+        "hydrant1" -> "hydrant"
+        "kursi1" -> "kursi1"
+        "meja1" -> "meja1"
+        "printer" -> "printer"
+        "trashbin" -> "trahsbin"
+        else -> null
+    }
+    fun detectorClass(referenceId: String?): String? = when (referenceId?.substringBefore('/')) {
+        "hydrant1" -> "hydrant"
+        "kursi1", "kursib" -> "kursi"
+        "meja1" -> "meja"
+        "printer" -> "printer"
+        "trashbin" -> "trashbin"
+        else -> null
+    }
+}
 
 /** Reference heading is a hypothesis, not a measured query orientation or position. */
 class VisualReferenceLocalizer(context: Context) : Closeable {
@@ -22,6 +42,7 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
     private val orb: ORB
     private val refs: List<Reference>
     private val referenceMap = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
+    private val b5ReferenceMap = MetricMap.parse(context.assets.open("b5_review/metric_orb_localization_draft.json").bufferedReader().use { it.readText() })
 
     init {
         check(OpenCVLoader.initLocal()) { "OpenCV tidak tersedia pada perangkat ini" }
@@ -42,8 +63,12 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
         }
     }
 
-    fun match(bitmap: Bitmap, map: MetricMap): VisualDirection {
-        if (map != referenceMap) return VisualDirection(null, "Referensi visual hanya berlaku untuk denah draft bawaan, bukan denah yang diimpor.")
+    fun match(bitmap: Bitmap, map: MetricMap, detectorClass: String? = null): VisualDirection {
+        if (map != referenceMap && map != b5ReferenceMap) return VisualDirection(null, "Referensi visual hanya berlaku untuk denah bawaan yang sesuai, bukan denah yang berubah.")
+        // Filter only after a unique YOLO class has been observed. Matching the
+        // selected subset is faster but does not exclude a cross-class false match.
+        val searchRefs = if (detectorClass == null) refs else refs.filter { B5OrbReferenceBindings.detectorClass(it.id) == detectorClass }
+        if (searchRefs.isEmpty()) return VisualDirection(null, "Tidak ada referensi ORB untuk kelas objek ini.")
         val rgba = Mat(); val gray = Mat(); val scaled = Mat(); val keypoints = MatOfKeyPoint(); val descriptors = Mat(); val empty = Mat()
         try {
             Utils.bitmapToMat(bitmap, rgba)
@@ -58,7 +83,7 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
             data class Hit(val ref: Reference, val count: Int)
             val hits = mutableListOf<Hit>()
             try {
-                for (ref in refs) {
+                for (ref in searchRefs) {
                     val pairs = mutableListOf<MatOfDMatch>()
                     try {
                         matcher.knnMatch(descriptors, ref.descriptors, pairs, 2)
@@ -79,7 +104,7 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
             val best = hits.maxByOrNull { it.count } ?: return VisualDirection(null, "Tidak ada foto referensi yang cukup cocok.")
             if (hits.any { it.ref.heading != best.ref.heading && it.count >= .6 * best.count })
                 return VisualDirection(null, "Referensi dengan arah berbeda sama-sama cocok.")
-            return VisualDirection(best.ref.heading, "Referensi ${best.ref.id}: ${best.count} kecocokan; arah hanya asumsi, bukan sensor atau arah terukur.")
+            return VisualDirection(best.ref.heading, "Referensi ${best.ref.id}: ${best.count} kecocokan${if (detectorClass != null) " dalam kelas $detectorClass" else ""}; arah hanya asumsi, bukan sensor atau arah terukur.", best.ref.id)
         } finally { rgba.release(); gray.release(); scaled.release(); keypoints.release(); descriptors.release(); empty.release() }
     }
 
@@ -98,7 +123,7 @@ object VisualPoseGate {
             for (radius in listOf(pose.empiricalDistanceM - error, pose.empiricalDistanceM + error)) {
                 val candidates = CorridorRangeSolver.candidates(map, item.position, radius, pose.headingDegrees)
                 if (candidates.size != 1 || candidates[0].distance(pose.position) > 1.0)
-                    return DepthResult(null, "Posisi terlalu sensitif terhadap perkiraan jarak.")
+                    return DepthResult(null, "Kandidat sangat sensitif terhadap perkiraan jarak; posisi belum pasti.", listOf(pose.position))
             }
         }
         return DepthResult(pose.copy(method = "visual_reference", assumptions = pose.assumptions + direction.message),
@@ -106,12 +131,12 @@ object VisualPoseGate {
     }
 }
 
-data class LiveVisualResult(val observation: DepthResult, val landmarkId: String?)
+data class LiveVisualResult(val observation: DepthResult, val landmarkId: String?, val referenceHeadingDegrees: Double? = null)
 
 /** Shared by live CameraX and JVM replay tests. Detector and ORB run before this stage. */
 object LiveVisualPipeline {
     fun evaluate(session: DepthSession, map: MetricMap, profiles: List<RangeProfile>, frame: DetectionFrame,
-        direction: VisualDirection, timeMs: Long): LiveVisualResult {
+        direction: VisualDirection, timeMs: Long, requireBoundReference: Boolean = false): LiveVisualResult {
         if (direction.heading == null) {
             session.reset()
             return LiveVisualResult(DepthResult(null, direction.message), null)
@@ -121,8 +146,15 @@ object LiveVisualPipeline {
             session.reset()
             return LiveVisualResult(DepthResult(null, match.message), null)
         }
+        if (requireBoundReference) {
+            val expected = B5OrbReferenceBindings.landmarkId(direction.referenceId)
+            if (expected == null || expected != match.id) {
+                session.reset()
+                return LiveVisualResult(DepthResult(null, "Referensi ORB dan objek B5 belum cocok atau belum dipetakan; posisi tidak ditebak."), null)
+            }
+        }
         val observed = session.update(frame.boxes, match.id, direction.heading, Double.NaN, timeMs, true,
             width = frame.width, height = frame.height, automaticGeometry = true)
-        return LiveVisualResult(VisualPoseGate.apply(observed, map, profiles, direction), match.id)
+        return LiveVisualResult(VisualPoseGate.apply(observed, map, profiles, direction), match.id, direction.heading)
     }
 }

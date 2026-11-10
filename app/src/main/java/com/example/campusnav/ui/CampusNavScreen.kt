@@ -3,6 +3,7 @@ package com.example.campusnav.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Paint
+import android.hardware.Sensor
 import android.os.Build
 import android.os.SystemClock
 import android.util.Size
@@ -96,6 +97,7 @@ import com.example.campusnav.navigation.NavigationService
 import com.example.campusnav.speech.AndroidTtsEngine
 import com.example.campusnav.sensors.LiveEnvironmentMonitor
 import com.example.campusnav.sensors.LiveEnvironmentSnapshot
+import com.example.campusnav.sensors.DestinationStepSession
 import com.example.campusnav.ui.theme.CampusNavTheme
 import com.example.campusnav.depth.DetectionFrame
 import com.example.campusnav.depth.MetricMap
@@ -106,6 +108,8 @@ import com.example.campusnav.depth.PoseEstimate
 import com.example.campusnav.depth.PhotoNavigationResult
 import com.example.campusnav.depth.PhotoRouteGuidance
 import com.example.campusnav.depth.TestImage
+import com.example.campusnav.depth.positionForDisplay
+import com.example.campusnav.depth.freshCandidatePositions
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
@@ -137,6 +141,9 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         )
     }
     var liveEnvironment by remember { mutableStateOf(LiveEnvironmentSnapshot()) }
+    val stepSession = remember { DestinationStepSession() }
+    var destinationSteps by remember { mutableStateOf<Long?>(null) }
+    var stepInterrupted by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
     var ttsError by remember { mutableStateOf<String?>(null) }
     val ttsEngine = remember(context) { AndroidTtsEngine(context, onReady = { ttsReady = it }) }
@@ -146,6 +153,10 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         LiveEnvironmentMonitor(context) { snapshot ->
             mainExecutor.execute {
                 liveEnvironment = snapshot
+                val hardwareStepSensor = snapshot.sensors.any {
+                    it.registered && (it.type == Sensor.TYPE_STEP_DETECTOR || it.type == Sensor.TYPE_STEP_COUNTER)
+                }
+                depth.updateStepSensor(snapshot.steps, snapshot.stepEpoch, snapshot.stepsReady && hardwareStepSensor)
                 // Preserve sensor/step telemetry. Never treat counted steps as
                 // proof of a metric-map coordinate or arrival at a room.
             }
@@ -179,6 +190,8 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(hasFineLocation, hasCoarseLocation, hasActivityRecognition, liveEnvironmentMonitor) {
+        // Re-register when permissions change; start() alone is a no-op while running.
+        liveEnvironmentMonitor.close()
         if (hasFineLocation || hasCoarseLocation || hasActivityRecognition) {
             liveEnvironmentMonitor.start(hasActivityRecognition)
         }
@@ -258,7 +271,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
             if (playing) ttsError = null
             asrEngine.setSpeechPlayback(playing)
         }
-        ttsEngine.onSpeechError = { ttsError = it }
+        ttsEngine.onSpeechError = { ttsError = it; depth.stopStepSimulationForSpeechError() }
         onDispose { ttsEngine.onPlaybackChanged = null; ttsEngine.onSpeechError = null }
     }
 
@@ -327,6 +340,20 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         onDispose { lifecycle.lifecycle.removeObserver(observer); depth.close() }
     }
     LaunchedEffect(depth) { while (true) { delay(250); depth.tick() } }
+    LaunchedEffect(depth.destination?.id) {
+        if (depth.destination == null) {
+            destinationSteps = null; stepInterrupted = false
+        } else {
+            stepSession.start(liveEnvironment)
+            destinationSteps = stepSession.steps; stepInterrupted = stepSession.interrupted
+        }
+    }
+    LaunchedEffect(liveEnvironment, depth.destination?.id) {
+        if (depth.destination != null) {
+            stepSession.observe(liveEnvironment)
+            destinationSteps = stepSession.steps; stepInterrupted = stepSession.interrupted
+        }
+    }
 
     fun clearPhotoDemo() {
         homePhotoDemo?.bitmap?.takeUnless { it.isRecycled }?.recycle()
@@ -398,7 +425,7 @@ fun CampusNavScreen(modifier: Modifier = Modifier) {
         )
 
         if (homePhotoDemo == null) {
-            LocationBadge(
+            OrbPositionStatus(
                 depth = depth,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -536,8 +563,45 @@ private fun YoloBoxOverlay(frame: DetectionFrame?) {
 }
 
 @Composable
+private fun OrbPositionStatus(depth: CampusYoloRuntime, modifier: Modifier = Modifier) {
+    var clock by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(depth) { while (true) { clock = SystemClock.elapsedRealtime(); delay(1000) } }
+    val now = maxOf(clock, SystemClock.elapsedRealtime())
+    val liveCandidates = freshCandidatePositions(depth.positionCandidates, now)
+    val savedCandidates = depth.lockedCandidates?.takeIf { now >= it.timeMs && it.points.isNotEmpty() }
+    val candidates = savedCandidates?.takeIf { it.timeMs > (depth.lockedPosition?.timeMs ?: -1L) }
+    val display = if (candidates == null) positionForDisplay(depth.pose, depth.lockedPosition, now) else null
+    Column(modifier.background(Color.Black.copy(alpha = .8f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text("${depth.map?.name ?: "Peta belum tersedia"} · ORB eksperimen, bukan navigasi", color = Color.White, fontSize = 14.sp)
+        Text("Simulasi: arah foto asumsi · langkah perkiraan", color = Color(0xffffd28b), fontSize = 13.sp)
+        depth.b5StepStatus?.let { Text(it, color = Color(0xffffd28b), fontSize = 13.sp) }
+        if (depth.b5PreviewUsesCandidate) Text("Simulasi posisi tersimpan; bukan navigasi", color = Color(0xffffd28b), fontSize = 13.sp)
+        Text(depth.status, color = Color.White, fontSize = 14.sp)
+        if (candidates != null) {
+            val point = candidates.points.first()
+            val kind = if (candidates.points.size > 1) "Kandidat 1 dari ${candidates.points.size}" else "Kandidat"
+            val current = liveCandidates?.timeMs == candidates.timeMs
+            val note = if (current) "$kind; belum pasti" else "$kind tersimpan ${(now - candidates.timeMs) / 1000} dtk lalu; bukan live"
+            Text("$note: x=${"%.1f".format(java.util.Locale.US, point.x)}, y=${"%.1f".format(java.util.Locale.US, point.y)} m", color = Color(0xffffd28b), fontSize = 14.sp)
+        }
+        if (display != null) {
+            val point = display.position
+            val xy = "x=${"%.1f".format(java.util.Locale.US, point.x)}, y=${"%.1f".format(java.util.Locale.US, point.y)} m"
+            Text(if (display.isLive) "Perkiraan live: $xy" else "Terakhir ${display.ageMs / 1000} dtk lalu (bukan live): $xy", color = Color(0xffffd28b), fontSize = 14.sp)
+        }
+        Text("Deteksi ulang", modifier = Modifier.clickable { depth.clearDetectionAndPositionLocks() }.padding(vertical = 10.dp)
+            .semantics { contentDescription = "Hapus posisi terakhir dan mulai deteksi ulang" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
 private fun LocationBadge(
     depth: CampusYoloRuntime,
+    destinationSteps: Long?,
+    stepInterrupted: Boolean,
+    stepSource: String,
+    needsStepPermission: Boolean,
+    onEnableSteps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -565,6 +629,12 @@ private fun LocationBadge(
                 color = Color(0xffffd28b), fontSize = 12.sp)
             else Text(depth.status, color = Color.White.copy(alpha = .8f), fontSize = 12.sp, maxLines = 3)
             if (destination != null) {
+                Text(if (stepInterrupted) "Hitungan terhenti; batalkan lalu pilih tujuan lagi"
+                    else destinationSteps?.let { "Langkah sejak tujuan dipilih: $it" } ?: "Menunggu sensor langkah",
+                    color = Color.White, fontSize = 14.sp)
+                Text(stepSource, color = Color.White.copy(alpha = .75f), fontSize = 12.sp)
+                if (needsStepPermission) Text("Aktifkan izin aktivitas", modifier = Modifier.clickable(onClick = onEnableSteps).padding(vertical = 6.dp),
+                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text("Tujuan · ${destination.name} (x₂, y₂)", color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
                 Text(pointText(destinationPoint), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 Text("Translasi (x₂−x₁, y₂−y₁)", color = Color.White.copy(alpha = .8f), fontSize = 14.sp)

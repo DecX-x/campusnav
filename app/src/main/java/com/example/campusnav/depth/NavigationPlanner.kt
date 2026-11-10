@@ -8,14 +8,14 @@ fun NavigationDecision.activeWalkingRoute(): MetricRoute? = route?.takeUnless { 
 /** Shared live and photo-test route gates. Do not replay stale speech without rechecking. */
 object NavigationPlanner {
     fun plan(map: MetricMap, pose: PoseEstimate?, destination: MetricItem?, nowMs: Long,
-        headingDegrees: Double?, allowDraft: Boolean): NavigationDecision {
+        headingDegrees: Double?, allowDraft: Boolean, roomSides: RoomSideLabels? = null): NavigationDecision {
         if(destination==null)return NavigationDecision(null,"Pilih tujuan ruangan yang ada pada denah.")
         if(pose==null || nowMs<pose.timeMs || nowMs-pose.timeMs>1800)
             return NavigationDecision(null,"Posisi awal belum tersedia atau sudah kedaluwarsa. Dapatkan pengamatan baru.")
         if (pose.method == "visual_reference") {
             val route = map.route(pose.position, destination, allowDraft = true)
                 ?: return NavigationDecision(null, "Perkiraan rute belum tersedia: posisi atau tujuan tidak terhubung pada denah draft.")
-            return NavigationDecision(route, ReferenceRoutePreview.message(route, map.strideM, pose.headingDegrees, stored = false), pacedSpeech = true)
+            return NavigationDecision(route, ReferenceRoutePreview.message(route, map.strideM, pose.headingDegrees, stored = false, roomSide = roomSides?.previewFor(map, route)), pacedSpeech = true)
         }
         if(headingDegrees==null || !headingDegrees.isFinite())
             return NavigationDecision(null,"Arah hadap belum dikalibrasi atau sensor tidak siap. Arahan berjalan ditolak.")

@@ -12,11 +12,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.campusnav"
+        applicationId = "com.example.campusnav.v2"
         minSdk = 24
         targetSdk = 36
-        versionCode = 20
-        versionName = "3.7-visual-position-experiment"
+        versionCode = 1
+        versionName = "2.0-draft-review"
         // Default phone build stays arm64; opt in to a native Waydroid test APK.
         ndk { abiFilters += if (providers.gradleProperty("waydroidX86").orNull == "true") "x86_64" else "arm64-v8a" }
         val testCameraId = providers.gradleProperty("testCameraId").orNull.orEmpty()

@@ -1,0 +1,1479 @@
+{
+  "schema": "campusnav.metric-map",
+  "schema_version": 1,
+  "name": "B5 dengan usulan akses — DRAFT, bukan navigasi",
+  "coordinateSystem": {
+    "units": "meter",
+    "origin": "T1 gambar (524,414) = (31,0), sementara",
+    "xAxis": "right on drawing",
+    "yAxis": "up on drawing",
+    "northCalibrated": false
+  },
+  "navigationReady": false,
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "Sambungan dari gambar belum diverifikasi sebagai jalur fisik; bukan untuk berjalan.",
+      "Tidak ada akses pintu–koridor atau landmark yang terverifikasi.",
+      "Skala dan orientasi menggunakan T1–T2; pengukuran independen belum ada.",
+      "Akses pintu proyeksi terdekat belum diuji terhadap dinding, pintu atau clearance."
+    ]
+  },
+  "stepLengthM": 0.7,
+  "nodes": [
+    {
+      "id": "n1",
+      "x": 31.0,
+      "y": 0.0
+    },
+    {
+      "id": "n2",
+      "x": 31.0,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n3",
+      "x": 31.0,
+      "y": 26.0
+    },
+    {
+      "id": "n4",
+      "x": -10.550239234449762,
+      "y": 12.564593301435407
+    },
+    {
+      "id": "n5",
+      "x": -10.550239234449762,
+      "y": 33.464114832535884
+    },
+    {
+      "id": "n6",
+      "x": -11.794258373205743,
+      "y": 33.464114832535884
+    },
+    {
+      "id": "n7",
+      "x": -11.794258373205743,
+      "y": 37.07177033492823
+    },
+    {
+      "id": "n8",
+      "x": -8.0622009569378,
+      "y": 33.464114832535884
+    },
+    {
+      "id": "n9",
+      "x": -8.0622009569378,
+      "y": 37.07177033492823
+    },
+    {
+      "id": "n10",
+      "x": -10.550239234449762,
+      "y": 0.0
+    },
+    {
+      "id": "n11",
+      "x": 5.9952153110047846,
+      "y": 12.564593301435407
+    },
+    {
+      "id": "n12",
+      "x": 5.9952153110047846,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n13",
+      "x": 14.952153110047846,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n14",
+      "x": 14.952153110047846,
+      "y": 10.574162679425838
+    },
+    {
+      "id": "n15",
+      "x": 25.650717703349283,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n16",
+      "x": 25.650717703349283,
+      "y": 5.473684210526316
+    },
+    {
+      "id": "n17",
+      "x": 19.679425837320572,
+      "y": 5.473684210526316
+    },
+    {
+      "id": "n18",
+      "x": 28.38755980861244,
+      "y": 5.473684210526316
+    },
+    {
+      "id": "n19",
+      "x": 37.96650717703349,
+      "y": 26.0
+    },
+    {
+      "id": "n20",
+      "x": 31.0,
+      "y": 5.647846889952151
+    },
+    {
+      "id": "n21",
+      "x": 32.74162679425837,
+      "y": 5.647846889952151
+    },
+    {
+      "id": "n22",
+      "x": 31.0,
+      "y": 6.779904306220096
+    },
+    {
+      "id": "n23",
+      "x": 32.79138755980861,
+      "y": 6.779904306220096
+    },
+    {
+      "id": "n24",
+      "x": 31.0,
+      "y": 15.276555023923446
+    },
+    {
+      "id": "n25",
+      "x": 32.72918660287081,
+      "y": 15.276555023923446
+    },
+    {
+      "id": "n26",
+      "x": 36.16267942583732,
+      "y": 26.0
+    },
+    {
+      "id": "n27",
+      "x": 36.16267942583732,
+      "y": 29.5578947368421
+    },
+    {
+      "id": "n28",
+      "x": 24.817224880382774,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n29",
+      "x": 24.817224880382774,
+      "y": 12.116746411483252
+    },
+    {
+      "id": "n30",
+      "x": 16.76842105263158,
+      "y": 11.569377990430622
+    },
+    {
+      "id": "n31",
+      "x": 16.76842105263158,
+      "y": 12.178947368421051
+    },
+    {
+      "id": "n32",
+      "x": 38.01626794258373,
+      "y": 29.483253588516746
+    },
+    {
+      "id": "n33",
+      "x": 25.650717703349283,
+      "y": 8.708133971291867
+    },
+    {
+      "id": "n34",
+      "x": 24.89186602870813,
+      "y": 8.708133971291867
+    },
+    {
+      "id": "n35",
+      "x": 20.736842105263158,
+      "y": 5.473684210526316
+    },
+    {
+      "id": "n36",
+      "x": 20.736842105263158,
+      "y": 4.416267942583732
+    },
+    {
+      "id": "n37",
+      "x": 28.37511961722488,
+      "y": 5.473684210526316
+    },
+    {
+      "id": "n38",
+      "x": 28.37511961722488,
+      "y": 4.503349282296649
+    },
+    {
+      "id": "n39",
+      "x": -10.550239234449762,
+      "y": 16.95598086124402
+    },
+    {
+      "id": "n40",
+      "x": -8.174162679425834,
+      "y": 16.95598086124402
+    },
+    {
+      "id": "n41",
+      "x": -10.550239234449762,
+      "y": 20.974162679425834
+    },
+    {
+      "id": "n42",
+      "x": -9.24401913875598,
+      "y": 20.974162679425834
+    },
+    {
+      "id": "n43",
+      "x": -10.550239234449762,
+      "y": 27.903349282296652
+    },
+    {
+      "id": "n44",
+      "x": -9.256459330143542,
+      "y": 27.903349282296652
+    },
+    {
+      "id": "n45",
+      "x": -0.9712918660287073,
+      "y": 12.564593301435407
+    },
+    {
+      "id": "n46",
+      "x": -0.9712918660287073,
+      "y": 11.034449760765549
+    },
+    {
+      "id": "n47",
+      "x": 0.9444976076554994,
+      "y": 12.564593301435407
+    },
+    {
+      "id": "n48",
+      "x": 0.9444976076554994,
+      "y": 11.14641148325359
+    },
+    {
+      "id": "n49",
+      "x": 0.4468899521531071,
+      "y": 12.564593301435407
+    },
+    {
+      "id": "n50",
+      "x": 0.4468899521531071,
+      "y": 14.094736842105265
+    },
+    {
+      "id": "n51",
+      "x": 5.858373205741625,
+      "y": 9.454545454545455
+    },
+    {
+      "id": "n52",
+      "x": -10.550239234449762,
+      "y": 2.1023923444976047
+    },
+    {
+      "id": "n53",
+      "x": -11.62009569377991,
+      "y": 2.1023923444976047
+    },
+    {
+      "id": "n54",
+      "x": -10.550239234449762,
+      "y": 10.151196172248806
+    },
+    {
+      "id": "n55",
+      "x": -11.607655502392348,
+      "y": 10.151196172248806
+    },
+    {
+      "id": "n56",
+      "x": -10.550239234449762,
+      "y": 18.16267942583732
+    },
+    {
+      "id": "n57",
+      "x": -11.582775119617231,
+      "y": 18.16267942583732
+    },
+    {
+      "id": "n58",
+      "x": -10.550239234449762,
+      "y": 26.870813397129186
+    },
+    {
+      "id": "n59",
+      "x": -11.595215311004786,
+      "y": 26.870813397129186
+    },
+    {
+      "id": "n60",
+      "x": -12.52822966507177,
+      "y": 37.6688995215311
+    },
+    {
+      "id": "n61",
+      "x": -7.651674641148325,
+      "y": 37.519617224880385
+    },
+    {
+      "id": "n62",
+      "x": -8.0622009569378,
+      "y": 34.21052631578947
+    },
+    {
+      "id": "n63",
+      "x": -7.266028708133973,
+      "y": 34.21052631578947
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "segmentId": "draft-visual-rev05-01",
+      "from": "n5",
+      "to": "n6",
+      "distanceM": 1.244019138755981,
+      "bidirectional": true
+    },
+    {
+      "id": "e5",
+      "segmentId": "draft-visual-rev05-02",
+      "from": "n6",
+      "to": "n7",
+      "distanceM": 3.6076555023923444,
+      "bidirectional": true
+    },
+    {
+      "id": "e6",
+      "segmentId": "draft-visual-rev05-03",
+      "from": "n5",
+      "to": "n8",
+      "distanceM": 2.488038277511962,
+      "bidirectional": true
+    },
+    {
+      "id": "e10",
+      "segmentId": "draft-visual-rev05-07",
+      "from": "n11",
+      "to": "n12",
+      "distanceM": 0.9952153110047847,
+      "bidirectional": true
+    },
+    {
+      "id": "e11",
+      "segmentId": "draft-visual-rev05-08",
+      "from": "n12",
+      "to": "n13",
+      "distanceM": 8.956937799043063,
+      "bidirectional": true
+    },
+    {
+      "id": "e12",
+      "segmentId": "draft-visual-rev05-09",
+      "from": "n13",
+      "to": "n14",
+      "distanceM": 0.9952153110047847,
+      "bidirectional": true
+    },
+    {
+      "id": "e17",
+      "segmentId": "draft-visual-rev05-14",
+      "from": "n15",
+      "to": "n2",
+      "distanceM": 5.349282296650718,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-1",
+      "segmentId": "route-1794139195185-3rmys",
+      "from": "n1",
+      "to": "n20",
+      "distanceM": 5.647846889952151,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-3",
+      "segmentId": "proposed-door-A",
+      "from": "n20",
+      "to": "n21",
+      "distanceM": 1.741626794258373,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-4",
+      "segmentId": "route-1794139195185-3rmys",
+      "from": "n20",
+      "to": "n22",
+      "distanceM": 1.132057416267945,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-5",
+      "segmentId": "route-1794139195185-3rmys",
+      "from": "n22",
+      "to": "n2",
+      "distanceM": 4.7894736842105265,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-6",
+      "segmentId": "proposed-door-B",
+      "from": "n22",
+      "to": "n23",
+      "distanceM": 1.7913875598086122,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-7",
+      "segmentId": "route-1794139195185-3rmys",
+      "from": "n2",
+      "to": "n24",
+      "distanceM": 3.7071770334928242,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-8",
+      "segmentId": "route-1794139195185-3rmys",
+      "from": "n24",
+      "to": "n3",
+      "distanceM": 10.723444976076554,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-9",
+      "segmentId": "proposed-door-C",
+      "from": "n24",
+      "to": "n25",
+      "distanceM": 1.7291866028708114,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-10",
+      "segmentId": "draft-visual-rev05-15",
+      "from": "n3",
+      "to": "n26",
+      "distanceM": 5.162679425837318,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-11",
+      "segmentId": "draft-visual-rev05-15",
+      "from": "n26",
+      "to": "n19",
+      "distanceM": 1.8038277511961738,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-12",
+      "segmentId": "proposed-door-D",
+      "from": "n26",
+      "to": "n27",
+      "distanceM": 3.5578947368421012,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-14",
+      "segmentId": "draft-visual-rev05-10",
+      "from": "n28",
+      "to": "n15",
+      "distanceM": 0.8334928229665088,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-15",
+      "segmentId": "proposed-door-E",
+      "from": "n28",
+      "to": "n29",
+      "distanceM": 0.5473684210526297,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-16",
+      "segmentId": "draft-visual-rev05-10",
+      "from": "n13",
+      "to": "n30",
+      "distanceM": 1.8162679425837354,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-17",
+      "segmentId": "draft-visual-rev05-10",
+      "from": "n30",
+      "to": "n28",
+      "distanceM": 8.048803827751193,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-18",
+      "segmentId": "proposed-door-F",
+      "from": "n30",
+      "to": "n31",
+      "distanceM": 0.6095693779904288,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-19",
+      "segmentId": "proposed-door-custom-sketch-room-center-right",
+      "from": "n19",
+      "to": "n32",
+      "distanceM": 3.483609004423851,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-20",
+      "segmentId": "draft-visual-rev05-11",
+      "from": "n15",
+      "to": "n33",
+      "distanceM": 2.8612440191387556,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-21",
+      "segmentId": "draft-visual-rev05-11",
+      "from": "n33",
+      "to": "n16",
+      "distanceM": 3.2344497607655507,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-22",
+      "segmentId": "proposed-door-custom-sketch-room-bottom-right1",
+      "from": "n33",
+      "to": "n34",
+      "distanceM": 0.7588516746411536,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-23",
+      "segmentId": "draft-visual-rev05-12",
+      "from": "n16",
+      "to": "n35",
+      "distanceM": 4.9138755980861255,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-24",
+      "segmentId": "draft-visual-rev05-12",
+      "from": "n35",
+      "to": "n17",
+      "distanceM": 1.0574162679425854,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-25",
+      "segmentId": "proposed-door-custom-sketch-room-bottom-right2",
+      "from": "n35",
+      "to": "n36",
+      "distanceM": 1.0574162679425836,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-26",
+      "segmentId": "draft-visual-rev05-13",
+      "from": "n16",
+      "to": "n37",
+      "distanceM": 2.724401913875596,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-27",
+      "segmentId": "draft-visual-rev05-13",
+      "from": "n37",
+      "to": "n18",
+      "distanceM": 0.012440191387561583,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-28",
+      "segmentId": "proposed-door-custom-sketch-room-bottom-right3",
+      "from": "n37",
+      "to": "n38",
+      "distanceM": 0.9703349282296667,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-29",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n4",
+      "to": "n39",
+      "distanceM": 4.391387559808612,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-31",
+      "segmentId": "proposed-door-custom-sketch-user-1794134332285-queyr",
+      "from": "n39",
+      "to": "n40",
+      "distanceM": 2.3760765550239284,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-34",
+      "segmentId": "proposed-door-custom-sketch-user-1794134347867-xx52g",
+      "from": "n41",
+      "to": "n42",
+      "distanceM": 1.3062200956937815,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-36",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n43",
+      "to": "n5",
+      "distanceM": 5.560765550239232,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-37",
+      "segmentId": "proposed-door-custom-sketch-user-1794134352990-qc4rb",
+      "from": "n43",
+      "to": "n44",
+      "distanceM": 1.29377990430622,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-38",
+      "segmentId": "draft-visual-rev05-06",
+      "from": "n4",
+      "to": "n45",
+      "distanceM": 9.578947368421055,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-40",
+      "segmentId": "proposed-door-custom-sketch-user-1794134377943-i2eha",
+      "from": "n45",
+      "to": "n46",
+      "distanceM": 1.530143540669858,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-42",
+      "segmentId": "draft-visual-rev05-06",
+      "from": "n47",
+      "to": "n11",
+      "distanceM": 5.050717703349285,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-43",
+      "segmentId": "proposed-door-custom-sketch-user-1794134387454-p4bob",
+      "from": "n47",
+      "to": "n48",
+      "distanceM": 1.4181818181818162,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-44",
+      "segmentId": "draft-visual-rev05-06",
+      "from": "n45",
+      "to": "n49",
+      "distanceM": 1.4181818181818144,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-45",
+      "segmentId": "draft-visual-rev05-06",
+      "from": "n49",
+      "to": "n47",
+      "distanceM": 0.4976076555023923,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-46",
+      "segmentId": "proposed-door-custom-sketch-user-1794181729818-9v93g",
+      "from": "n49",
+      "to": "n50",
+      "distanceM": 1.530143540669858,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-47",
+      "segmentId": "proposed-door-custom-sketch-user-1794181752798-n5abl",
+      "from": "n12",
+      "to": "n51",
+      "distanceM": 2.119255156089361,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-49",
+      "segmentId": "draft-visual-rev05-05",
+      "from": "n52",
+      "to": "n10",
+      "distanceM": 2.1023923444976047,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-50",
+      "segmentId": "proposed-door-custom-sketch-user-1794181784374-7gznm",
+      "from": "n52",
+      "to": "n53",
+      "distanceM": 1.069856459330147,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-51",
+      "segmentId": "draft-visual-rev05-05",
+      "from": "n4",
+      "to": "n54",
+      "distanceM": 2.4133971291866008,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-52",
+      "segmentId": "draft-visual-rev05-05",
+      "from": "n54",
+      "to": "n52",
+      "distanceM": 8.0488038277512,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-53",
+      "segmentId": "proposed-door-custom-sketch-user-1794181792802-acwdu",
+      "from": "n54",
+      "to": "n55",
+      "distanceM": 1.0574162679425854,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-54",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n39",
+      "to": "n56",
+      "distanceM": 1.206698564593303,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-55",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n56",
+      "to": "n41",
+      "distanceM": 2.811483253588513,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-56",
+      "segmentId": "proposed-door-custom-sketch-user-1794181799189-arbli",
+      "from": "n56",
+      "to": "n57",
+      "distanceM": 1.0325358851674693,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-57",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n41",
+      "to": "n58",
+      "distanceM": 5.896650717703352,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-58",
+      "segmentId": "draft-visual-rev05-00",
+      "from": "n58",
+      "to": "n43",
+      "distanceM": 1.0325358851674658,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-59",
+      "segmentId": "proposed-door-custom-sketch-user-1794181804161-qpeb4",
+      "from": "n58",
+      "to": "n59",
+      "distanceM": 1.0449760765550238,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-60",
+      "segmentId": "proposed-door-custom-sketch-user-1794181845228-4jf12",
+      "from": "n7",
+      "to": "n60",
+      "distanceM": 0.9461908490238586,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-61",
+      "segmentId": "proposed-door-custom-sketch-user-1794181849671-hnn42",
+      "from": "n9",
+      "to": "n61",
+      "distanceM": 0.6075349313376935,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-62",
+      "segmentId": "draft-visual-rev05-04",
+      "from": "n8",
+      "to": "n62",
+      "distanceM": 0.7464114832535884,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-63",
+      "segmentId": "draft-visual-rev05-04",
+      "from": "n62",
+      "to": "n9",
+      "distanceM": 2.861244019138759,
+      "bidirectional": true
+    },
+    {
+      "id": "access-edge-64",
+      "segmentId": "proposed-door-custom-sketch-user-1794182565094-7onud",
+      "from": "n62",
+      "to": "n63",
+      "distanceM": 0.7961722488038276,
+      "bidirectional": true
+    }
+  ],
+  "items": [
+    {
+      "id": "A",
+      "name": "Ruangan B508",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 32.74162679425837,
+        "y": 5.647846889952151
+      },
+      "waypointNodeId": "n21",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 32.74162679425837,
+        "y": 5.647846889952151
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "B",
+      "name": "Lab Broadcasting",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 32.79138755980861,
+        "y": 6.779904306220096
+      },
+      "waypointNodeId": "n23",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 32.79138755980861,
+        "y": 6.779904306220096
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "C",
+      "name": "Ruangan B506",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 32.72918660287081,
+        "y": 15.276555023923446
+      },
+      "waypointNodeId": "n25",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 32.72918660287081,
+        "y": 15.276555023923446
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "D",
+      "name": "Ruangan B504",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 36.16267942583732,
+        "y": 29.557894736842105
+      },
+      "waypointNodeId": "n27",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 36.16267942583732,
+        "y": 29.557894736842105
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "E",
+      "name": "Lab Psikologi",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 24.817224880382778,
+        "y": 12.11674641148325
+      },
+      "waypointNodeId": "n29",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 24.817224880382778,
+        "y": 12.11674641148325
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "F",
+      "name": "Lab DKV",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 16.76842105263158,
+        "y": 12.17894736842105
+      },
+      "waypointNodeId": "n31",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 16.76842105263158,
+        "y": 12.17894736842105
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "L",
+      "name": "Kantor DP",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "M",
+      "name": "Kantor Informatika",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "G",
+      "name": "Ruangan G",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "H",
+      "name": "Ruangan H",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "I",
+      "name": "Ruangan I",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "J",
+      "name": "Ruangan J",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "K",
+      "name": "Ruangan K",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "meja1",
+      "name": "meja dekat ruang a",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": 30.09186602870814,
+        "y": 5.74736842105263
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "kursi1",
+      "name": "krusi dekar ruang c",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": 29.818181818181817,
+        "y": 17.416267942583733
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "trahsbin",
+      "name": "trashbin toilet",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": 25.140669856459326,
+        "y": 5.075598086124403
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "printer",
+      "name": "printer kantor",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": -11.259330143540666,
+        "y": 12.601913875598088
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "hydrant",
+      "name": "hydrant dekat lab sif",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": 37.99999999999999,
+        "y": 26.000000000000004
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-room-center-left",
+      "name": "Lab Animasi",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-room-center-right",
+      "name": "B503",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 38.01626794258373,
+        "y": 29.483253588516746
+      },
+      "waypointNodeId": "n32",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 38.01626794258373,
+        "y": 29.483253588516746
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-room-bottom-right1",
+      "name": "Musholla",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 24.89186602870813,
+        "y": 8.708133971291867
+      },
+      "waypointNodeId": "n34",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 24.89186602870813,
+        "y": 8.708133971291867
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-room-bottom-right2",
+      "name": "Toilet Pria",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 20.736842105263158,
+        "y": 4.416267942583732
+      },
+      "waypointNodeId": "n36",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 20.736842105263158,
+        "y": 4.416267942583732
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-room-bottom-right3",
+      "name": "Toilet Wanita",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 28.37511961722488,
+        "y": 4.503349282296649
+      },
+      "waypointNodeId": "n38",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 28.37511961722488,
+        "y": 4.503349282296649
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-court",
+      "name": "Taman",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-stair-left",
+      "name": "Tangga kiri",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-stair-right",
+      "name": "Tangga kanan",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-stair-bottom",
+      "name": "Tangga bawah",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-user-1794134332285-queyr",
+      "name": "Ruang Sekretariat FTD",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -8.174162679425834,
+        "y": 16.95598086124402
+      },
+      "waypointNodeId": "n40",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -8.174162679425834,
+        "y": 16.95598086124402
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794134347867-xx52g",
+      "name": "Ruang Rapat FTD",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -9.24401913875598,
+        "y": 20.974162679425834
+      },
+      "waypointNodeId": "n42",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -9.24401913875598,
+        "y": 20.974162679425834
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794134352990-qc4rb",
+      "name": "Ruang Dekan",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -9.256459330143542,
+        "y": 27.903349282296652
+      },
+      "waypointNodeId": "n44",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -9.256459330143542,
+        "y": 27.903349282296652
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794134377943-i2eha",
+      "name": "Ruang Rapat",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -0.9712918660287073,
+        "y": 11.034449760765549
+      },
+      "waypointNodeId": "n46",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -0.9712918660287073,
+        "y": 11.034449760765549
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794134387454-p4bob",
+      "name": "Prodi DKV",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 0.9444976076554994,
+        "y": 11.14641148325359
+      },
+      "waypointNodeId": "n48",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 0.9444976076554994,
+        "y": 11.14641148325359
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181722679-a9b4l",
+      "name": "Prodi Teknik Sipil",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-user-1794181729818-9v93g",
+      "name": "Prodi Teknik Sipil",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 0.4468899521531071,
+        "y": 14.094736842105265
+      },
+      "waypointNodeId": "n50",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 0.4468899521531071,
+        "y": 14.094736842105265
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181752798-n5abl",
+      "name": "Pantry",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": 5.858373205741625,
+        "y": 9.454545454545455
+      },
+      "waypointNodeId": "n51",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": 5.858373205741625,
+        "y": 9.454545454545455
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181784374-7gznm",
+      "name": "Prodi Desain Produk",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -11.62009569377991,
+        "y": 2.1023923444976047
+      },
+      "waypointNodeId": "n53",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -11.62009569377991,
+        "y": 2.1023923444976047
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181792802-acwdu",
+      "name": "Prodi Sistem informasi",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -11.60765550239234,
+        "y": 10.151196172248806
+      },
+      "waypointNodeId": "n55",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -11.60765550239234,
+        "y": 10.151196172248806
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181799189-arbli",
+      "name": "Ruang Kantor",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -11.582775119617224,
+        "y": 18.16267942583732
+      },
+      "waypointNodeId": "n57",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -11.582775119617224,
+        "y": 18.16267942583732
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181804161-qpeb4",
+      "name": "Prodi Informatika",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -11.595215311004779,
+        "y": 26.870813397129186
+      },
+      "waypointNodeId": "n59",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -11.595215311004779,
+        "y": 26.870813397129186
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181845228-4jf12",
+      "name": "Prodi PPAR",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -12.52822966507177,
+        "y": 37.6688995215311
+      },
+      "waypointNodeId": "n60",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -12.52822966507177,
+        "y": 37.6688995215311
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181849671-hnn42",
+      "name": "Prodi Arsitektur",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -7.651674641148325,
+        "y": 37.519617224880385
+      },
+      "waypointNodeId": "n61",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -7.651674641148325,
+        "y": 37.519617224880385
+      },
+      "offsetM": 0
+    },
+    {
+      "id": "custom-sketch-user-1794181925908-veoeo",
+      "name": "B505",
+      "type": "room",
+      "detectorClass": "",
+      "position": null,
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-sketch-user-1794182565094-7onud",
+      "name": "Ruang Wakil Dekan",
+      "type": "room",
+      "detectorClass": "",
+      "position": {
+        "x": -7.266028708133973,
+        "y": 34.21052631578947
+      },
+      "waypointNodeId": "n63",
+      "confirmed": false,
+      "note": "Akses usulan visual terpendek, disetujui pengguna tetapi belum diverifikasi di lapangan.",
+      "waypoint": {
+        "x": -7.266028708133973,
+        "y": 34.21052631578947
+      },
+      "offsetM": 0
+    }
+  ],
+  "source": "b5-jalur-revisi-06.json + campusnav-b5-destinasi-draft (3).json",
+  "draftOnly": true
+}

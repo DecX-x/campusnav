@@ -4,7 +4,7 @@ import com.example.campusnav.speech.TtsEngine
 import java.util.Locale
 
 /** Receives the existing ASR transcript and speaks through the existing TTS instance. */
-class MetricVoiceNavigator(private val tts: TtsEngine) {
+class MetricVoiceNavigator(private val tts: TtsEngine, private val roomSides: RoomSideLabels? = null) {
     var destinationId: String? = null
         private set
     private var waitingForPose = false
@@ -15,7 +15,7 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
     fun refreshActive(map: MetricMap, pose: PoseEstimate?, nowMs: Long, heading: Double?, experimental: Boolean): NavigationDecision? {
         if (waitingForPose) return null
         val target = map.items.find { it.id == destinationId } ?: return null
-        return NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+        return NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental, roomSides)
     }
 
     /** Retry a saved destination only once a fresh usable pose actually arrives. */
@@ -24,7 +24,7 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
         // active route must stop route guidance, not cut off that response.
         if (!waitingForPose || map == null || pose == null || tts.isSpeaking()) return null
         val target = map.items.find { it.id == destinationId } ?: return null
-        val decision = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+        val decision = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental, roomSides)
         if (decision.route == null) return null
         waitingForPose = false
         if (decision.pacedSpeech) tts.speakPaced(decision.message, interrupt = false)
@@ -68,7 +68,7 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
 
     private fun voiceDecision(map: MetricMap, target: MetricItem, pose: PoseEstimate?, nowMs: Long,
         heading: Double?, experimental: Boolean, lockedPosition: LockedPosition?): NavigationDecision {
-        val planned = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental)
+        val planned = NavigationPlanner.plan(map, pose, target, nowMs, heading, experimental, roomSides)
         waitingForPose = planned.route == null
         if (!waitingForPose) return planned
         val positionMissing = pose == null || nowMs < pose.timeMs || nowMs - pose.timeMs > 1800 ||
@@ -80,7 +80,7 @@ class MetricVoiceNavigator(private val tts: TtsEngine) {
                 // automatic response when a later live observation arrives.
                 waitingForPose = false
                 // Never expose the historic route as active walking guidance.
-                return NavigationDecision(null, ReferenceRoutePreview.message(preview, map.strideM, lockedPosition.referenceHeadingDegrees, stored = true), pacedSpeech = true)
+                return NavigationDecision(null, ReferenceRoutePreview.message(preview, map.strideM, lockedPosition.referenceHeadingDegrees, stored = true, roomSide = roomSides?.previewFor(map, preview)), pacedSpeech = true)
             }
         }
         return if (positionMissing) NavigationDecision(null, "Tujuan ${target.name} tersimpan. Posisi atau arah belum tersedia. Arahkan kamera perlahan dan tunggu estimasi posisi.")

@@ -90,7 +90,7 @@ object AutomaticCorridorLocalization {
         val range=rangeEstimate.distanceM
         val candidates=CorridorRangeSolver.candidates(map,item.position!!,range,heading)
         if(candidates.isEmpty())return fail("Tidak ada posisi di jalur yang cocok dengan jarak dan arah tersebut. Periksa arah foto/denah dan objek fisiknya.")
-        if(candidates.size!=1)return fail("Ada ${candidates.size} posisi koridor yang sama-sama mungkin. Perlu landmark tambahan; app tidak memilih sembarang posisi.")
+        if(candidates.size!=1)return DepthResult(null, "Ada ${candidates.size} kandidat pada jalur yang sama-sama mungkin; posisi belum pasti.", candidates)
         val extrapolationAssumption=if(rangeEstimate.extrapolated)
             "Jarak diekstrapolasi di luar rentang empiris ${profile.minDistanceM}–${profile.maxDistanceM} m; hasil tidak tervalidasi untuk jarak tersebut." else ""
         val pose=PoseEstimate(candidates.single(),timeMs,heading,range,item.id,true,"corridor_centerline",

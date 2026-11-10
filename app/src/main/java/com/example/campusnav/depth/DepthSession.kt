@@ -7,7 +7,8 @@ data class PoseEstimate(val position: MetricPoint, val timeMs: Long, val heading
     val empiricalDistanceM: Double, val landmarkId: String, val experimental: Boolean,
     val method: String = "range_bearing", val assumptions: List<String> = emptyList(),
     val rangeExtrapolated: Boolean = false)
-data class DepthResult(val pose: PoseEstimate?, val message: String)
+/** Candidates are diagnostic only, never pose estimates or inputs to routing. */
+data class DepthResult(val pose: PoseEstimate?, val message: String, val candidates: List<MetricPoint> = emptyList())
 
 /** No unobservable single-range position, no nearest-landmark identity guessing. */
 class DepthSession(private val map: MetricMap, private val profiles: List<RangeProfile>) {

@@ -85,6 +85,8 @@ class AutomaticCorridorTest {
     @Test fun `multiple forward corridor positions are reported as ambiguous not ranked arbitrarily`() {
         val result=AutomaticCorridorLocalization.evaluate(map(),listOf(profile(coefficient=1.0)),listOf(box),720,1280,null,45.0,0)
         assertNull(result.pose);assertTrue(result.message.contains("sama-sama mungkin"))
+        assertTrue(result.candidates.size >= 2)
+        assertTrue(result.candidates.all { it.finite() })
     }
     @Test fun `missing heading wrong direction and absent calibration are clear failures`() {
         assertNull(AutomaticCorridorLocalization.evaluate(map(),listOf(profile()),listOf(box),720,1280,null,null,0).pose)

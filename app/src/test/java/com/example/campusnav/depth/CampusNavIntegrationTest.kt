@@ -122,6 +122,20 @@ class CampusNavIntegrationTest {
         assertEquals("actual-b58", map.copy(items = map.items + real).destinationForVoice("ke b58")?.id)
         assertNull(map.copy(items = map.items + real.copy(position = null)).destinationForVoice("ke b58"))
     }
+    @Test fun `voice aliases follow room names not reused IDs on imported maps`() {
+        val original = map()
+        val b508 = original.items.first { it.id == "A" }
+        val replacement = b508.copy(id = "A", name = "Ruangan baru")
+        val moved = b508.copy(id = "new-b508")
+        val changed = original.copy(items = original.items.filterNot { it.id == "A" } + listOf(replacement, moved))
+        for (phrase in listOf("beri 508", "b58", "b508", "lab informatika")) {
+            assertEquals(phrase, "new-b508", changed.destinationForVoice(phrase)?.id)
+            assertNull(phrase, changed.copy(items = changed.items - moved).destinationForVoice(phrase))
+        }
+        val duplicate = moved.copy(id = "duplicate", position = null)
+        assertNull(changed.copy(items = changed.items + duplicate).destinationForVoice("beri 508"))
+        assertEquals("A", changed.destinationForVoice("ruangan baru")?.id)
+    }
     @Test fun `voice destination supplies target and signed coordinate difference until cancelled`() {
         val map = map()
         val navigator = MetricVoiceNavigator(RecordingTts())
@@ -189,6 +203,21 @@ class CampusNavIntegrationTest {
         assertEquals(result.message, tts.spoken.single())
         assertFalse(result.message.contains("simulasi", ignoreCase = true))
         assertEquals(1, tts.paced)
+    }
+    @Test fun `user room side appears in paced preview only when final approach matches`() {
+        val tts = RecordingTts()
+        val mapText = file("app/src/main/assets/object_depth/map.json").readText()
+        val labels = RoomSideLabels.parse(file("app/src/main/assets/object_depth/room_side_labels.json").readText(), mapText)
+        val map = MetricMap.parse(mapText)
+        val navigator = MetricVoiceNavigator(tts, labels)
+        val fromBelow = LockedPosition(MetricPoint(31.0, 6.0), "hydrant", 1000, 90.0)
+        val matching = navigator.handle(map, "ke b508", null, 10000, null, true, fromBelow)
+        assertTrue(matching.message, matching.message.contains("pintu Ruangan B508 di kanan"))
+        assertEquals(1, tts.paced)
+        val fromAbove = LockedPosition(MetricPoint(31.0, 26.0), "hydrant", 1000, 270.0)
+        val different = navigator.handle(map, "ke b508", null, 10000, null, true, fromAbove)
+        assertFalse(different.message.contains("Menurut label"))
+        assertNull(different.activeWalkingRoute())
     }
     @Test fun `live visual preview cannot be registered as walking guidance or cancelled on expiry`() {
         val tts = RecordingTts(); val navigator = MetricVoiceNavigator(tts); val map = map()

@@ -21,6 +21,7 @@ class VisualPoseGateTest {
         val result = VisualPoseGate.apply(DepthResult(pose, ""), map, listOf(profile(1.5)), direction)
         assertNull(result.pose)
         assertTrue(result.message.contains("sensitif"))
+        assertEquals(listOf(pose.position), result.candidates)
     }
     @Test fun stableEstimateIsExplicitlyExperimental() {
         val result = VisualPoseGate.apply(DepthResult(pose, ""), map, listOf(profile(.2)), direction)

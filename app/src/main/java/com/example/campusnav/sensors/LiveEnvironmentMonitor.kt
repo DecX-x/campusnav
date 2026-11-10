@@ -44,6 +44,8 @@ data class LiveEnvironmentSnapshot(
     val location: LiveLocationFix? = null,
     val steps: Long = 0,
     val stepSource: String = "Belum aktif",
+    val stepsReady: Boolean = false,
+    val stepEpoch: Long = 0,
     val message: String = "",
 )
 
@@ -73,6 +75,7 @@ class LiveEnvironmentMonitor(
     private var stepCount = 0L
     private var stepSource = "Sensor langkah tidak tersedia"
     private var stepCounterBaseline: Float? = null
+    private var stepEpoch = 0L
     private val fallbackStepDetector = AdaptiveStepDetector()
     private var hardwareStepCounterRegistered = false
     private var hardwareStepDetectorRegistered = false
@@ -86,6 +89,7 @@ class LiveEnvironmentMonitor(
     fun start(activityRecognitionGranted: Boolean) {
         if (running) return
         running = true
+        stepEpoch++
         stepCount = 0L
         stepCounterBaseline = null
         fallbackStepDetector.reset()
@@ -145,8 +149,8 @@ class LiveEnvironmentMonitor(
         val gravityRegistered = registered.any { it.type == Sensor.TYPE_GRAVITY }
         val accelerometerRegistered = registered.any { it.type == Sensor.TYPE_ACCELEROMETER }
         stepSource = when {
-            hardwareStepCounterRegistered -> "Sensor penghitung langkah Android"
             hardwareStepDetectorRegistered -> "Sensor pendeteksi langkah Android"
+            hardwareStepCounterRegistered -> "Sensor penghitung langkah Android"
             linearAccelerationRegistered && gravityRegistered -> "Akselerometer linear + gravitasi (estimasi)"
             linearAccelerationRegistered -> "Akselerometer linear (estimasi)"
             accelerometerRegistered && gravityRegistered -> "Akselerometer + gravitasi (estimasi)"
@@ -211,7 +215,7 @@ class LiveEnvironmentMonitor(
             latest[type] = SensorSample(event.sensor.name, event.timestamp, values)
             when (type) {
                 Sensor.TYPE_STEP_COUNTER -> {
-                    if (hardwareStepCounterRegistered) {
+                    if (hardwareStepCounterRegistered && !hardwareStepDetectorRegistered) {
                         val total = event.values.firstOrNull() ?: 0f
                         val baseline = stepCounterBaseline
                         if (baseline == null) stepCounterBaseline = total
@@ -219,7 +223,7 @@ class LiveEnvironmentMonitor(
                     }
                 }
                 Sensor.TYPE_STEP_DETECTOR -> {
-                    if (!hardwareStepCounterRegistered && hardwareStepDetectorRegistered) stepCount++
+                    if (hardwareStepDetectorRegistered) stepCount++
                 }
                 Sensor.TYPE_LINEAR_ACCELERATION -> {
                     lastLinearAccelerationNs = event.timestamp
@@ -278,6 +282,9 @@ class LiveEnvironmentMonitor(
                 location = locationFix,
                 steps = stepCount,
                 stepSource = stepSource,
+                stepsReady = hardwareStepDetectorRegistered || (hardwareStepCounterRegistered && stepCounterBaseline != null) ||
+                    (!hardwareStepCounterRegistered && !hardwareStepDetectorRegistered && registered.any { it.type == Sensor.TYPE_LINEAR_ACCELERATION || it.type == Sensor.TYPE_ACCELEROMETER }),
+                stepEpoch = stepEpoch,
                 message = message.orEmpty(),
             )
         }

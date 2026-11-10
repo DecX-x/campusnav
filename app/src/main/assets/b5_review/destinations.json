@@ -1,0 +1,399 @@
+{
+  "schema": "campusnav.b5.destination-review",
+  "version": 3,
+  "destinations": [
+    {
+      "id": "A",
+      "name": "Ruangan B508",
+      "kind": "destination",
+      "image": {
+        "x": 538,
+        "y": 368.6
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "B",
+      "name": "Lab Broadcasting",
+      "kind": "destination",
+      "image": {
+        "x": 538.4,
+        "y": 359.5
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "C",
+      "name": "Ruangan B506",
+      "kind": "destination",
+      "image": {
+        "x": 537.9,
+        "y": 291.2
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "D",
+      "name": "Ruangan B504",
+      "kind": "destination",
+      "image": {
+        "x": 565.5,
+        "y": 176.4
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "E",
+      "name": "Lab Psikologi",
+      "kind": "destination",
+      "image": {
+        "x": 474.3,
+        "y": 316.6
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "F",
+      "name": "Lab DKV",
+      "kind": "destination",
+      "image": {
+        "x": 409.6,
+        "y": 316.1
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "L",
+      "name": "Kantor DP",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "M",
+      "name": "Kantor Informatika",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "G",
+      "name": "Ruangan G",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "H",
+      "name": "Ruangan H",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "I",
+      "name": "Ruangan I",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "J",
+      "name": "Ruangan J",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "K",
+      "name": "Ruangan K",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "meja1",
+      "name": "meja dekat ruang a",
+      "kind": "landmark",
+      "image": {
+        "x": 516.7,
+        "y": 367.8
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "kursi1",
+      "name": "krusi dekar ruang c",
+      "kind": "landmark",
+      "image": {
+        "x": 514.5,
+        "y": 274
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "trahsbin",
+      "name": "trashbin toilet",
+      "kind": "landmark",
+      "image": {
+        "x": 476.9,
+        "y": 373.2
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "printer",
+      "name": "printer kantor",
+      "kind": "landmark",
+      "image": {
+        "x": 184.3,
+        "y": 312.7
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "hydrant",
+      "name": "hydrant dekat lab sif",
+      "kind": "landmark",
+      "image": {
+        "x": 580.2692307692307,
+        "y": 204.99999999999997
+      },
+      "status": "proyeksi-peta-lama"
+    },
+    {
+      "id": "custom-sketch-room-center-left",
+      "name": "Lab Animasi",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-room-center-right",
+      "name": "B503",
+      "kind": "destination",
+      "image": {
+        "x": 580.4,
+        "y": 177
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right1",
+      "name": "Musholla",
+      "kind": "destination",
+      "image": {
+        "x": 474.9,
+        "y": 344
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right2",
+      "name": "Toilet Pria",
+      "kind": "destination",
+      "image": {
+        "x": 441.5,
+        "y": 378.5
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-room-bottom-right3",
+      "name": "Toilet Wanita",
+      "kind": "destination",
+      "image": {
+        "x": 502.9,
+        "y": 377.8
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-court",
+      "name": "Taman",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-stair-left",
+      "name": "Tangga kiri",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-stair-right",
+      "name": "Tangga kanan",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-stair-bottom",
+      "name": "Tangga bawah",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-user-1794134332285-queyr",
+      "name": "Ruang Sekretariat FTD",
+      "kind": "destination",
+      "image": {
+        "x": 209.1,
+        "y": 277.7
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794134347867-xx52g",
+      "name": "Ruang Rapat FTD",
+      "kind": "destination",
+      "image": {
+        "x": 200.5,
+        "y": 245.4
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794134352990-qc4rb",
+      "name": "Ruang Dekan",
+      "kind": "destination",
+      "image": {
+        "x": 200.4,
+        "y": 189.7
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794134377943-i2eha",
+      "name": "Ruang Rapat",
+      "kind": "destination",
+      "image": {
+        "x": 267,
+        "y": 325.3
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794134387454-p4bob",
+      "name": "Prodi DKV",
+      "kind": "destination",
+      "image": {
+        "x": 282.4,
+        "y": 324.4
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181722679-a9b4l",
+      "name": "Prodi Teknik Sipil",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-user-1794181729818-9v93g",
+      "name": "Prodi Teknik Sipil",
+      "kind": "destination",
+      "image": {
+        "x": 278.4,
+        "y": 300.7
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181752798-n5abl",
+      "name": "Pantry",
+      "kind": "destination",
+      "image": {
+        "x": 321.9,
+        "y": 338
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181784374-7gznm",
+      "name": "Prodi Desain Produk",
+      "kind": "destination",
+      "image": {
+        "x": 181.4,
+        "y": 397.1
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181792802-acwdu",
+      "name": "Prodi Sistem informasi",
+      "kind": "destination",
+      "image": {
+        "x": 181.5,
+        "y": 332.4
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181799189-arbli",
+      "name": "Ruang Kantor",
+      "kind": "destination",
+      "image": {
+        "x": 181.7,
+        "y": 268
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181804161-qpeb4",
+      "name": "Prodi Informatika",
+      "kind": "destination",
+      "image": {
+        "x": 181.6,
+        "y": 198
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181845228-4jf12",
+      "name": "Prodi PPAR",
+      "kind": "destination",
+      "image": {
+        "x": 174.1,
+        "y": 111.2
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181849671-hnn42",
+      "name": "Prodi Arsitektur",
+      "kind": "destination",
+      "image": {
+        "x": 213.3,
+        "y": 112.4
+      },
+      "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-sketch-user-1794181925908-veoeo",
+      "name": "B505",
+      "kind": "destination",
+      "image": null,
+      "status": "belum-ditempatkan"
+    },
+    {
+      "id": "custom-sketch-user-1794182565094-7onud",
+      "name": "Ruang Wakil Dekan",
+      "kind": "destination",
+      "image": {
+        "x": 216.4,
+        "y": 139
+      },
+      "status": "dipindahkan-pengguna"
+    }
+  ],
+  "source": {
+    "sketch": "b5-jalur-revisi-06.json",
+    "map": "bundled Android asset /mobile-map.json"
+  },
+  "warning": "Titik draft dalam piksel gambar, bukan waypoint, bukan graph dan bukan koordinat Android terverifikasi."
+}

@@ -16,7 +16,7 @@ import kotlin.math.min
 
 @Composable internal fun MetricMapCanvas(map: MetricMap, pose: PoseEstimate?, route: MetricRoute?, selected: String?, compact: Boolean = false) {
     Card { Column(Modifier.padding(12.dp)) {
-        Text("Denah metrik · ${if (map.ready) "terkonfirmasi" else "DRAFT"}", style = MaterialTheme.typography.titleMedium)
+        Text("${map.name} · eksperimen", style = MaterialTheme.typography.titleMedium)
         Canvas(Modifier.fillMaxWidth().height(if (compact) 130.dp else 260.dp).testTag(if (compact) "home_position_map" else "metric_position_map")) {
             val maxX = map.nodes.maxOf { it.point.x } + 2; val minX = map.nodes.minOf { it.point.x } - 2
             val maxY = map.nodes.maxOf { it.point.y } + 2; val minY = map.nodes.minOf { it.point.y } - 2

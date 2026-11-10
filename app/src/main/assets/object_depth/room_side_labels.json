@@ -1,0 +1,56 @@
+{
+  "schema": "campusnav.room-side-labels.v1",
+  "map": "Denah kampus",
+  "reference_layout_version": 2,
+  "coordinate_system": "map x right, y up; heading 0 right, 90 up, 180 left, 270 down",
+  "labels": [
+    {
+      "room_id": "D",
+      "approach_heading_degrees": 0,
+      "door_side": "left",
+      "notes": ""
+    },
+    {
+      "room_id": "C",
+      "approach_heading_degrees": 90,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "B",
+      "approach_heading_degrees": 90,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "A",
+      "approach_heading_degrees": 90,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "E",
+      "approach_heading_degrees": 180,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "F",
+      "approach_heading_degrees": 90,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "L",
+      "approach_heading_degrees": 270,
+      "door_side": "right",
+      "notes": ""
+    },
+    {
+      "room_id": "M",
+      "approach_heading_degrees": 90,
+      "door_side": "left",
+      "notes": ""
+    }
+  ]
+}
