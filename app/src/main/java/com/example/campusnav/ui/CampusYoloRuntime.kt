@@ -86,7 +86,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     private var b5PreviewDestinationId: String? = null
     private var b5SpokenOrigin: PoseEstimate? = null
     private var b5SpokenCandidateOrigin: CandidatePositions? = null
-    private var b5Steps: B5StepSequence? = null
+    private var b5Steps: B5TimedSequence? = null
     private var stepTotal = 0L
     private var stepEpoch = 0L
     private var hardwareStepsReady = false
@@ -128,7 +128,8 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         }.onFailure { status = "Denah gagal dimuat: ${it.message}" }
         config.set(CameraConfig(landmarkId, fovText.toDoubleOrNull() ?: Double.NaN, experimental, 0))
         executor.execute {
-            try { detector = YoloDetector(context) }
+            val loadStart = SystemClock.elapsedRealtime()
+            try { detector = YoloDetector(context); if (BuildConfig.DEBUG) Log.i("CampusNavLoad", "yoloLoadMs=${SystemClock.elapsedRealtime() - loadStart}") }
             catch (e: LinkageError) { publishError("Runtime YOLO tidak kompatibel: ${e.message}") }
             catch (e: Exception) { publishError("Model YOLO gagal dimuat: ${e.message}") }
         }
@@ -136,7 +137,8 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         // worker owns the localizer and closes it after any queued work completes.
         visualExecutor.execute {
             visualInitAttempted = true
-            try { visualLocalizer = VisualReferenceLocalizer(context) }
+            val loadStart = SystemClock.elapsedRealtime()
+            try { visualLocalizer = VisualReferenceLocalizer(context); if (BuildConfig.DEBUG) Log.i("CampusNavLoad", "orbLoadMs=${SystemClock.elapsedRealtime() - loadStart}") }
             catch (e: LinkageError) { visualInitError = e.message }
             catch (e: Exception) { visualInitError = e.message }
         }
@@ -183,17 +185,14 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
         if (BuildConfigV2.reviewOnly) {
             val command = text.lowercase(java.util.Locale.ROOT).trim()
             val activeSteps = b5Steps
-            if (activeSteps?.waitingForConfirmation == true && Regex("^(ya|iya|lanjut|lanjutkan|ya lanjut)$").matches(command)) {
-                val event = activeSteps.confirm(stepTotal, stepEpoch, hardwareStepsReady, SystemClock.elapsedRealtime())
+            if (activeSteps?.active == true && Regex("^(ya|iya|lanjut|lanjutkan|ya lanjut)$").matches(command)) {
+                // Timer mode: "lanjut" skips the remaining time of the current instruction.
+                val event = activeSteps.skip()
                 if (event != null) publishStepEvent(event)
                 return NavigationDecision(null, instruction)
             }
-            if (activeSteps?.active == true && Regex("^(lanjut|lanjutkan)$").matches(command)) {
-                val message = "Masih menghitung ${activeSteps.progress} dari ${activeSteps.target} langkah."
-                instruction = message; tts.speak(message)
-                return NavigationDecision(null, message)
-            }
             if (activeSteps?.active == true && Regex("\\b(ulangi|ulang)\\b").containsMatchIn(command)) {
+                activeSteps.restartCurrent()
                 instruction = activeSteps.instruction; tts.speak(instruction)
                 return NavigationDecision(null, instruction)
             }
@@ -222,10 +221,6 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
                     b5PreviewDestinationId = target.id
                     b5Preview = B5RoutePreview.planSnapshot(graph, snapshot, target, now)
                     if (b5Preview == null) "Simulasi rute tidak dapat dihitung dari posisi ini."
-                    else if (!hardwareStepsReady) {
-                        b5Preview = null
-                        "Sensor langkah Android belum siap. Aktifkan izin aktivitas dan sensor, lalu sebutkan tujuan lagi."
-                    }
                     else {
                         b5PreviewUsesCandidate = true
                         val preview = b5Preview!!
@@ -233,9 +228,10 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
                         if (legs.isEmpty()) "Titik pada denah dekat tujuan; lokasi sebenarnya belum dipastikan."
                         else {
                             val directions = PhotoRouteGuidance.instructions(preview, snapshot.referenceHeadingDegrees, graph.strideM)
-                            val sequence = B5StepSequence(directions, legs.map { it.steps }, stepTotal, stepEpoch, now)
+                            val sequence = B5TimedSequence(directions, legs.map { it.steps })
                             b5Steps = sequence
-                            b5StepStatus = "Simulasi · 0/${sequence.target} langkah · arah dan posisi belum dipastikan"
+                            if (BuildConfig.DEBUG) Log.i("CampusNavSteps", "timed sequence start target=${sequence.target} durationMs=${sequence.durationMs}")
+                            b5StepStatus = timedStatus(sequence)
                             sequence.instruction
                         }
                     }
@@ -284,6 +280,9 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     /** Main thread: consume the existing Android hardware step-sensor session. */
     fun updateStepSensor(total: Long, epoch: Long, ready: Boolean) {
+        if (BuildConfig.DEBUG && (total != stepTotal || epoch != stepEpoch || ready != hardwareStepsReady)) {
+            Log.i("CampusNavSteps", "runtime total=$total epoch=$epoch ready=$ready sequence=${b5Steps != null}")
+        }
         stepTotal = total; stepEpoch = epoch; hardwareStepsReady = ready
         updateStepSequence()
     }
@@ -295,18 +294,22 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
     }
     private fun updateStepSequence() {
         val sequence = b5Steps ?: return
-        val event = sequence.update(stepTotal, stepEpoch, hardwareStepsReady, SystemClock.elapsedRealtime(), tts.isSpeaking())
+        val event = sequence.update(SystemClock.elapsedRealtime(), tts.isSpeaking())
+        if (BuildConfig.DEBUG && event != null) Log.i("CampusNavSteps", "timed event=${event.javaClass.simpleName} index=${sequence.index}")
         if (event != null) publishStepEvent(event)
-        if (sequence.active) b5StepStatus = "Simulasi · ${sequence.progress}/${sequence.target} langkah · arah dan posisi belum dipastikan"
+        if (sequence.active) b5StepStatus = timedStatus(sequence)
     }
-    private fun publishStepEvent(event: B5StepSequence.Event) {
+    private fun timedStatus(sequence: B5TimedSequence): String {
+        val time = if (sequence.started) "sisa %.1f detik".format(java.util.Locale.US, sequence.remainingMs / 1000.0)
+            else "menunggu suara selesai"
+        return "Simulasi waktu · ${sequence.target} langkah · $time · arah dan posisi belum dipastikan"
+    }
+    private fun publishStepEvent(event: B5TimedSequence.Event) {
         val message = when (event) {
-            is B5StepSequence.Event.Next -> event.instruction
-            is B5StepSequence.Event.Ask -> "Langkah berhenti di ${event.progress} dari ${event.target}. Ucapkan lanjut untuk instruksi berikutnya."
-            B5StepSequence.Event.Finished -> "Hitungan rute selesai. Posisi tujuan belum dipastikan."
-            B5StepSequence.Event.Interrupted -> "Sensor langkah terputus atau direset. Simulasi dihentikan."
+            is B5TimedSequence.Event.Next -> event.instruction
+            B5TimedSequence.Event.Finished -> "Anda telah sampai di tujuan."
         }
-        if (event is B5StepSequence.Event.Finished || event is B5StepSequence.Event.Interrupted) {
+        if (event is B5TimedSequence.Event.Finished) {
             b5Steps = null; b5StepStatus = null; b5PreviewUsesCandidate = false
         }
         instruction = message; tts.speak(message)
@@ -373,6 +376,7 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
             }
             engine.withUprightBitmap(image) { bitmap ->
                 val raw = engine.detect(bitmap)
+                if (BuildConfig.DEBUG) Log.i("CampusNavLoad", "yoloMs=${raw.inferenceMs}")
                 val detected = raw.copy(boxes = objectTracker.update(raw.boxes, now))
                 // Publish detection immediately. ORB is optional and never blocks YOLO.
                 main.execute {
@@ -397,14 +401,15 @@ class CampusYoloRuntime(private val context: Context, private val tts: TtsEngine
 
     private fun queueVisualMatch(bitmap: Bitmap, metricMap: MetricMap, detected: DetectionFrame, snapshot: CameraConfig, now: Long) {
         val classFilter = if (metricMap == b5OrbMap) {
-            val association = LandmarkAssociation.resolve(metricMap, profiles, detected.boxes, null, true)
-            val matched = metricMap.items.singleOrNull { it.id == association.id }
-            if (matched == null || matched.detectorClass.isBlank()) {
+            // Class only: several landmarks may share a class (kursi1, kursib); ORB picks the instance.
+            val association = LandmarkAssociation.resolveClass(metricMap, profiles, detected.boxes)
+            val label = association.id
+            if (label == null) {
                 visualGate.invalidate(); session?.reset()
                 publishVisualResult(snapshot, null, now, LiveVisualResult(DepthResult(null, association.message), null))
                 return
             }
-            matched.detectorClass
+            label
         } else null
         val token = visualGate.tryStart(now) ?: return
         val copy = try { bitmap.copy(Bitmap.Config.ARGB_8888, false) }

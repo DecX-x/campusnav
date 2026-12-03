@@ -45,13 +45,17 @@ def inventory_ids():
     return {item["id"] for item in inventory()}
 
 
-def load_labels():
+def load_document():
     if not OUTPUT.exists():
-        return {}
+        return {"schema": "campusnav.photo-pose-labels.v1", "coordinate_system": "map x right, y up; heading 0 right, 90 up, 180 left, 270 down", "labels": {}}
     data = json.loads(OUTPUT.read_text())
     if data.get("schema") != "campusnav.photo-pose-labels.v1" or not isinstance(data.get("labels"), dict):
         raise ValueError("File anotasi tidak sesuai skema; tidak ditimpa.")
-    return data["labels"]
+    return data
+
+
+def load_labels():
+    return load_document()["labels"]
 
 
 def validate(value):
@@ -113,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(500, {"error": str(exc)})
 
     def do_POST(self):
-        if self.path != "/api/label": return self.send(404, {"error": "Tidak ditemukan."})
+        if self.path not in ("/api/label", "/api/heading", "/api/folder-heading"): return self.send(404, {"error": "Tidak ditemukan."})
         origin = self.headers.get("Origin")
         if origin and origin not in (f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"):
             return self.send(403, {"error": "Origin ditolak."})
@@ -121,17 +125,44 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if size <= 0 or size > 8192: raise ValueError("Ukuran permintaan tidak valid.")
             body = json.loads(self.rfile.read(size))
-            key = body.get("id")
-            if key not in inventory_ids(): raise ValueError("Foto tidak ditemukan.")
-            label = validate(body.get("label"))
+            if self.path == "/api/folder-heading":
+                session = body.get("session")
+                keys = [item["id"] for item in inventory() if item["session"] == session]
+                if not isinstance(session, str) or not keys: raise ValueError("Folder tidak ditemukan.")
+            else:
+                key = body.get("id")
+                if key not in inventory_ids(): raise ValueError("Foto tidak ditemukan.")
+            if self.path in ("/api/heading", "/api/folder-heading"):
+                heading = body.get("heading_degrees")
+                if isinstance(heading, bool) or not isinstance(heading, (int, float)) or not math.isfinite(heading) or not 0 <= heading < 360:
+                    raise ValueError("Pilih arah yang valid dari 0 sampai kurang dari 360 derajat.")
+            else:
+                label = validate(body.get("label"))
             with WRITE_LOCK:
-                labels = load_labels()
-                labels[key] = label
-                document = {"schema": "campusnav.photo-pose-labels.v1", "coordinate_system": "map x right, y up; heading 0 right, 90 up, 180 left, 270 down", "labels": labels}
+                document = load_document()
+                labels = document["labels"]
+                if self.path in ("/api/heading", "/api/folder-heading"):
+                    updates = {}
+                    for image_id in (keys if self.path == "/api/folder-heading" else [key]):
+                        existing = labels.get(image_id)
+                        if existing is not None and not isinstance(existing, dict): raise ValueError("Label lama tidak valid; tidak ditimpa.")
+                        updated = dict(existing) if existing is not None else {
+                            "x": None, "y": None, "source": "unknown", "position_source": "unknown", "notes": ""}
+                        if updated.get("heading_degrees") != heading or updated.get("heading_source") not in ("measured", "estimated"):
+                            # Folder-level direction is an annotation, not a surveyed measurement.
+                            updated["heading_source"] = "estimated"
+                        updated["heading_degrees"] = float(heading)
+                        updates[image_id] = updated
+                    labels.update(updates)
+                else:
+                    labels[key] = label
                 temp = OUTPUT.with_suffix(".tmp")
                 temp.write_text(json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
                 os.replace(temp, OUTPUT)
-            self.send(200, {"ok": True, "label": label})
+            if self.path == "/api/folder-heading":
+                self.send(200, {"ok": True, "session": session, "count": len(updates), "labels": updates})
+            else:
+                self.send(200, {"ok": True, "label": updates[key] if self.path == "/api/heading" else label})
         except (OSError, ValueError, json.JSONDecodeError, AttributeError) as exc:
             self.send(400, {"error": str(exc)})
 

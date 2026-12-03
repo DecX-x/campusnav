@@ -17,3 +17,12 @@ local.properties
 /dataset
 /.kotlin/
 __pycache__/
+
+# do not commit large/generated artefacts
+*.apk
+*.aab
+hs_err_*.log
+replay_*.log
+*.bak*
+/app/build
+/.idea

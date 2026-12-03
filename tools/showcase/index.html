@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CampusNav · Studio denah</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div class="brand">CampusNav <span> / Studio denah</span></div><span class="status">Prototipe lokal · bukan navigasi lapangan</span></header>
+<main>
+ <div class="intro"><div><h1>Denah &amp; foto</h1><p>Simulasi rute dan penyusunan denah berdasarkan data yang tersedia.</p></div><a href="http://127.0.0.1:8765">Label arah ↗</a></div>
+ <div class="notice"><strong>Denah belum tervalidasi.</strong> Sambungan dan posisi ruang masih draft. CSV mencatat Ruang A 18 m, sementara denah mencatat 7 m; perlu diperiksa di lapangan. Jangan gunakan untuk panduan berjalan.</div>
+ <nav class="tabs" aria-label="Mode"><button id="showcase-tab" class="active" type="button">Showcase foto</button><button id="builder-tab" type="button">Builder ruangan</button></nav>
+ <div class="workspace">
+  <section class="panel controls" id="showcase-controls"><h2>Simulasi foto</h2>
+   <label>Upload gambar<input id="upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <p class="hint">Pencocokan memakai label arah referensi, bukan perhitungan posisi atau arah foto baru.</p>
+   <div id="match-result" class="result" role="status">Belum ada foto yang dicocokkan.</div>
+   <label>Titik awal manual<select id="start"><option value="">Pilih titik pada denah…</option></select></label>
+   <label>Tujuan<select id="destination"><option value="">Pilih tujuan…</option></select></label>
+   <button type="button" id="route">Simulasikan rute</button><p class="hint" id="route-result" role="status">Pilih titik awal dan tujuan. Rute bersifat simulasi.</p>
+  </section>
+  <section class="panel controls" id="builder-controls" hidden><h2>Gambar ruangan</h2><p class="hint">Pilih ukuran dan nama, lalu klik denah untuk meletakkan sudut kiri bawah. Posisi dan ukuran berdasarkan input kamu, belum diverifikasi.</p>
+   <form id="room-form"><label>Nama ruangan<input id="room-name" maxlength="80" required placeholder="Contoh: Ruang kelas"></label>
+    <div class="row"><label>Panjang X (m)<input id="width" type="number" min="0.01" max="200" step="any" required></label><label>Lebar Y (m)<input id="height" type="number" min="0.01" max="200" step="any" required></label></div>
+    <button id="place" type="submit">Letakkan di denah</button></form>
+   <p class="hint" id="builder-status" role="status">Belum ada penempatan aktif.</p><div id="room-list"></div>
+   <div class="actions"><button type="button" class="secondary" id="export">Ekspor JSON</button><label class="import">Impor JSON<input type="file" id="import" accept="application/json,.json"></label></div>
+   <p class="hint">Tersimpan di browser ini, terpisah dari peta Android. Ruangan ini belum terhubung sebagai tujuan.</p>
+  </section>
+  <div class="content"><section class="panel map-panel"><div class="panel-head"><div><h2>Denah draft</h2><p>Garis tengah lorong · meter · X ke kanan, Y ke atas</p></div><span id="map-mode">Simulasi</span></div>
+   <svg id="map" viewBox="-5 -31 48 37" role="img" aria-label="Denah lorong. Pilih titik awal atau letakkan ruangan dengan klik." preserveAspectRatio="xMidYMid meet"></svg>
+   <div class="legend"><span><i class="line"></i> Lorong dari data</span><span><i class="blue"></i> Rute simulasi</span><span><i class="room"></i> Ruangan manual</span></div>
+   <details class="measurements"><summary>Daftar panjang lorong dari denah</summary><div id="segment-list"></div><p>Angka sesuai CSV; bentuk dan sambungan denah tetap perlu diverifikasi.</p></details>
+  </section>
+  <section class="panel photo-panel" id="photo-panel"><div class="panel-head"><div><h2>Foto yang diunggah</h2><p>Koordinat pada foto berasal dari titik awal manual, bukan hasil kamera.</p></div></div>
+   <div class="photo-area"><img id="photo" alt="Foto yang diunggah" hidden><span class="photo-placeholder" id="photo-placeholder">Pilih gambar untuk memulai</span><svg id="minimap" viewBox="-5 -31 48 37" role="img" aria-label="Minimap draft, posisi manual dan rute simulasi" hidden></svg><span class="photo-coord" id="photo-coord" hidden></span></div>
+  </section></div>
+ </div>
+</main></body></html>

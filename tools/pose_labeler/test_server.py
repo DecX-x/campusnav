@@ -28,6 +28,37 @@ class LabelerTest(unittest.TestCase):
         self.assertTrue(any(p["id"].startswith("data_batch_1/frames/") and p["bbox"] is None for p in items))
         self.assertEqual(len(items), len({p["id"] for p in items}))
 
+    def test_folder_heading_updates_only_folder_preserving_other_data(self):
+        old = server.OUTPUT
+        with tempfile.TemporaryDirectory() as temp:
+            server.OUTPUT = Path(temp) / "labels.json"
+            photos = server.inventory()
+            ids = [p["id"] for p in photos if p["session"] == "hydrant1"]
+            other = next(p["id"] for p in photos if p["session"] != "hydrant1")
+            original = {"x": 3, "y": 4, "heading_degrees": 90, "heading_source": "measured", "notes": "keep"}
+            document = {"schema": "campusnav.photo-pose-labels.v1", "extra": "keep", "labels": {ids[0]: original, other: {"heading_degrees": 180}}}
+            server.OUTPUT.write_text(json.dumps(document))
+            http = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+            thread = threading.Thread(target=http.serve_forever, daemon=True); thread.start()
+            url = f"http://127.0.0.1:{http.server_port}/api/folder-heading"
+            def post(body):
+                return urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={"Content-Type": "application/json"}))
+            try:
+                response = json.load(post({"session": "hydrant1", "heading_degrees": 270}))
+                self.assertEqual(len(ids), response["count"])
+                saved = json.loads(server.OUTPUT.read_text())
+                self.assertEqual("keep", saved["extra"])
+                self.assertEqual({"heading_degrees": 180}, saved["labels"][other])
+                self.assertTrue(all(saved["labels"][key]["heading_degrees"] == 270 for key in ids))
+                self.assertEqual((3, 4, "keep"), tuple(saved["labels"][ids[0]][key] for key in ("x", "y", "notes")))
+                self.assertEqual("estimated", saved["labels"][ids[0]]["heading_source"])
+                before = server.OUTPUT.read_bytes()
+                with self.assertRaises(urllib.error.HTTPError) as invalid: post({"session": "../../etc", "heading_degrees": 270})
+                invalid.exception.close()
+                self.assertEqual(before, server.OUTPUT.read_bytes())
+            finally:
+                http.shutdown(); http.server_close(); thread.join(); server.OUTPUT = old
+
     def test_http_save_and_reload_uses_separate_file(self):
         old = server.OUTPUT
         with tempfile.TemporaryDirectory() as temp:
@@ -46,6 +77,23 @@ class LabelerTest(unittest.TestCase):
                 loaded = json.load(urllib.request.urlopen(root + "/api/data"))
                 self.assertEqual(90, loaded["labels"][key]["heading_degrees"])
                 self.assertEqual("estimated", loaded["labels"][key]["source"])
+                document = json.loads(server.OUTPUT.read_text())
+                document["extra_metadata"] = {"keep": True}
+                document["labels"][key]["custom_field"] = "keep"
+                server.OUTPUT.write_text(json.dumps(document))
+                heading_body = {"id": key, "heading_degrees": 180}
+                request = urllib.request.Request(root + "/api/heading", data=json.dumps(heading_body).encode(), method="POST", headers={"Content-Type": "application/json"})
+                updated = json.load(urllib.request.urlopen(request))["label"]
+                self.assertEqual((3, 4), (updated["x"], updated["y"]))
+                self.assertEqual("test", updated["notes"])
+                self.assertEqual("keep", updated["custom_field"])
+                self.assertEqual(180, updated["heading_degrees"])
+                self.assertEqual("estimated", updated["heading_source"])
+                self.assertEqual({"keep": True}, json.loads(server.OUTPUT.read_text())["extra_metadata"])
+                bad = urllib.request.Request(root + "/api/heading", data=json.dumps({"id": key, "heading_degrees": 360}).encode(), method="POST", headers={"Content-Type": "application/json"})
+                with self.assertRaises(urllib.error.HTTPError) as invalid: urllib.request.urlopen(bad)
+                invalid.exception.close()
+                self.assertEqual(180, json.loads(server.OUTPUT.read_text())["labels"][key]["heading_degrees"])
                 with self.assertRaises(urllib.error.HTTPError) as rejected:
                     urllib.request.urlopen(root + "/api/photo?id=../../etc/passwd")
                 rejected.exception.close()

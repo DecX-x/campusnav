@@ -1,183 +1,163 @@
-# CampusNav — YOLO & metric-map update
+# CampusNav v2 — Local Navigation for Blind Users
 
-This updates the **existing CampusNav app**: original camera UI, microphone
-visualization, menu, `AndroidSpeechAsr`, `AndroidTtsEngine` and navigation service
-are preserved. Only the visual-localization backend is migrated from MobileNet
-to the **trained YOLO26n detector**, empirical object range and metric map.
-See [OBJECT_DEPTH.md](OBJECT_DEPTH.md) for mathematics, research
-references, data audit, experimental evidence and remaining calibration work.
+Android prototype for the paper *"Local Navigation System for Blind Users Using
+Computer Vision and Monocular Object Distance Estimation"* (Informatics, Faculty
+of Technology and Design, Universitas Pembangunan Jaya). It runs on one campus
+floor: Building B, fifth floor.
 
-Branch: `feature/yolo-object-depth-localization`.
-Package: **`com.example.campusnav`**, app name **CampusNav**, version code 17.
-ARM64 APK upgrades CampusNav in place with the same signing key; it is NOT a
-separate Object Depth application. Do not uninstall the existing app or erase
-its data to install this update. The earlier separate-package interpretation
-was incorrect and has been removed from the launcher/code path.
+Pipeline: camera → YOLO26n key-object detection → object-specific monocular
+distance estimate → ORB visual reference matching (assumed viewing direction) →
+corridor-circle intersection on a metric floor plan → spoken destination
+(SpeechRecognizer) → Dijkstra route → step instructions via Text-to-Speech.
+
+Everything in this README describes what the code in this repository does
+today. Values that are only analysed offline are marked as such.
+
+- Package: `com.example.campusnav.v2`, version `2.0-draft-review`
+- Test device: Samsung Galaxy A36 5G (SM-A366B, Snapdragon 6 Gen 3, Android 16 / API 36)
+- Previous README: `README.md.bak_20261203`
+
+## Build and install
 
 ```bash
-cd /home/aezersx/files/University/ta-object-depth
-bash gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --no-daemon
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-# Manual device-test deployment avoids uninstalling/resetting the user's app:
-bash gradlew :app:assembleDebugAndroidTest --no-daemon
-adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w com.example.campusnav.test/androidx.test.runner.AndroidJUnitRunner
+cd versions/CampusNav-v2-source
+bash ./gradlew --offline assembleDebug testDebugUnitTest --continue
+adb install -r app/build/outputs/apk/debug/app-debug.apk   # -r keeps app data
 ```
 
-## Start
+## Key objects and detector
 
-Grant camera/microphone access as in the original app. Open the existing gear
-icon/menu → **Pengaturan CampusNav** for physical landmark selection, map import,
-camera alignment, FOV and test tools. The original voice panel still receives
-ASR transcripts and TTS responses. Existing B508/B506/lab aliases resolve only
-to matching rooms on the metric map, never the old placeholder routing graph.
-Select actual physical landmark, align camera to a known
-map axis (hold phone upright/level), and measure FOV for calibrated mode. The
-bundled map/calibration are **not verified**. Normal mode deliberately rejects
-unobservable/unvalidated coordinates. Explicit experiment mode allows a labeled
-assumed-horizontal-range demonstration, not a claim of accurate navigation.
-Choose a mapped room or speak its full name; refresh directions after a fresh
-observation. No automatic arrival from estimated steps.
+| Item | Value |
+|---|---|
+| Model | YOLO26n, COCO-pretrained, fine-tuned (`yolo26n_lowlight_fixed30_20261112`, `last.pt`, epoch 30) |
+| Detector classes | **5**: Fire Hydrant (`hydrant`), Chair (`kursi`), Table (`meja`), Printer (`printer`), Trash Bin (`trashbin`) |
+| Physical key objects on the map | 6 landmarks: hydrant, meja1, printer, trashbin, kursi1 and kursib. Both chairs are the same `kursi` class; the ORB reference session tells them apart. |
+| Export | LiteRT `.tflite`, FLOAT32, input `[1,3,640,640]` RGB /255, letterbox 114, output `[1,9,8400]` |
+| Runtime | `com.google.ai.edge.litert:litert:2.2.0`, Interpreter API, 4 threads, no GPU/NNAPI delegate |
+| Post-processing | class-aware NMS, confidence 0.35, IoU 0.45, top 1,000 candidates, at most 30 detections |
+| Export parity | PyTorch vs LiteRT agreed on 42/42 identical desktop inputs (`object_depth/tflite_parity.json`) |
 
-For a photo demo, tap the small **↑** button at Home's lower-left corner. The
-photo picker opens, then the demo asks for a base map direction and camera-yaw
-offset (−15°, 0°, +15°). After YOLO returns a valid estimate, **Bacakan hasil &
-tampilkan di Home** speaks the coordinate/route and pins the uploaded photo,
-bounding boxes, coordinate and mini-map on the normal Home screen, with a small
-“Foto input · estimasi” source note. The Home icon changes to a return-to-live
-control while the snapshot is shown. It remains a single-photo estimate, not a
-live camera fix or three-observation result.
+Training: 30 epochs, 640 × 640, batch 8, seed 42, AdamW (lr 0.001111, auto),
+Ultralytics 8.4.182, RTX 4060 Laptop GPU. Fixed schedule; the final-epoch
+checkpoint is exported, not `best.pt` (epoch 1).
 
-The camera preview fills the portrait display using centered crop; YOLO still
-receives its fixed 640×640 letterbox tensor. Bounding-box drawing uses the same
-center-crop transform as the preview, while localization keeps the original
-normalized-image coordinates.
+Dataset: 600 base images split 70:30 by source-image hash (420 train / 180
+validation), 5,880 training images after appearance and low-light variants.
+The configured test split reuses validation, so these are validation results,
+not an independent field test.
 
-The supplied map includes the user-provided hydrant at `(38, 26)` on endpoint
-node `n25` (point 2 + Ruas 12 + 7 m). It remains `confirmed=false`, with zero
-centerline offset assumed and the map still DRAFT. Experiment mode can associate
-a unique hydrant box with this point; do not describe it as exact surveyed
-placement until the physical side/offset is measured and confirmed.
+### Validation results (`last.pt`, 180 images)
 
-Use **Import / perbarui denah JSON** to load a newly exported metric map on the
-phone without rebuilding. Import validates structure/geometry and preserves its
-draft status. The original bundled/source JSON is not overwritten. Camera alignment
-is reset after import. App-private imported map persists across restarts.
+| Class | P | R | F1 | AP@50 | AP@50–95 |
+|---|---|---|---|---|---|
+| Fire Hydrant | 97.59 | 100.00 | 98.78 | 99.50 | 87.82 |
+| Chair | 100.00 | 100.00 | 100.00 | 99.50 | 72.72 |
+| Table | 100.00 | 66.67 | 80.00 | 66.50 | 58.94 |
+| Printer | 100.00 | 97.91 | 98.94 | 99.50 | 74.17 |
+| Trash Bin | 95.67 | 100.00 | 97.78 | 99.50 | 67.19 |
+| **Mean (5 classes)** | **98.65** | **92.92** | **95.10** | **92.90** | **72.17** |
 
-## Results and limitations
+- P/R/F1 are taken at the validation F1 optimum (confidence ≈ 0.432). At the app
+  threshold 0.35 the macro P/R/F1 are 98.42 / 92.99 / 95.02.
+- Confusion matrix at confidence 0.35: 170/180 correct (94.44%), no inter-class
+  confusion. Misses: 8 Table and 2 Printer.
+- Synthetic low-light validation: mAP@50 95.5, mAP@50–95 72.9.
+- Full package: `train/runs/paper_yolo26n_lowlight_20261112/`.
 
-- 42 detector annotations: 36 train / 6 held-out kursi only.
-- PyTorch→LiteRT numeric parity passed on 42 identical desktop inputs.
-- Actual shipped LiteRT, fixed 640 letterbox, confidence 0.35:
-  held-out detections 5/6 matched at IoU≥0.5.
-- Conditional empirical range MAE ~0.534 m on those 5 matches, **not camera XY error**.
-- Runtime bbox/range gates accept 4/6 held-out samples, MAE ~0.510 m on accepted 4;
-  actual pose coverage additionally needs heading, identity and map/calibration.
-- Independent surveyed XY ground truth is still unavailable. Native detector,
-  image loading and Settings UI tests now pass on the Galaxy A36 (Android 16),
-  but this does not establish 100% accuracy, campus XY error or spoken-command
-  recognition accuracy in field conditions.
+## Distance estimation
 
-Machine-readable provenance/results: `app/src/main/assets/object_depth/`.
-Tools: `tools/evaluate_object_depth.py`, `tools/verify_yolo_litert.py`, and
-`tools/evaluate_xy.py` with a blank surveyed-position template.
+**In the app** (`object_depth/range_profiles.json`, `DepthMath.kt`), the distance
+uses one coefficient per class:
 
-The old worktree, local ASR changes and prior backups are not modified. No new
-training is started by app build. Keep a human companion for prototype route tests.
+```
+d = k / f        f = normalized bbox height h, or sqrt(w·h)
+```
 
-## Settings → image and destination test
+| Class | Feature f | k | Calibration range | MAE / RMSE |
+|---|---|---|---|---|
+| Fire Hydrant | sqrt(w·h) | 1.1360 | 1.0–8.0 m | 0.26 / 0.36 m |
+| Chair | sqrt(w·h) | 0.7568 | 3.0–11.3 m | 0.64 / 0.96 m |
+| Table | h | 0.6906 | 2.0–5.8 m | 0.06 / 0.10 m |
+| Printer | h | 0.7062 | 2.0–11.0 m | 0.37 / 0.58 m |
+| Trash Bin | sqrt(w·h) | 0.7515 | 1.5–4.5 m | 0.24 / 0.34 m |
 
-Open the existing **Pengaturan** gear → **Uji gambar & tujuan**. Live analysis
-and ASR listening are suspended while settings/testing is open. Returning to
-CampusNav restarts the original listening flow; fresh YOLO observations are
-required, and camera alignment is required again after a lifecycle pause.
+k is the median of d·f over the calibration photos (36 annotated observations:
+8 / 11 / 4 / 10 / 3). Estimates outside 0.5× to 2× the calibrated range are
+rejected. The profiles are marked `validatedForLocalization: false`.
 
-1. Choose an image using the Android file picker; decoding handles EXIF rotation
-   and downsampling, with a 25 MB limit. Images stay on the device.
-2. Tap **Deteksi gambar dengan YOLO**. Coordinate calculation now runs immediately,
-   independently of any destination, and the map is displayed with its camera marker
-   as soon as a valid estimate exists. Invalid estimates show X/Y dashes and the reason.
-3. Set the photo's map direction using **→ Kanan / ↑ Atas / ← Kiri / ↓ Bawah**.
-   The automatic corridor experiment no longer asks for manual FOV: it adjusts box
-   size for available EXIF focal/zoom and image aspect, then solves circle/segment
-   intersections on the graph. If ratio differs, the crop is **assumed centered**;
-   camera crop/EXIF does not prove it. Manual FOV remains only for the optional
-   non-automatic mode. Current phone IMU is never substituted for past photo heading.
-   Parameter edits recompute coordinates without rerunning YOLO; a new photo clears
-   the previous heading/ground truth.
-4. The photo page is explicitly labeled an experiment/simulation by default.
-   If exactly one detected class matches exactly one mapped landmark, it can use
-   that association under the stated assumption that the physical instance matches.
-   Multiple possible landmarks/objects are not guessed. Manual landmark selection
-   remains available. This does not enable experiment mode on Home.
-5. Below the coordinates/map, choose **Tambahkan tujuan ruangan** and tap
-   **Hitung langkah ke ruangan**. It shows total distance, summed per-leg step estimates
-   and each straight/turn leg. Unmapped targets are rejected. Selecting a target
-   never changes the camera coordinates.
-6. Optionally enter surveyed camera X/Y under **Ground truth & laporan akurasi**.
-   This reports position error for this one sample.
-   No ground truth means unknown accuracy, not 100%.
-7. Save a JSON diagnostic with model/map/image hashes, boxes, pose, route and error.
+**Offline analysis only (not used by the app):** a monotone fourth-degree
+polynomial on the z-normalized bbox area, `D = β0 + β1 z + β2 z² + β3 z³ + β4 z⁴`,
+with `z = (A − μ)/s` and `A = (w·h)/(W·H)`.
 
-One photo is never duplicated to simulate three independent frames. Changing
-inputs invalidates the old report; photo results never become live camera fixes.
-Photo geometry/report are derived synchronously from current inputs: selecting
-the same Auto/parameter again cannot leave a cleared result stuck at “Menghitung”.
-Missing heading and source-aspect mismatch are explained together, with actual
-image dimensions. Automatic mode logs its EXIF and centered-crop assumptions;
-uncertainty remains until the actual camera/crop pipeline is calibrated.
-Home retains the original camera/ASR/TTS UI. The coordinate status is always visible;
-once live calibration and three fresh observations yield a valid pose, X/Y and
-a compact blue-marker map appear automatically. Missing calibration, stale data
-or ambiguity show a pending/rejection reason, never fabricated location numbers.
+| Profile | μ | s | β0 | β1 | β2 | β3 | β4 |
+|---|---|---|---|---|---|---|---|
+| Fire Hydrant | 0.138004 | 0.152597 | 2.566586 | −2.189949 | 3.625485 | −2.419402 | 0.488817 |
+| Chair | 0.020298 | 0.019319 | 5.084290 | −2.254154 | 2.797674 | −1.843587 | 0.382062 |
+| Table* | 0.051392 | 0.049355 | 3.444313 | −1.886544 | 2.785132 | −1.654338 | 0.295647 |
+| Printer | 0.028438 | 0.034676 | 4.206903 | −3.694128 | 4.685604 | −2.432320 | 0.400912 |
+| Trash Bin* | 0.046890 | 0.037036 | 3.087726 | −1.952903 | 1.474923 | −0.710601 | 0.132148 |
 
-Regression coverage includes 42 actual TFLite output fixtures checked against
-Python NMS, all 64 mapped room-pair routes compared with a separate Floyd–Warshall
-oracle, stale/future fixes, heading loss, draft/calibration gates and image-test
-success/failure cases. A **7 m printer dataset image** also checks that camera
-direction left/180° resolves to horizontal **Ruas 03**, while up/90° would resolve
-to vertical **Ruas 02**. The result card labels its chosen graph segment. The
-recorded native photo→coordinate→map→goal→steps UI suite predates the active
-detector swap; see `BUILD_VERIFICATION_20261026.json` for the verification scope.
+\* Table (4 photos) and Trash Bin (3 photos) were fitted with added synthetic
+zoom-out variants (distance = source distance / scale). Those points are not
+measurements.
 
-The active model is `yolo26n_allclass_exploratory_20261026`, exported to LiteRT
-with 640×640 input and five-class raw output. Training stopped at epoch 87;
-best epoch 57 reported mAP50–95 **0.808** on 12 validation images / 12 objects
-covering all five classes. This is exploratory only: four classes share capture
-sessions with training, and per-class validation has just 1–6 objects. It is not
-independent all-class generalization evidence. The new APK is version 17. The ↑ photo flow now collects the image, photo
-heading and destination before analysis; when a position and route are available,
-**Apply at Home** pins the photo, current coordinates, map route and every
-step/turn instruction on Home and reads the itinerary with TTS. The photo Home
-view hides the duplicate top coordinate badge and mini-map, omits distance-in-
-meters text, and keeps the uploaded image full-screen without stretching. This
-remains a photo-derived simulation, not a live fix. Empirical range profiles now
-permit bounded 0.5×–2× extrapolation for all classes in experimental mode; such
-estimates are flagged and warned, while out-of-bound values remain rejected.
-This does not expand the observed calibration range. **164 JVM tests passed**;
-device UI/model tests were not run for the range-policy change. Version 17 is
-installed in-place on the Galaxy A36; app data was preserved.
+In-sample MAE / RMSE on the real photos: Hydrant 0.24/0.31, Chair 0.47/0.60,
+Table 0.30/0.36, Printer 0.38/0.43, Trash Bin 0.24/0.35 m. Leave-one-out error is
+much larger (for example Hydrant 10.4 m, Printer 31.0 m), so the quartic is
+unstable outside its calibration points. Scripts:
+`train/tools/fit_quartic_distance.py`, `train/tools/fit_quartic_with_zoom_variants.py`.
 
-The UI changes remain: portrait preview fills the display via center crop while
-YOLO stays at 640×640; bounding-box overlay uses the same crop transform. Live
-boxes use class-aware IoU/EMA tracking, with stale boxes display-only. No phone
-latency benchmark or independent field XY accuracy is claimed.
+## Visual reference matching and localization
 
-The current exploratory all-class yaw/appearance dataset is at
-`../train/runs/key_objects/yolo_dataset_20261026_allclass_exploratory_aug/`: 360
-train images, 12 unchanged validation images, 24 synthetic yaw-validation views,
-and 144 synthetic stress-test views from 42 source photos. Synthetic views are
-correlated with their parents and do not add independent captures.
-The exploratory all-class research package is
-`/home/aezersx/files/University/CampusNav_research_allclass_exploratory_20261026_v2.zip`.
-It includes percentage figures, training curves, denominators, split audit, hashes,
-and reproducible scripts; values below 85% are reported unchanged. The older
-`CampusNav_research_artifacts_yaw_rich_test_v3.zip` predates the all-class run.
+- ORB, up to 1,800 features; BFMatcher (Hamming) with KNN, ratio 0.75, RANSAC
+  homography. A reference is accepted at ≥ 20 inliers and ≥ 40% inlier ratio.
+  Two references with different headings that both reach ≥ 60% of the best
+  inlier count are reported as ambiguous.
+- The last matched reference is tried first; within a single-session class the
+  search stops at the first accepted match.
+- Reference heading is an assumed viewing direction, not a measured compass angle.
+- Localization: intersect the circle (centre = landmark, radius = estimated
+  distance) with each corridor segment `P(t) = A + t(B − A)`, drop candidates
+  behind the assumed view direction, and accept only a unique candidate. A pose
+  needs 3 consistent samples within 0.75 m over ≥ 800 ms.
+- Localization graph: 19 nodes / 18 edges (`b5_review/metric_orb_localization_draft.json`).
 
-The additional native UI workflow test runs real YOLO on a known image with a
-synthetic range/map fixture: it verifies coordinate/map display before a target
-and step display afterward. It is an interaction/math regression test, not an
-independent field-position accuracy measurement.
-The latest negative/reselection regressions also verify that missing photo heading
-produces a real reason/report and reselecting unchanged Auto cannot leave an
-indefinite loading label.
+## Routing and guidance
+
+- Navigation graph: 63 nodes / 62 edges, 38 rooms (`b5_review/metric_access_graph_draft.json`).
+  The route starts at the corridor point nearest the observed landmark.
+- Dijkstra with Euclidean edge weights; consecutive segments within 15° are merged.
+- Steps per segment = ceil(segment length / **0.7 m**).
+- The first turn is relative to the direction of the reference photo (user facing
+  the key object). Turns: > 150° turn around, > 30° left, < −30° right.
+- Spoken step sequence: 550 ms per step, 2,000 ms per turn. Finish message:
+  "Anda telah sampai di tujuan." This is a timer, not a measured arrival.
+
+## Floor plan
+
+Coordinates in the paper and tables are read from the floor-plan axes (metres,
+X = east, Y = north), which use the same T1–T2 calibration as the app map
+(26 m = 209 px). Only the axis orientation differs from the app's internal frame.
+
+- Floor plan (EN): `versions/Floor-plan-B5-north-up-EN.png`
+- Floor plan (ID): `versions/Denah-B5-utara-lurus-font-seragam.png`
+- Generators: `map-editor/export-b5-en.py`, `map-editor/export-b5-utara-lurus-font-seragam.py`
+- North (≈ 15° tilt) is a visual estimate and has not been surveyed.
+
+## Black-box route test
+
+10 scenarios (4 key objects): 9 passed and 1 failed because speech recognition
+did not catch the destination. Reference instructions come from the same graph,
+so the test checks that the app reproduces the planned route, not physical
+walking accuracy. Route table: `versions/Jarak_rute_dan_langkah_B5.csv`,
+`versions/Ground_truth_instruksi_rute_B5.csv`.
+
+## Known limitations
+
+- No independent test set; validation images share capture sessions with training.
+- Table recall is 66.67%; all Table validation images come from one source photo.
+- Distance profiles, floor-plan coordinates, door/access points and north are
+  drafts and have not been surveyed.
+- No localization accuracy against surveyed ground truth and no usability test
+  with blind users yet.
+- 29 pre-existing unit-test failures in 6 legacy test classes (unchanged baseline).

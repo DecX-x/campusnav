@@ -389,6 +389,16 @@
         "y": 139
       },
       "status": "dipindahkan-pengguna"
+    },
+    {
+      "id": "custom-9f3714e2-6388-4e31-ac19-6419fecf3f1a",
+      "name": "kursi B",
+      "kind": "landmark",
+      "image": {
+        "x": 467.1,
+        "y": 332.6
+      },
+      "status": "dipindahkan-pengguna"
     }
   ],
   "source": {

@@ -1,0 +1,393 @@
+{
+  "schema": "campusnav.photo-pose-labels.v1",
+  "coordinate_system": "map x right, y up; heading 0 right, 90 up, 180 left, 270 down",
+  "labels": {
+    "hydrant1/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000004.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000005.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000006.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "hydrant1/frames/frame_000007.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_degrees": 0.0,
+      "heading_source": "estimated"
+    },
+    "kursi1/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000004.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000005.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000006.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000007.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000008.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000009.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursi1/frames/frame_000010.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "kursib/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "kursib/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "kursib/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "kursib/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "kursib/frames/frame_000004.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "kursib/frames/frame_000005.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "meja1/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "meja1/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "meja1/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "meja1/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 90.0
+    },
+    "printer/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000004.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000005.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000006.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000007.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000008.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "printer/frames/frame_000009.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 180.0
+    },
+    "trashbin/frames/frame_000000.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 270.0
+    },
+    "trashbin/frames/frame_000001.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 270.0
+    },
+    "trashbin/frames/frame_000002.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 270.0
+    },
+    "trashbin/frames/frame_000003.jpg": {
+      "x": null,
+      "y": null,
+      "source": "unknown",
+      "position_source": "unknown",
+      "notes": "",
+      "heading_source": "estimated",
+      "heading_degrees": 270.0
+    }
+  }
+}
