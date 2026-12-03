@@ -1,10 +1,21 @@
 const $ = id => document.getElementById(id);
-let data, current = null, dirty = false, lastFilter = '', editRevision = 0, page = 0;
+let data, current = null, dirty = false, lastFilter = '', editRevision = 0, page = 0, saving = false;
 const pageSize = 50;
 const ns = 'http://www.w3.org/2000/svg';
 const text = (id, value) => $(id).textContent = value;
 const num = id => $(id).value === '' ? null : Number($(id).value);
-const filtered = () => data.photos.filter(p => !$('filter').value || p.session === $('filter').value);
+const filtered = () => data.photos.filter(p => $('filter').value && p.session === $('filter').value);
+
+function setFolderHeading(photos) {
+  const known=photos.map(p=>data.labels[p.id]?.heading_degrees).filter(value=>value != null);
+  const values=[...new Set(known)];
+  const angle=known.length===photos.length && values.length===1 ? values[0] : null;
+  $('heading').value=angle == null ? '' : [0,90,180,270].includes(angle) ? String(angle) : 'custom';
+  $('angle').value=angle != null && ![0,90,180,270].includes(angle) ? angle : '';
+  $('angle-label').hidden=$('heading').value!=='custom';
+  text('folder-summary', photos.length ? `Folder ${$('filter').value} · ${photos.length} foto · ${known.length} sudah punya arah.` : 'Pilih folder terlebih dahulu. Foto di tengah hanya sebagai referensi.');
+  $('save').disabled=saving || !photos.length;
+}
 
 function renderMap() {
   const svg = $('map'); svg.replaceChildren();
@@ -14,17 +25,6 @@ function renderMap() {
     const line = document.createElementNS(ns, 'line');
     for (const [key, val] of Object.entries({x1:a.x,y1:-a.y,x2:b.x,y2:-b.y})) line.setAttribute(key,val);
     svg.append(line);
-  }
-  const x = num('x'), y = num('y');
-  if (x !== null && y !== null && Number.isFinite(x) && Number.isFinite(y)) {
-    const point = document.createElementNS(ns, 'circle');
-    point.setAttribute('cx', x); point.setAttribute('cy', -y); point.setAttribute('r', 1); point.setAttribute('class', 'point'); svg.append(point);
-    const value = $('heading').value === 'custom' ? num('angle') : num('heading');
-    if (value !== null && Number.isFinite(value)) {
-      const theta = value * Math.PI / 180;
-      const arrow = document.createElementNS(ns, 'path'); arrow.setAttribute('class','arrow');
-      arrow.setAttribute('d', `M ${x} ${-y} l ${3*Math.cos(theta)} ${-3*Math.sin(theta)}`); svg.append(arrow);
-    }
   }
 }
 
@@ -40,30 +40,27 @@ function renderList() {
     const b = document.createElement('button'); b.type='button'; b.className='photo-row' + (p.id === current?.id ? ' active' : '');
     const img=document.createElement('img'); img.src='/api/photo?id='+encodeURIComponent(p.id); img.alt=''; img.loading='lazy';
     const title=document.createElement('span'); title.textContent=p.id.split('/').pop();
-    const detail=document.createElement('small'); detail.textContent=p.session+' · '+(data.labels[p.id] ? 'tersimpan' : 'belum diisi'); title.append(detail);
+    const detail=document.createElement('small'); detail.textContent=p.session+' · '+(data.labels[p.id]?.heading_degrees != null ? 'arah tersimpan' : 'belum diisi'); title.append(detail);
     b.append(img,title); b.addEventListener('click',()=>select(p)); list.append(b);
   }
-  const ids = new Set(data.photos.map(p => p.id));
-  const saved = Object.keys(data.labels).filter(k => ids.has(k)).length;
-  text('progress', `${saved} / ${data.photos.length} foto tersimpan`);
+  const folders = new Map();
+  for (const photo of data.photos) {
+    if (!folders.has(photo.session)) folders.set(photo.session, []);
+    folders.get(photo.session).push(data.labels[photo.id]?.heading_degrees);
+  }
+  const saved=[...folders.values()].filter(values=>values.every(v=>v!=null) && new Set(values).size===1).length;
+  text('progress', `${saved} / ${folders.size} folder sudah satu arah`);
 }
 
-function select(photo, checkDirty = true) {
-  if (!photo || (checkDirty && dirty && !confirm('Perubahan belum disimpan. Pindah foto?'))) return;
-  dirty=false; editRevision++; current=photo; const label=data.labels[photo.id] || {};
+function select(photo) {
+  if (!photo) return;
+  current=photo; const label=data.labels[photo.id] || {};
   text('photo-name',photo.id.split('/').pop());
   text('photo-meta',`${photo.session} · ${photo.class || 'kelas tidak tersedia'} · ${photo.distance_m == null ? 'jarak tidak tersedia' : 'jarak objek '+photo.distance_m+' m'}`);
-  text('photo-state',data.labels[photo.id] ? 'Sudah disimpan' : 'Belum diisi');
+  text('photo-state',label.heading_degrees != null ? 'Arah tersimpan' : 'Belum diisi');
   $('photo').src='/api/photo?id='+encodeURIComponent(photo.id);
   const box=$('box'); box.hidden=!Array.isArray(photo.bbox) || photo.bbox.length!==4;
   if (!box.hidden) { const [x,y,w,h]=photo.bbox; Object.assign(box.style,{left:`${x*100}%`,top:`${y*100}%`,width:`${w*100}%`,height:`${h*100}%`}); }
-  $('x').value=label.x ?? ''; $('y').value=label.y ?? '';
-  const angle=label.heading_degrees;
-  $('heading').value=angle == null ? '' : [0,90,180,270].includes(angle) ? String(angle) : 'custom';
-  $('angle').value=angle != null && ![0,90,180,270].includes(angle) ? angle : '';
-  $('angle-label').hidden=$('heading').value!=='custom';
-  $('position-source').value=label.position_source || 'unknown'; $('heading-source').value=label.heading_source || 'unknown'; $('notes').value=label.notes || '';
-  text('message', data.labels[photo.id] && (!label.position_source || !label.heading_source) ? 'Label lama: sumber posisi dan arah perlu dikonfirmasi masing-masing.' : '');
   const list=filtered(), index=list.findIndex(p=>p.id===photo.id);
   if (index >= 0) page = Math.floor(index / pageSize);
   text('photo-count',`${index+1} / ${list.length}`); $('previous').disabled=index<=0; $('next').disabled=index<0||index>=list.length-1;
@@ -74,39 +71,32 @@ async function start() {
   try {
     const res=await fetch('/api/data'); if(!res.ok) throw new Error('Data tidak dapat dimuat'); data=await res.json();
     for (const session of [...new Set(data.photos.map(p=>p.session))]) { const option=document.createElement('option'); option.value=session; option.textContent=session; $('filter').append(option); }
-    renderList(); if(data.photos.length) select(data.photos[0]); else text('photo-meta','Tidak ada foto berlabel objek di dataset.');
+    renderMap(); renderList(); setFolderHeading([]); text('photo-meta','Pilih folder untuk melihat foto.');
   } catch (error) { text('progress',error.message); }
 }
 $('filter').addEventListener('change',()=> {
-  if (dirty && !confirm('Perubahan belum disimpan. Pindah sesi?')) { $('filter').value=lastFilter; return; }
-  lastFilter=$('filter').value; page=0; const photos=filtered(); if(photos.length) select(photos[0], false); else {current=null; dirty=false; editRevision++; renderList();}
+  if (dirty && !confirm('Arah folder belum disimpan. Pindah folder?')) { $('filter').value=lastFilter; return; }
+  lastFilter=$('filter').value; page=0; dirty=false; editRevision++; text('message','');
+  const photos=filtered(); setFolderHeading(photos);
+  if(photos.length) select(photos[0]); else {current=null; $('photo').removeAttribute('src'); $('box').hidden=true; text('photo-name','Pilih foto'); text('photo-meta','Pilih folder untuk melihat foto.'); text('photo-state','Belum dipilih'); text('photo-count',''); renderList();}
 });
 $('page-prev').addEventListener('click',()=>{if(page>0){page--;renderList();}});
 $('page-next').addEventListener('click',()=>{if((page+1)*pageSize<filtered().length){page++;renderList();}});
 $('previous').addEventListener('click',()=>select(filtered()[filtered().findIndex(p=>p.id===current?.id)-1]));
 $('next').addEventListener('click',()=>select(filtered()[filtered().findIndex(p=>p.id===current?.id)+1]));
-$('pose-form').addEventListener('input',()=>{dirty=true; editRevision++; $('angle-label').hidden=$('heading').value!=='custom'; renderMap();});
-$('map').addEventListener('click',event=>{
-  const svg=$('map'), point=svg.createSVGPoint(); point.x=event.clientX; point.y=event.clientY;
-  const local=point.matrixTransform(svg.getScreenCTM().inverse());
-  $('x').value=local.x.toFixed(2); $('y').value=(-local.y).toFixed(2); dirty=true; editRevision++; renderMap();
-});
+$('pose-form').addEventListener('input',()=>{dirty=true; editRevision++; $('angle-label').hidden=$('heading').value!=='custom';});
 $('pose-form').addEventListener('submit',async event=>{
-  event.preventDefault(); if(!current) return;
+  event.preventDefault(); if(saving) return;
+  const session=$('filter').value, photos=filtered(); if(!session || !photos.length) {text('message','Pilih folder terlebih dahulu.');return;}
   const heading=$('heading').value==='custom' ? num('angle') : num('heading');
-  const positionSource=$('position-source').value, headingSource=$('heading-source').value;
-  const source=positionSource==='measured' && headingSource==='measured' ? 'measured' :
-    positionSource==='estimated' || headingSource==='estimated' ? 'estimated' : 'unknown';
-  const label={x:num('x'),y:num('y'),heading_degrees:heading,source,position_source:positionSource,heading_source:headingSource,notes:$('notes').value};
-  if ((label.x===null)!==(label.y===null)) {text('message','Isi X dan Y bersama, atau kosongkan keduanya.');return;}
-  if ($('heading').value==='custom' && (heading===null || heading<0 || heading>=360)) {text('message','Isi arah antara 0 dan kurang dari 360 derajat.');return;}
-  if ((label.x===null) !== (positionSource==='unknown') || (heading===null) !== (headingSource==='unknown')) {
-    text('message','Pilih sumber terpisah untuk setiap nilai yang diisi; kosongkan nilai yang belum diketahui.');return;
-  }
-  const savedId=current.id, savedRevision=editRevision;
-  $('save').disabled=true;
-  try { const response=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:savedId,label})}); const result=await response.json(); if(!response.ok) throw new Error(result.error); data.labels[savedId]=result.label; if(current?.id===savedId) { if(editRevision===savedRevision) {dirty=false; text('message','Label tersimpan.');} else text('message','Versi sebelumnya tersimpan; perubahan baru belum disimpan.'); text('photo-state','Sudah disimpan'); } renderList(); }
-  catch(error){if(current?.id===savedId) text('message','Gagal menyimpan: '+error.message); else alert('Gagal menyimpan foto '+savedId+': '+error.message);} finally {$('save').disabled=false;}
+  if (heading===null || !Number.isFinite(heading) || heading<0 || heading>=360) {text('message','Pilih arah yang diketahui, atau lewati foto ini.');return;}
+  const changed=photos.filter(p=>data.labels[p.id]?.heading_degrees != null && data.labels[p.id].heading_degrees !== heading).length;
+  const warning=changed ? ` ${changed} foto sudah punya arah berbeda dan akan diperbarui.` : '';
+  if (!confirm(`Simpan arah ${heading}° untuk semua ${photos.length} foto di folder ${session}?${warning}`)) return;
+  const savedRevision=editRevision;
+  saving=true; $('save').disabled=true;
+  try { const response=await fetch('/api/folder-heading',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session,heading_degrees:heading})}); const result=await response.json(); if(!response.ok) throw new Error(result.error); Object.assign(data.labels,result.labels); if($('filter').value===session) { if(editRevision===savedRevision) {dirty=false; setFolderHeading(photos); text('message',`Arah tersimpan untuk ${result.count} foto.`);} else text('message','Arah sebelumnya tersimpan; perubahan baru belum disimpan.'); if(current) text('photo-state','Arah tersimpan'); } renderList(); }
+  catch(error){if($('filter').value===session) text('message','Gagal menyimpan: '+error.message); else alert('Gagal menyimpan folder '+session+': '+error.message);} finally {saving=false; $('save').disabled=!$('filter').value;}
 });
 window.addEventListener('beforeunload', event=>{if(dirty){event.preventDefault(); event.returnValue='';}});
 start();

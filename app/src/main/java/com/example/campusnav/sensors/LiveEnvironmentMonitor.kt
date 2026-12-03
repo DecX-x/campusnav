@@ -13,7 +13,9 @@ import android.location.LocationManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.ContextCompat
+import com.example.campusnav.BuildConfig
 import java.io.Closeable
 
 data class LiveSensorInfo(
@@ -144,6 +146,7 @@ class LiveEnvironmentMonitor(
         inventory = statusBySensor
         hardwareStepCounterRegistered = registered.any { it.type == Sensor.TYPE_STEP_COUNTER }
         hardwareStepDetectorRegistered = registered.any { it.type == Sensor.TYPE_STEP_DETECTOR }
+        if (BuildConfig.DEBUG) Log.i("CampusNavSteps", "registered detector=$hardwareStepDetectorRegistered counter=$hardwareStepCounterRegistered epoch=$stepEpoch")
         linearAccelerationRegistered = registered.any { it.type == Sensor.TYPE_LINEAR_ACCELERATION }
         if (linearAccelerationRegistered) lastLinearAccelerationNs = SystemClock.elapsedRealtimeNanos()
         val gravityRegistered = registered.any { it.type == Sensor.TYPE_GRAVITY }
@@ -206,7 +209,9 @@ class LiveEnvironmentMonitor(
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        synchronized(lock) {
+        val stepStateChanged = synchronized(lock) {
+            val previousStepCount = stepCount
+            val counterWasReady = stepCounterBaseline != null
             val type = event.sensor.type
             val previous = latest[type]
             val values = previous?.values?.takeIf { it.size == event.values.size }
@@ -215,6 +220,7 @@ class LiveEnvironmentMonitor(
             latest[type] = SensorSample(event.sensor.name, event.timestamp, values)
             when (type) {
                 Sensor.TYPE_STEP_COUNTER -> {
+                    if (BuildConfig.DEBUG) Log.d("CampusNavSteps", "counter event detectorPreferred=$hardwareStepDetectorRegistered")
                     if (hardwareStepCounterRegistered && !hardwareStepDetectorRegistered) {
                         val total = event.values.firstOrNull() ?: 0f
                         val baseline = stepCounterBaseline
@@ -223,7 +229,10 @@ class LiveEnvironmentMonitor(
                     }
                 }
                 Sensor.TYPE_STEP_DETECTOR -> {
-                    if (hardwareStepDetectorRegistered) stepCount++
+                    if (hardwareStepDetectorRegistered) {
+                        stepCount++
+                        if (BuildConfig.DEBUG) Log.i("CampusNavSteps", "detector event count=$stepCount epoch=$stepEpoch")
+                    }
                 }
                 Sensor.TYPE_LINEAR_ACCELERATION -> {
                     lastLinearAccelerationNs = event.timestamp
@@ -253,8 +262,11 @@ class LiveEnvironmentMonitor(
                     }
                 }
             }
+            stepCount != previousStepCount || (stepCounterBaseline != null) != counterWasReady
         }
-        publish()
+        // Do not let the telemetry rate limit delay a step or counter readiness.
+        // Continuous sensor snapshots remain throttled as before.
+        publish(force = stepStateChanged)
     }
 
     private fun gravityReading(timestampNs: Long): SensorSample? =

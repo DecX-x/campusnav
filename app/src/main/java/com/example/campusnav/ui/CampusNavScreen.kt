@@ -571,26 +571,24 @@ private fun OrbPositionStatus(depth: CampusYoloRuntime, modifier: Modifier = Mod
     val savedCandidates = depth.lockedCandidates?.takeIf { now >= it.timeMs && it.points.isNotEmpty() }
     val candidates = savedCandidates?.takeIf { it.timeMs > (depth.lockedPosition?.timeMs ?: -1L) }
     val display = if (candidates == null) positionForDisplay(depth.pose, depth.lockedPosition, now) else null
-    Column(modifier.background(Color.Black.copy(alpha = .8f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Text("${depth.map?.name ?: "Peta belum tersedia"} · ORB eksperimen, bukan navigasi", color = Color.White, fontSize = 14.sp)
-        Text("Simulasi: arah foto asumsi · langkah perkiraan", color = Color(0xffffd28b), fontSize = 13.sp)
-        depth.b5StepStatus?.let { Text(it, color = Color(0xffffd28b), fontSize = 13.sp) }
-        if (depth.b5PreviewUsesCandidate) Text("Simulasi posisi tersimpan; bukan navigasi", color = Color(0xffffd28b), fontSize = 13.sp)
-        Text(depth.status, color = Color.White, fontSize = 14.sp)
-        if (candidates != null) {
-            val point = candidates.points.first()
-            val kind = if (candidates.points.size > 1) "Kandidat 1 dari ${candidates.points.size}" else "Kandidat"
-            val current = liveCandidates?.timeMs == candidates.timeMs
-            val note = if (current) "$kind; belum pasti" else "$kind tersimpan ${(now - candidates.timeMs) / 1000} dtk lalu; bukan live"
-            Text("$note: x=${"%.1f".format(java.util.Locale.US, point.x)}, y=${"%.1f".format(java.util.Locale.US, point.y)} m", color = Color(0xffffd28b), fontSize = 14.sp)
+    // Before a position exists, show the loading/detection status; once X/Y exist, show only X and Y.
+    val point = candidates?.points?.firstOrNull() ?: display?.position
+    Column(modifier.background(Color.Black.copy(alpha = .8f), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        if (point == null) {
+            Text(depth.status, color = Color.White, fontSize = 15.sp)
+        } else {
+            val fmt = { v: Double -> "%.1f".format(java.util.Locale.US, v) }
+            Row(Modifier.fillMaxWidth().semantics { contentDescription = "Posisi X ${fmt(point.x)} meter, Y ${fmt(point.y)} meter" },
+                horizontalArrangement = Arrangement.SpaceEvenly) {
+                for ((axis, value) in listOf("X" to point.x, "Y" to point.y)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(axis, color = Color(0xffffd28b), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(fmt(value), color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Bold)
+                        Text("meter", color = Color.White.copy(alpha = .7f), fontSize = 13.sp)
+                    }
+                }
+            }
         }
-        if (display != null) {
-            val point = display.position
-            val xy = "x=${"%.1f".format(java.util.Locale.US, point.x)}, y=${"%.1f".format(java.util.Locale.US, point.y)} m"
-            Text(if (display.isLive) "Perkiraan live: $xy" else "Terakhir ${display.ageMs / 1000} dtk lalu (bukan live): $xy", color = Color(0xffffd28b), fontSize = 14.sp)
-        }
-        Text("Deteksi ulang", modifier = Modifier.clickable { depth.clearDetectionAndPositionLocks() }.padding(vertical = 10.dp)
-            .semantics { contentDescription = "Hapus posisi terakhir dan mulai deteksi ulang" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -739,8 +737,15 @@ private fun CameraPreview(
                             .setAspectRatioStrategy(AspectRatioStrategy(aspectRatio, AspectRatioStrategy.FALLBACK_RULE_AUTO))
                             .setResolutionStrategy(ResolutionStrategy(if (aspectRatio == AspectRatio.RATIO_16_9) Size(640, 360) else Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
                             .build()
+                        // Display at high resolution; inference keeps the small 640 px analysis
+                        // stream. Same aspect ratio keeps the same field of view, so the box
+                        // overlay (normalized coordinates, FILL_CENTER crop) still lines up.
+                        val previewResolution = ResolutionSelector.Builder()
+                            .setAspectRatioStrategy(AspectRatioStrategy(aspectRatio, AspectRatioStrategy.FALLBACK_RULE_AUTO))
+                            .setResolutionStrategy(ResolutionStrategy(if (aspectRatio == AspectRatio.RATIO_16_9) Size(1920, 1080) else Size(1440, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                            .build()
                         val preview = CameraPreviewUseCase.Builder()
-                            .setResolutionSelector(resolution)
+                            .setResolutionSelector(previewResolution)
                             .build()
                             .also { it.surfaceProvider = surfaceProvider }
                         previewUseCase.set(preview)

@@ -1,8 +1,4 @@
 {
-  "schema_version": 1,
-  "status": "not_run_for_active_checkpoint",
-  "activeCheckpointSha256": "65bc64513cd73e16b26d82c40aa7254306a28e19e7612d753fb4a6d81257a39d",
-  "activeTfliteSha256": "0a27ba9b5a3bdbea65a6e0db4483d5627016fc265e7db77d06fe64bac4d29455",
   "inputShape": [
     1,
     3,
@@ -14,17 +10,264 @@
     9,
     8400
   ],
-  "samples": 0,
-  "allPassed": null,
-  "maxBoxCoordinateDeviationPx": null,
-  "maxClassProbabilityDeviation": null,
-  "medianDesktopInferenceMs": null,
-  "previousCheckpointParity": {
-    "checkpointSha256": "cb16ea6c476e0bd89c5398dc6930bf62df1c48da724ebe670c673bdd79341f0a",
-    "tfliteSha256": "f651cc68dbb5cd3bb394ee7d7efcabf624768b6eed890fb1413cebbbcadc9031",
-    "samples": 42,
-    "allPassed": true,
-    "note": "This parity result belongs to the prior run -2 checkpoint, not the active run -3 model."
-  },
-  "caveat": "Export tensor shapes are compatible with the app decoder. Numerical PyTorch\u2194LiteRT parity and on-device inference were not run, per user request."
+  "samples": 42,
+  "allPassed": true,
+  "maxBoxCoordinateDeviationPx": 0.00567626953125,
+  "maxClassProbabilityDeviation": 8.761882781982422e-06,
+  "medianDesktopInferenceMs": 15.783998999722826,
+  "caveat": "Export parity on identical desktop tensors, NOT Android camera preprocessing equivalence, phone speed or field localization accuracy.",
+  "perImage": [
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0034942626953125,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 16.875508000339323
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001068115234375,
+      "maxClassProbabilityDeviation": 3.5762786865234375e-07,
+      "desktopInferenceMs": 16.276182000183326
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0032958984375,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 14.997398999184952
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002166748046875,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 14.975556000536017
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0020751953125,
+      "maxClassProbabilityDeviation": 1.1324882507324219e-06,
+      "desktopInferenceMs": 14.785256000322988
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0017547607421875,
+      "maxClassProbabilityDeviation": 6.079673767089844e-06,
+      "desktopInferenceMs": 15.67160599915951
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0013580322265625,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 14.338078999571735
+    },
+    {
+      "image": "../ta/dataset/hydrant1/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00218963623046875,
+      "maxClassProbabilityDeviation": 2.7529895305633545e-06,
+      "desktopInferenceMs": 16.007501999411033
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0023193359375,
+      "maxClassProbabilityDeviation": 1.341104507446289e-06,
+      "desktopInferenceMs": 16.726504999496683
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001369476318359375,
+      "maxClassProbabilityDeviation": 4.172325134277344e-07,
+      "desktopInferenceMs": 14.877401000376267
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001617431640625,
+      "maxClassProbabilityDeviation": 4.284083843231201e-07,
+      "desktopInferenceMs": 14.079367999329406
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001678466796875,
+      "maxClassProbabilityDeviation": 4.827976226806641e-06,
+      "desktopInferenceMs": 14.402380999854358
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00201416015625,
+      "maxClassProbabilityDeviation": 1.0207295417785645e-06,
+      "desktopInferenceMs": 15.223536999656062
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001922607421875,
+      "maxClassProbabilityDeviation": 6.556510925292969e-07,
+      "desktopInferenceMs": 15.174133000073198
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0030517578125,
+      "maxClassProbabilityDeviation": 8.344650268554688e-07,
+      "desktopInferenceMs": 18.015006000496214
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.003082275390625,
+      "maxClassProbabilityDeviation": 8.761882781982422e-06,
+      "desktopInferenceMs": 15.896392000286141
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000008.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00567626953125,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 16.18491899989749
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000009.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001537322998046875,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 15.573399999993853
+    },
+    {
+      "image": "../ta/dataset/kursi1/frames/frame_000010.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001708984375,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 20.45837700006814
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0018157958984375,
+      "maxClassProbabilityDeviation": 1.7881393432617188e-07,
+      "desktopInferenceMs": 17.151299999568437
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0018310546875,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 15.080154999850492
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00095367431640625,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 16.006169999855047
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00127410888671875,
+      "maxClassProbabilityDeviation": 4.76837158203125e-07,
+      "desktopInferenceMs": 16.55293600015284
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00146484375,
+      "maxClassProbabilityDeviation": 2.4884939193725586e-06,
+      "desktopInferenceMs": 24.92111300034594
+    },
+    {
+      "image": "../ta/dataset/kursib/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001708984375,
+      "maxClassProbabilityDeviation": 1.341104507446289e-06,
+      "desktopInferenceMs": 17.427363000024343
+    },
+    {
+      "image": "../ta/dataset/meja1/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001190185546875,
+      "maxClassProbabilityDeviation": 3.7923455238342285e-06,
+      "desktopInferenceMs": 15.951086000313808
+    },
+    {
+      "image": "../ta/dataset/meja1/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.004730224609375,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 16.86696100023255
+    },
+    {
+      "image": "../ta/dataset/meja1/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0010986328125,
+      "maxClassProbabilityDeviation": 8.940696716308594e-07,
+      "desktopInferenceMs": 14.600736000829784
+    },
+    {
+      "image": "../ta/dataset/meja1/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00177001953125,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 18.217429999822343
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000009.jpg",
+      "maxBoxCoordinateDeviationPx": 0.002410888671875,
+      "maxClassProbabilityDeviation": 2.5033950805664062e-06,
+      "desktopInferenceMs": 14.60420300008991
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000008.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001708984375,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 14.649859999735781
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000007.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001373291015625,
+      "maxClassProbabilityDeviation": 1.1920928955078125e-07,
+      "desktopInferenceMs": 14.776850999624003
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000006.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0020751953125,
+      "maxClassProbabilityDeviation": 5.960464477539063e-08,
+      "desktopInferenceMs": 15.265696999449574
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000005.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0023193359375,
+      "maxClassProbabilityDeviation": 3.0919909477233887e-07,
+      "desktopInferenceMs": 16.405617000600614
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000004.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001495361328125,
+      "maxClassProbabilityDeviation": 1.1324882507324219e-06,
+      "desktopInferenceMs": 16.07064200015884
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.001251220703125,
+      "maxClassProbabilityDeviation": 3.3676624298095703e-06,
+      "desktopInferenceMs": 15.173361999586632
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000002.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00475311279296875,
+      "maxClassProbabilityDeviation": 1.8477439880371094e-06,
+      "desktopInferenceMs": 15.348544000516995
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00213623046875,
+      "maxClassProbabilityDeviation": 7.152557373046875e-07,
+      "desktopInferenceMs": 15.095994999683171
+    },
+    {
+      "image": "../ta/dataset/printer/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00127410888671875,
+      "maxClassProbabilityDeviation": 2.980232238769531e-07,
+      "desktopInferenceMs": 15.096826999979385
+    },
+    {
+      "image": "../ta/dataset/trashbin/frames/frame_000000.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00103759765625,
+      "maxClassProbabilityDeviation": 1.7881393432617188e-06,
+      "desktopInferenceMs": 17.384492000019236
+    },
+    {
+      "image": "../ta/dataset/trashbin/frames/frame_000001.jpg",
+      "maxBoxCoordinateDeviationPx": 0.00213623046875,
+      "maxClassProbabilityDeviation": 3.769993782043457e-06,
+      "desktopInferenceMs": 15.929834999951709
+    },
+    {
+      "image": "../ta/dataset/trashbin/frames/frame_000003.jpg",
+      "maxBoxCoordinateDeviationPx": 0.0024261474609375,
+      "maxClassProbabilityDeviation": 4.3213367462158203e-07,
+      "desktopInferenceMs": 16.423411000687338
+    }
+  ]
 }

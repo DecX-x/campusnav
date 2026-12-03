@@ -779,6 +779,19 @@
       "waypointNodeId": null,
       "confirmed": false,
       "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "custom-9f3714e2-6388-4e31-ac19-6419fecf3f1a",
+      "name": "kursi B",
+      "type": "landmark",
+      "detectorClass": "",
+      "position": {
+        "x": 23.92153110047847,
+        "y": 10.126315789473681
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
     }
   ],
   "source": "b5-jalur-revisi-06.json + campusnav-b5-destinasi-draft (3).json",

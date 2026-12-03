@@ -1,8 +1,8 @@
 {
   "schema": "campusnav.yolo-training-evaluation",
   "schema_version": 1,
-  "checkpoint": "/home/aezersx/files/University/train/runs/detect/runs/detect/runs/key_objects/yolo26n_allclass_exploratory_20261026/weights/best.pt",
-  "checkpointSha256": "65bc64513cd73e16b26d82c40aa7254306a28e19e7612d753fb4a6d81257a39d",
+  "checkpoint": "/home/aezersx/files/University/train/runs/detect/runs/synthetic_70_30_lowlight_20261112/training/yolo26n_lowlight_fixed30/weights/last.pt",
+  "checkpointSha256": "b3791013acd4f0a3ec0bbd4dea79ac0784cd39e6812d24c4f27844fb08ef5588",
   "classes": {
     "0": "hydrant",
     "1": "kursi",
@@ -13,146 +13,95 @@
   "confidenceThreshold": 0.35,
   "letterboxInputSize": 640,
   "rectangularAutoPadding": false,
-  "annotatedCount": 42,
   "trainingRun": {
-    "runName": "yolo26n_allclass_exploratory_20261026",
-    "checkpoint": "best.pt",
+    "runName": "yolo26n_lowlight_fixed30 (synthetic_70_30_lowlight_20261112)",
+    "checkpoint": "last.pt",
     "initialWeights": "yolo26n.pt",
-    "epochsCompleted": 87,
-    "bestEpoch": 57,
-    "metrics": {
-      "precision": 0.95,
-      "recall": 0.9427,
+    "epochsCompleted": 30,
+    "selection": "fixed 30 epochs, last.pt (no early stopping; normal val saturated)",
+    "trainImages": "3780 synthetic 70/30 train + 2100 synthetic low-light variants",
+    "validationImages": 180
+  },
+  "comparison": {
+    "deployed_app_20261026/val_normal": {
+      "precision": 0.9869,
+      "recall": 0.995,
       "mAP50": 0.995,
-      "mAP50-95": 0.80817
-    },
-    "validationImages": 12,
-    "validationInstances": 12,
-    "validationClasses": [
-      "hydrant",
-      "kursi",
-      "meja",
-      "printer",
-      "trashbin"
-    ],
-    "validationInstancesByClass": {
-      "hydrant": 2,
-      "kursi": 6,
-      "meja": 1,
-      "printer": 2,
-      "trashbin": 1
-    },
-    "perClassMetrics": {
-      "hydrant": {
-        "images": 2,
-        "instances": 2,
-        "precision": 0.935,
-        "recall": 1.0,
-        "mAP50": 0.995,
-        "mAP50_95": 0.895
-      },
-      "kursi": {
-        "images": 6,
-        "instances": 6,
-        "precision": 1.0,
-        "recall": 0.713,
-        "mAP50": 0.995,
-        "mAP50_95": 0.758
-      },
-      "meja": {
-        "images": 1,
-        "instances": 1,
-        "precision": 1.0,
-        "recall": 1.0,
-        "mAP50": 0.995,
-        "mAP50_95": 0.995
-      },
-      "printer": {
-        "images": 2,
-        "instances": 2,
-        "precision": 0.951,
-        "recall": 1.0,
-        "mAP50": 0.995,
-        "mAP50_95": 0.697
-      },
-      "trashbin": {
-        "images": 1,
-        "instances": 1,
-        "precision": 0.868,
-        "recall": 1.0,
-        "mAP50": 0.995,
-        "mAP50_95": 0.697
+      "mAP50-95": 0.7958,
+      "recall_per_class": {
+        "hydrant": 1.0,
+        "kursi": 1.0,
+        "meja": 1.0,
+        "printer": 0.9751,
+        "trashbin": 1.0
       }
     },
-    "sourceAnnotationCount": 42,
-    "validationSplitType": "exploratory_same_session_stratified_validation",
-    "independentSessionValidationClasses": [
-      "kursi"
-    ],
-    "sameSessionOverlapClasses": [
-      "hydrant",
-      "meja",
-      "printer",
-      "trashbin"
-    ],
-    "note": "All five classes are represented, but four validation classes share capture sessions with training. Only 12 validation instances total; per-class values from 1 to 6. These metrics are exploratory and are not independent generalization evidence."
+    "deployed_app_20261026/val_lowlight": {
+      "precision": 0.9416,
+      "recall": 0.7342,
+      "mAP50": 0.8001,
+      "mAP50-95": 0.566,
+      "recall_per_class": {
+        "hydrant": 0.6182,
+        "kursi": 0.8142,
+        "meja": 0.4333,
+        "printer": 0.8229,
+        "trashbin": 0.9825
+      }
+    },
+    "synthetic_70_30_20261109/val_normal": {
+      "precision": 0.9664,
+      "recall": 0.9808,
+      "mAP50": 0.9931,
+      "mAP50-95": 0.7424,
+      "recall_per_class": {
+        "hydrant": 1.0,
+        "kursi": 1.0,
+        "meja": 1.0,
+        "printer": 1.0,
+        "trashbin": 0.9038
+      }
+    },
+    "synthetic_70_30_20261109/val_lowlight": {
+      "precision": 0.8146,
+      "recall": 0.6584,
+      "mAP50": 0.7625,
+      "mAP50-95": 0.5405,
+      "recall_per_class": {
+        "hydrant": 0.8455,
+        "kursi": 0.766,
+        "meja": 0.3741,
+        "printer": 0.7492,
+        "trashbin": 0.5574
+      }
+    },
+    "lowlight_20261112/val_normal": {
+      "precision": 0.9865,
+      "recall": 0.9292,
+      "mAP50": 0.929,
+      "mAP50-95": 0.7217,
+      "recall_per_class": {
+        "hydrant": 1.0,
+        "kursi": 1.0,
+        "meja": 0.6667,
+        "printer": 0.9791,
+        "trashbin": 1.0
+      }
+    },
+    "lowlight_20261112/val_lowlight": {
+      "precision": 0.9927,
+      "recall": 0.935,
+      "mAP50": 0.9549,
+      "mAP50-95": 0.7291,
+      "recall_per_class": {
+        "hydrant": 1.0,
+        "kursi": 1.0,
+        "meja": 0.6805,
+        "printer": 0.9943,
+        "trashbin": 1.0
+      }
+    }
   },
-  "mapNavigationReady": false,
-  "mapWarnings": [
-    "Posisi titik 3 dan cabang 06/07 masih sementara; konfirmasi hasil pengukuran.",
-    "Sambungan/arah denah mengikuti sketsa dan belum dikonfirmasi.",
-    "Lab Komputer Informatika: arah/jarak belum dikonfirmasi.",
-    "Lab Ilmu Komunikasi: arah/jarak belum dikonfirmasi.",
-    "Lab Robotika Informatika: arah/jarak belum dikonfirmasi.",
-    "Lab Sistem Informasi: arah/jarak belum dikonfirmasi.",
-    "Lab Psikologi: arah/jarak belum dikonfirmasi.",
-    "Lab DKV: arah/jarak belum dikonfirmasi.",
-    "Kantor DP: arah/jarak belum dikonfirmasi.",
-    "Kantor Informatika: arah/jarak belum dikonfirmasi.",
-    "Ruangan G: Titik acuan harus berada pada ruas yang dipilih.",
-    "Ruangan H: Titik acuan harus berada pada ruas yang dipilih.",
-    "Ruangan I: Titik acuan harus berada pada ruas yang dipilih.",
-    "Ruangan J: Titik acuan harus berada pada ruas yang dipilih.",
-    "Ruangan K: Titik acuan harus berada pada ruas yang dipilih.",
-    "meja dekat ruang a: arah/jarak belum dikonfirmasi.",
-    "krusi dekar ruang c: arah/jarak belum dikonfirmasi.",
-    "trashbin toilet: arah/jarak belum dikonfirmasi.",
-    "printer kantor: arah/jarak belum dikonfirmasi.",
-    "printer kantor: kelas YOLO belum diisi.",
-    "hydrant dekat lab sif: arah/jarak dan offset garis tengah belum dikonfirmasi."
-  ],
-  "cameraXYGroundTruthAvailable": false,
-  "localizationAccuracyM": null,
-  "rangeProfilesRefitForCheckpoint": false,
-  "rangeMetricsForCheckpointAvailable": false,
-  "conclusion": "Latest five-class detector integrated. All-class validation is exploratory and same-session for four classes; no independent all-class test, phone latency, or camera XY accuracy claim is available.",
-  "validationSplit": {
-    "dataset": "/home/aezersx/files/University/train/runs/key_objects/yolo_dataset_20261026_allclass_exploratory_aug",
-    "trainImages": 30,
-    "validationImages": 12,
-    "trainSourceBoxes": 30,
-    "validationInstances": 12,
-    "allFiveClassesPresent": true,
-    "independentSessionClasses": [
-      "kursi"
-    ],
-    "sameSessionOverlapClasses": [
-      "hydrant",
-      "meja",
-      "printer",
-      "trashbin"
-    ],
-    "syntheticYawImagesUsedForTrainingValidation": false,
-    "warning": "Validation images are unmodified photos. Four classes have image-level holdouts from sessions also represented in training; do not describe the score as independent all-class generalization."
-  },
-  "rangeExtrapolationPolicy": {
-    "appliesToAllClassProfiles": true,
-    "enabledForExperimentalEstimates": true,
-    "minDistanceFactorOfObservedRange": 0.5,
-    "maxDistanceFactorOfObservedRange": 2.0,
-    "outsideSafeEnvelope": "Rejected",
-    "nonExperimentalUse": "Rejected when outside the observed per-class range",
-    "poseFlag": "rangeExtrapolated",
-    "interpretation": "Software-limited extrapolation, not an enlarged calibration range or independent validation evidence."
-  }
+  "knownRegression": "meja recall on normal val dropped 1.00 -> 0.67 vs deployed 20261026 model; deployed by user request 2026-11-12.",
+  "caveat": "Synthetic low-light from the same 180 source images; deployed_app model may have seen some val sources."
 }

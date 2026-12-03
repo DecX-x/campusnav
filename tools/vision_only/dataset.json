@@ -1,0 +1,1174 @@
+{
+  "images": [
+    {
+      "image": "hydrant1/frames/frame_000000.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/000.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.8711483478546143,
+          "xyxy_normalized": [
+            0.3484644671670752,
+            0.49374646953507967,
+            0.5193719203176063,
+            0.6390835631127451
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000001.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/001.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.8601646423339844,
+          "xyxy_normalized": [
+            0.3659469704222835,
+            0.44262656417547486,
+            0.5558970332924836,
+            0.6036531336167279
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000002.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/002.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.8879360556602478,
+          "xyxy_normalized": [
+            0.36768778881995506,
+            0.43587179744944854,
+            0.5864667904922386,
+            0.6245154287300858
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000003.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/003.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.8751096129417419,
+          "xyxy_normalized": [
+            0.3522035686019199,
+            0.4346833172966452,
+            0.6029566945593342,
+            0.6525230258118873
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000004.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/004.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.9011433124542236,
+          "xyxy_normalized": [
+            0.3013860166462418,
+            0.41569405350030636,
+            0.6174948299632353,
+            0.6813014011757047
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000005.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/005.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.9086045622825623,
+          "xyxy_normalized": [
+            0.2035138497944751,
+            0.40758613137637867,
+            0.6042963564006332,
+            0.732905548694087
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000006.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/006.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.901205837726593,
+          "xyxy_normalized": [
+            0.14824438157424427,
+            0.39431550269033394,
+            0.7225559608609069,
+            0.8572521134918811
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hydrant1/frames/frame_000007.jpg",
+      "folder": "hydrant1",
+      "preview": "/images/007.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "hydrant",
+          "confidence": 0.8800435662269592,
+          "xyxy_normalized": [
+            0.0,
+            0.3646488264495251,
+            0.8322698854932598,
+            0.9963632621017157
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000000.jpg",
+      "folder": "kursi1",
+      "preview": "/images/008.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8688467741012573,
+          "xyxy_normalized": [
+            0.4083002227583742,
+            0.5809736064836091,
+            0.4642105800653595,
+            0.6466871074601716
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000001.jpg",
+      "folder": "kursi1",
+      "preview": "/images/009.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.782840371131897,
+          "xyxy_normalized": [
+            0.39133651833129085,
+            0.4690729178634344,
+            0.47549522250306375,
+            0.5587283265356924
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000002.jpg",
+      "folder": "kursi1",
+      "preview": "/images/010.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8300087451934814,
+          "xyxy_normalized": [
+            0.3926096398845997,
+            0.4826385498046875,
+            0.47438127106311273,
+            0.5625674977022059
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000003.jpg",
+      "folder": "kursi1",
+      "preview": "/images/011.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8284112811088562,
+          "xyxy_normalized": [
+            0.3728197683695874,
+            0.49922572117225794,
+            0.44959234100541257,
+            0.5736790675742953
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000004.jpg",
+      "folder": "kursi1",
+      "preview": "/images/012.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8539650440216064,
+          "xyxy_normalized": [
+            0.3441244686351103,
+            0.5215853223613665,
+            0.42061994964001226,
+            0.6032915302351409
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000005.jpg",
+      "folder": "kursi1",
+      "preview": "/images/013.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8221372365951538,
+          "xyxy_normalized": [
+            0.3365515615425858,
+            0.5705913468903187,
+            0.42905616510927286,
+            0.6721866383272059
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000006.jpg",
+      "folder": "kursi1",
+      "preview": "/images/014.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8564528822898865,
+          "xyxy_normalized": [
+            0.28033110176036563,
+            0.5213817521637562,
+            0.4067313399969363,
+            0.6489122577742035
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000007.jpg",
+      "folder": "kursi1",
+      "preview": "/images/015.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8461135029792786,
+          "xyxy_normalized": [
+            0.2548236123876634,
+            0.5891361012178309,
+            0.40726126876531865,
+            0.7555334951363358
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000008.jpg",
+      "folder": "kursi1",
+      "preview": "/images/016.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.847998321056366,
+          "xyxy_normalized": [
+            0.22246494667202818,
+            0.5679808971928615,
+            0.41194928736468545,
+            0.7840769449869792
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000009.jpg",
+      "folder": "kursi1",
+      "preview": "/images/017.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.7992555499076843,
+          "xyxy_normalized": [
+            0.19867815005233863,
+            0.5616015265969669,
+            0.4013137318729575,
+            0.7869134042777267
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursi1/frames/frame_000010.jpg",
+      "folder": "kursi1",
+      "preview": "/images/018.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.7932627201080322,
+          "xyxy_normalized": [
+            0.092511734307981,
+            0.5638255399816177,
+            0.36012649037479577,
+            0.8380062327665441
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000000.jpg",
+      "folder": "kursib",
+      "preview": "/images/019.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.4844542443752289,
+          "xyxy_normalized": [
+            0.3813830007914624,
+            0.49596375110102636,
+            0.48810325074040034,
+            0.6177376541436888
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000001.jpg",
+      "folder": "kursib",
+      "preview": "/images/020.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.8396140933036804,
+          "xyxy_normalized": [
+            0.41422502106311276,
+            0.5003023633769914,
+            0.5427937825520833,
+            0.6444434670840993
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000002.jpg",
+      "folder": "kursib",
+      "preview": "/images/021.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.836834728717804,
+          "xyxy_normalized": [
+            0.24837105944265728,
+            0.5599033131318933,
+            0.4295489142922794,
+            0.7494418873506434
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000003.jpg",
+      "folder": "kursib",
+      "preview": "/images/022.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.7805282473564148,
+          "xyxy_normalized": [
+            0.23241463455499387,
+            0.5621248133042279,
+            0.47523827646292893,
+            0.8250797047334559
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000004.jpg",
+      "folder": "kursib",
+      "preview": "/images/023.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "kursi",
+          "confidence": 0.48916926980018616,
+          "xyxy_normalized": [
+            0.054236348470052084,
+            0.5987190994561887,
+            0.41781692006229576,
+            0.8861237769033394
+          ]
+        }
+      ]
+    },
+    {
+      "image": "kursib/frames/frame_000005.jpg",
+      "folder": "kursib",
+      "preview": "/images/024.jpg",
+      "exact_duplicate_of": null,
+      "detections": []
+    },
+    {
+      "image": "meja1/frames/frame_000000.jpg",
+      "folder": "meja1",
+      "preview": "/images/025.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.8884432315826416,
+          "xyxy_normalized": [
+            0.3436505485983456,
+            0.5271892472809436,
+            0.5091748605366626,
+            0.6543033375459559
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1/frames/frame_000001.jpg",
+      "folder": "meja1",
+      "preview": "/images/026.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9108997583389282,
+          "xyxy_normalized": [
+            0.3284876605264502,
+            0.5138997994217218,
+            0.5635938058491626,
+            0.6868689443550858
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1/frames/frame_000002.jpg",
+      "folder": "meja1",
+      "preview": "/images/027.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9287993907928467,
+          "xyxy_normalized": [
+            0.20029179192835989,
+            0.5646006864659926,
+            0.5352926815257353,
+            0.7954354080499387
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1/frames/frame_000003.jpg",
+      "folder": "meja1",
+      "preview": "/images/028.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9679147005081177,
+          "xyxy_normalized": [
+            0.05685240302989685,
+            0.6358641381357231,
+            0.5998697118821487,
+            0.996058744542739
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1a/frames/frame_000000.jpg",
+      "folder": "meja1a",
+      "preview": "/images/029.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.8884432315826416,
+          "xyxy_normalized": [
+            0.3436505485983456,
+            0.5271892472809436,
+            0.5091748605366626,
+            0.6543033375459559
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1a/frames/frame_000001.jpg",
+      "folder": "meja1a",
+      "preview": "/images/030.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9108997583389282,
+          "xyxy_normalized": [
+            0.3284876605264502,
+            0.5138997994217218,
+            0.5635938058491626,
+            0.6868689443550858
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1a/frames/frame_000002.jpg",
+      "folder": "meja1a",
+      "preview": "/images/031.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9287993907928467,
+          "xyxy_normalized": [
+            0.20029179192835989,
+            0.5646006864659926,
+            0.5352926815257353,
+            0.7954354080499387
+          ]
+        }
+      ]
+    },
+    {
+      "image": "meja1a/frames/frame_000003.jpg",
+      "folder": "meja1a",
+      "preview": "/images/032.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "meja",
+          "confidence": 0.9679147005081177,
+          "xyxy_normalized": [
+            0.05685240302989685,
+            0.6358641381357231,
+            0.5998697118821487,
+            0.996058744542739
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.37 PM.jpeg",
+      "folder": "printer",
+      "preview": "/images/033.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000000.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8418887257575989,
+          "xyxy_normalized": [
+            0.4137088351779514,
+            0.3443821907043457,
+            0.4800960964626736,
+            0.40632829666137693
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.38 PM (1).jpeg",
+      "folder": "printer",
+      "preview": "/images/034.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000002.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8086785078048706,
+          "xyxy_normalized": [
+            0.5501107109917535,
+            0.3292654037475586,
+            0.6392727322048611,
+            0.4110504150390625
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.38 PM (2).jpeg",
+      "folder": "printer",
+      "preview": "/images/035.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000003.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8518204092979431,
+          "xyxy_normalized": [
+            0.44923994276258683,
+            0.30946931838989256,
+            0.5451919555664062,
+            0.40091509819030763
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.38 PM (3).jpeg",
+      "folder": "printer",
+      "preview": "/images/036.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000004.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.864204466342926,
+          "xyxy_normalized": [
+            0.4648870680067274,
+            0.2917062282562256,
+            0.5827990214029948,
+            0.40421171188354493
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.38 PM.jpeg",
+      "folder": "printer",
+      "preview": "/images/037.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000001.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.7567186951637268,
+          "xyxy_normalized": [
+            0.5307152642144097,
+            0.3493660926818848,
+            0.6165072970920139,
+            0.4220897674560547
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.39 PM (1).jpeg",
+      "folder": "printer",
+      "preview": "/images/038.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000006.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8966267704963684,
+          "xyxy_normalized": [
+            0.5888827006022136,
+            0.26918635368347166,
+            0.7455467224121094,
+            0.4239810466766357
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.39 PM (2).jpeg",
+      "folder": "printer",
+      "preview": "/images/039.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000007.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.9024667739868164,
+          "xyxy_normalized": [
+            0.5795313517252604,
+            0.25727362632751466,
+            0.7607784695095486,
+            0.45109734535217283
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.39 PM.jpeg",
+      "folder": "printer",
+      "preview": "/images/040.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000005.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8855898380279541,
+          "xyxy_normalized": [
+            0.45233900282118056,
+            0.3111783504486084,
+            0.58260498046875,
+            0.4410242557525635
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.40 PM (1).jpeg",
+      "folder": "printer",
+      "preview": "/images/041.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000009.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.896604061126709,
+          "xyxy_normalized": [
+            0.4786951700846354,
+            0.2910879611968994,
+            0.8501710679796007,
+            0.6539762020111084
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/WhatsApp Image 2026-10-18 at 12.44.40 PM.jpeg",
+      "folder": "printer",
+      "preview": "/images/042.jpg",
+      "exact_duplicate_of": "printer/frames/frame_000008.jpg",
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.9049516916275024,
+          "xyxy_normalized": [
+            0.4938695271809896,
+            0.2545449733734131,
+            0.7158357408311632,
+            0.5052161693572998
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000000.jpg",
+      "folder": "printer",
+      "preview": "/images/043.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8418887257575989,
+          "xyxy_normalized": [
+            0.4137088351779514,
+            0.3443821907043457,
+            0.4800960964626736,
+            0.40632829666137693
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000001.jpg",
+      "folder": "printer",
+      "preview": "/images/044.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.7567186951637268,
+          "xyxy_normalized": [
+            0.5307152642144097,
+            0.3493660926818848,
+            0.6165072970920139,
+            0.4220897674560547
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000002.jpg",
+      "folder": "printer",
+      "preview": "/images/045.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8086785078048706,
+          "xyxy_normalized": [
+            0.5501107109917535,
+            0.3292654037475586,
+            0.6392727322048611,
+            0.4110504150390625
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000003.jpg",
+      "folder": "printer",
+      "preview": "/images/046.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8518204092979431,
+          "xyxy_normalized": [
+            0.44923994276258683,
+            0.30946931838989256,
+            0.5451919555664062,
+            0.40091509819030763
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000004.jpg",
+      "folder": "printer",
+      "preview": "/images/047.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.864204466342926,
+          "xyxy_normalized": [
+            0.4648870680067274,
+            0.2917062282562256,
+            0.5827990214029948,
+            0.40421171188354493
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000005.jpg",
+      "folder": "printer",
+      "preview": "/images/048.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8855898380279541,
+          "xyxy_normalized": [
+            0.45233900282118056,
+            0.3111783504486084,
+            0.58260498046875,
+            0.4410242557525635
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000006.jpg",
+      "folder": "printer",
+      "preview": "/images/049.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.8966267704963684,
+          "xyxy_normalized": [
+            0.5888827006022136,
+            0.26918635368347166,
+            0.7455467224121094,
+            0.4239810466766357
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000007.jpg",
+      "folder": "printer",
+      "preview": "/images/050.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.9024667739868164,
+          "xyxy_normalized": [
+            0.5795313517252604,
+            0.25727362632751466,
+            0.7607784695095486,
+            0.45109734535217283
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000008.jpg",
+      "folder": "printer",
+      "preview": "/images/051.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.9049516916275024,
+          "xyxy_normalized": [
+            0.4938695271809896,
+            0.2545449733734131,
+            0.7158357408311632,
+            0.5052161693572998
+          ]
+        }
+      ]
+    },
+    {
+      "image": "printer/frames/frame_000009.jpg",
+      "folder": "printer",
+      "preview": "/images/052.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "printer",
+          "confidence": 0.896604061126709,
+          "xyxy_normalized": [
+            0.4786951700846354,
+            0.2910879611968994,
+            0.8501710679796007,
+            0.6539762020111084
+          ]
+        }
+      ]
+    },
+    {
+      "image": "trashbin/frames/frame_000000.jpg",
+      "folder": "trashbin",
+      "preview": "/images/053.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "trashbin",
+          "confidence": 0.9578642249107361,
+          "xyxy_normalized": [
+            0.4373417075163399,
+            0.5093062456916361,
+            0.5877679164113562,
+            0.7056023691214767
+          ]
+        }
+      ]
+    },
+    {
+      "image": "trashbin/frames/frame_000001.jpg",
+      "folder": "trashbin",
+      "preview": "/images/054.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "trashbin",
+          "confidence": 0.9369971752166748,
+          "xyxy_normalized": [
+            0.3711492002399918,
+            0.5530722823797488,
+            0.5628036598754085,
+            0.8099641089345895
+          ]
+        }
+      ]
+    },
+    {
+      "image": "trashbin/frames/frame_000002.jpg",
+      "folder": "trashbin",
+      "preview": "/images/055.jpg",
+      "exact_duplicate_of": null,
+      "detections": []
+    },
+    {
+      "image": "trashbin/frames/frame_000003.jpg",
+      "folder": "trashbin",
+      "preview": "/images/056.jpg",
+      "exact_duplicate_of": null,
+      "detections": [
+        {
+          "class": "trashbin",
+          "confidence": 0.7625231742858887,
+          "xyxy_normalized": [
+            0.12681146758833742,
+            0.7734383377374388,
+            0.8000880821078431,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "map_segments": [
+    {
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 0,
+        "y": 21.5
+      }
+    },
+    {
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 0,
+        "y": 5.5
+      }
+    },
+    {
+      "start": {
+        "x": 0,
+        "y": 13.5
+      },
+      "end": {
+        "x": 11,
+        "y": 13.5
+      }
+    },
+    {
+      "start": {
+        "x": 11,
+        "y": 13.5
+      },
+      "end": {
+        "x": 11,
+        "y": 12
+      }
+    },
+    {
+      "start": {
+        "x": 11,
+        "y": 12
+      },
+      "end": {
+        "x": 31,
+        "y": 12
+      }
+    },
+    {
+      "start": {
+        "x": 15,
+        "y": 12
+      },
+      "end": {
+        "x": 15,
+        "y": 10
+      }
+    },
+    {
+      "start": {
+        "x": 23,
+        "y": 12
+      },
+      "end": {
+        "x": 23,
+        "y": 8
+      }
+    },
+    {
+      "start": {
+        "x": 23,
+        "y": 8
+      },
+      "end": {
+        "x": 19,
+        "y": 8
+      }
+    },
+    {
+      "start": {
+        "x": 23,
+        "y": 8
+      },
+      "end": {
+        "x": 27,
+        "y": 8
+      }
+    },
+    {
+      "start": {
+        "x": 31,
+        "y": 0
+      },
+      "end": {
+        "x": 31,
+        "y": 26
+      }
+    },
+    {
+      "start": {
+        "x": 31,
+        "y": 26
+      },
+      "end": {
+        "x": 38,
+        "y": 26
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "id": "A",
+      "name": "Lab Komputer Informatika"
+    },
+    {
+      "id": "B",
+      "name": "Lab Ilmu Komunikasi"
+    },
+    {
+      "id": "C",
+      "name": "Lab Robotika Informatika"
+    },
+    {
+      "id": "D",
+      "name": "Lab Sistem Informasi"
+    },
+    {
+      "id": "E",
+      "name": "Lab Psikologi"
+    },
+    {
+      "id": "F",
+      "name": "Lab DKV"
+    },
+    {
+      "id": "L",
+      "name": "Kantor DP"
+    },
+    {
+      "id": "M",
+      "name": "Kantor Informatika"
+    },
+    {
+      "id": "G",
+      "name": "Ruangan G"
+    },
+    {
+      "id": "H",
+      "name": "Ruangan H"
+    },
+    {
+      "id": "I",
+      "name": "Ruangan I"
+    },
+    {
+      "id": "J",
+      "name": "Ruangan J"
+    },
+    {
+      "id": "K",
+      "name": "Ruangan K"
+    }
+  ]
+}

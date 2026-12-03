@@ -1,22 +1,21 @@
 {
-  "checkpoint_sha256": "65bc64513cd73e16b26d82c40aa7254306a28e19e7612d753fb4a6d81257a39d",
+  "checkpoint_sha256": "b3791013acd4f0a3ec0bbd4dea79ac0784cd39e6812d24c4f27844fb08ef5588",
   "input": "FLOAT32 NCHW [1,3,640,640], RGB /255, letterbox114",
   "output": "FLOAT32 [1,9,8400], xywh normalized to 640x640 letterbox, then 5 class probabilities; class-aware NMS in Kotlin",
   "files": {
     "classes.txt": "0f7938c181556104cf2f0f66013cb5251b8315a3f0607aace421f542db5132d3",
-    "detector.tflite": "0a27ba9b5a3bdbea65a6e0db4483d5627016fc265e7db77d06fe64bac4d29455",
-    "evaluation.json": "9d2e25fd043a4bc130a1b7fc78beea23f1ae38ab8ce64708f456021a0ac3543e",
+    "detector.tflite": "0e4992eaaf7fb70f63a4077e39d67ecac7aa80f28c53c96bb770b5a74680a58d",
+    "evaluation.json": "ddb7d8487d1775154f0e1c8343ab08d152f1acf9cfd12ddc467e1fdfb130cfe3",
     "map.json": "3b321a717869a0de290d3a57f0962caacd59a36aa07f46b596d792ba341af996",
     "range_profiles.json": "116b1ccd87728a83f34b9b5f600447b3d4e417e79c58489451f3567e92339045",
-    "tflite_parity.json": "ad81a38a4de657afb285d12951dbb84f1cde071b5b842d83b0f7ccbb29bf4398"
+    "tflite_parity.json": "c048e5501a6264799763cc6cfe4ebea929455d557fdf404717bc8f4350cc35ab"
   },
   "training_run": {
-    "name": "yolo26n_allclass_exploratory_20261026",
-    "best_epoch": 57,
-    "epochs_completed": 87,
-    "validation_type": "exploratory_same_session_stratified_validation",
-    "validation_images": 12,
-    "validation_instances": 12,
+    "name": "yolo26n_lowlight_fixed30_20261112",
+    "epochs_completed": 30,
+    "checkpoint": "last.pt",
+    "validation_type": "synthetic_70_30_shared_val_plus_synthetic_lowlight",
+    "validation_images": 180,
     "validation_classes": [
       "hydrant",
       "kursi",
@@ -24,16 +23,17 @@
       "printer",
       "trashbin"
     ],
-    "validation_mAP50_95": 0.80817,
-    "independent_session_validation_classes": [
-      "kursi"
-    ],
     "same_session_overlap_classes": [
       "hydrant",
+      "kursi",
       "meja",
       "printer",
       "trashbin"
-    ]
+    ],
+    "previous_model": {
+      "name": "yolo26n_allclass_exploratory_20261026",
+      "detector_sha256": "0a27ba9b5a3bdbea65a6e0db4483d5627016fc265e7db77d06fe64bac4d29455"
+    }
   },
   "range_extrapolation_policy": {
     "appliesToAllProfiles": true,

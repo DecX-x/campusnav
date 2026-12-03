@@ -780,6 +780,19 @@
       "waypointNodeId": null,
       "confirmed": false,
       "note": "Titik visual saja; belum ada sambungan akses terverifikasi."
+    },
+    {
+      "id": "kursib",
+      "name": "kursi B",
+      "type": "landmark",
+      "detectorClass": "kursi",
+      "position": {
+        "x": 23.92153110047847,
+        "y": 10.126315789473681
+      },
+      "waypointNodeId": null,
+      "confirmed": false,
+      "note": "Objek kunci baru dari halaman tinjau B5 (2026-11-12); kelas ditetapkan manual. Posisi, identitas dan arah referensi belum diuji di lapangan."
     }
   ],
   "source": "b5-jalur-revisi-06.json + campusnav-b5-destinasi-draft (3).json",

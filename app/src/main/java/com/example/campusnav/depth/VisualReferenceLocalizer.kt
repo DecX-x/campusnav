@@ -14,13 +14,15 @@ import org.opencv.imgproc.Imgproc
 import java.io.Closeable
 import kotlin.math.roundToInt
 
-data class VisualDirection(val heading: Double?, val message: String, val referenceId: String? = null)
+/** [ambiguous]: references with different headings matched equally well — a real conflict, not a mere miss. */
+data class VisualDirection(val heading: Double?, val message: String, val referenceId: String? = null, val ambiguous: Boolean = false)
 
-/** Explicit session-to-landmark binding; the separate kursib session stays unbound. */
+/** Explicit session-to-landmark binding; kursib binds to the separate "kursi B" key object (added 2026-11-12). */
 object B5OrbReferenceBindings {
     fun landmarkId(referenceId: String?): String? = when (referenceId?.substringBefore('/')) {
         "hydrant1" -> "hydrant"
         "kursi1" -> "kursi1"
+        "kursib" -> "kursib"
         "meja1" -> "meja1"
         "printer" -> "printer"
         "trashbin" -> "trahsbin"
@@ -41,6 +43,8 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
     private data class Reference(val id: String, val heading: Double, val points: List<Point>, val descriptors: Mat)
     private val orb: ORB
     private val refs: List<Reference>
+    /** Only touched by the single visual worker thread that owns this localizer. */
+    private var lastHitId: String? = null
     private val referenceMap = MetricMap.parse(context.assets.open("object_depth/map.json").bufferedReader().use { it.readText() })
     private val b5ReferenceMap = MetricMap.parse(context.assets.open("b5_review/metric_orb_localization_draft.json").bufferedReader().use { it.readText() })
 
@@ -67,8 +71,13 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
         if (map != referenceMap && map != b5ReferenceMap) return VisualDirection(null, "Referensi visual hanya berlaku untuk denah bawaan yang sesuai, bukan denah yang berubah.")
         // Filter only after a unique YOLO class has been observed. Matching the
         // selected subset is faster but does not exclude a cross-class false match.
-        val searchRefs = if (detectorClass == null) refs else refs.filter { B5OrbReferenceBindings.detectorClass(it.id) == detectorClass }
-        if (searchRefs.isEmpty()) return VisualDirection(null, "Tidak ada referensi ORB untuk kelas objek ini.")
+        val filtered = if (detectorClass == null) refs else refs.filter { B5OrbReferenceBindings.detectorClass(it.id) == detectorClass }
+        if (filtered.isEmpty()) return VisualDirection(null, "Tidak ada referensi ORB untuk kelas objek ini.")
+        // Speed-up without changing the result: try the last matched reference first. When every
+        // candidate reference belongs to one session (one landmark, one heading), the heading-conflict
+        // rule can never fire, so the first accepted reference already determines the output.
+        val searchRefs = filtered.sortedByDescending { it.id == lastHitId }
+        val singleSession = filtered.map { it.id.substringBefore('/') }.distinct().size == 1
         val rgba = Mat(); val gray = Mat(); val scaled = Mat(); val keypoints = MatOfKeyPoint(); val descriptors = Mat(); val empty = Mat()
         try {
             Utils.bitmapToMat(bitmap, rgba)
@@ -99,11 +108,13 @@ class VisualReferenceLocalizer(context: Context) : Closeable {
                             if (inliers >= 20 && inliers.toDouble() / good.size >= .4) hits.add(Hit(ref, inliers))
                         } finally { a.release(); b.release(); mask.release() }
                     } finally { pairs.forEach { it.release() } }
+                    if (singleSession && hits.isNotEmpty()) break
                 }
             } finally { matcher.clear() }
             val best = hits.maxByOrNull { it.count } ?: return VisualDirection(null, "Tidak ada foto referensi yang cukup cocok.")
             if (hits.any { it.ref.heading != best.ref.heading && it.count >= .6 * best.count })
-                return VisualDirection(null, "Referensi dengan arah berbeda sama-sama cocok.")
+                return VisualDirection(null, "Referensi dengan arah berbeda sama-sama cocok.", ambiguous = true)
+            lastHitId = best.ref.id
             return VisualDirection(best.ref.heading, "Referensi ${best.ref.id}: ${best.count} kecocokan${if (detectorClass != null) " dalam kelas $detectorClass" else ""}; arah hanya asumsi, bukan sensor atau arah terukur.", best.ref.id)
         } finally { rgba.release(); gray.release(); scaled.release(); keypoints.release(); descriptors.release(); empty.release() }
     }
@@ -138,10 +149,14 @@ object LiveVisualPipeline {
     fun evaluate(session: DepthSession, map: MetricMap, profiles: List<RangeProfile>, frame: DetectionFrame,
         direction: VisualDirection, timeMs: Long, requireBoundReference: Boolean = false): LiveVisualResult {
         if (direction.heading == null) {
-            session.reset()
+            // A single ORB miss (blur, too few features) keeps the confirmation samples collected so
+            // far; DepthSession still drops them after a 2 s gap or a landmark change. A heading
+            // conflict between references is real ambiguity and still starts over.
+            if (direction.ambiguous) session.reset()
             return LiveVisualResult(DepthResult(null, direction.message), null)
         }
-        val match = LandmarkAssociation.resolve(map, profiles, frame.boxes, null, true)
+        val bound = if (requireBoundReference) B5OrbReferenceBindings.landmarkId(direction.referenceId) else null
+        val match = LandmarkAssociation.resolve(map, profiles, frame.boxes, null, true, restrictToId = bound)
         if (match.id == null) {
             session.reset()
             return LiveVisualResult(DepthResult(null, match.message), null)
